@@ -20,28 +20,29 @@
   <title>Linux：Linux 系统组成、发行版与目录层次 - Wxi's Blog</title>
 
   
-    <meta name="description" content="区分 Linux 内核、操作系统发行版和用户空间，并整理常见目录的职责。">
+    <meta name="description" content="梳理 Linux 内核与用户空间边界、引导与 PID 1 初始化、主流发行版家族差异、FHS 目录职责，以及 &#x2F;proc 与 &#x2F;sys 虚拟文件系统的运行时观测入口。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Linux 系统组成、发行版与目录层次">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/linux/linux-01-system-structure/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="区分 Linux 内核、操作系统发行版和用户空间，并整理常见目录的职责。">
+<meta property="og:description" content="梳理 Linux 内核与用户空间边界、引导与 PID 1 初始化、主流发行版家族差异、FHS 目录职责，以及 &#x2F;proc 与 &#x2F;sys 虚拟文件系统的运行时观测入口。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2026-06-30T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-06-30T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="Linux">
-<meta property="article:tag" content="操作系统">
-<meta property="article:tag" content="文件系统">
+<meta property="article:tag" content="系统管理">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/linux/linux-01-system-structure/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Linux 系统组成、发行版与目录层次","description":"区分 Linux 内核、操作系统发行版和用户空间，并整理常见目录的职责。","url":"https://wxi7641.github.io/wiki/linux/linux-01-system-structure/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/linux/linux-01-system-structure/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Linux 系统组成、发行版与目录层次","description":"梳理 Linux 内核与用户空间边界、引导与 PID 1 初始化、主流发行版家族差异、FHS 目录职责，以及 /proc 与 /sys 虚拟文件系统的运行时观测入口。","url":"https://wxi7641.github.io/wiki/linux/linux-01-system-structure/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/linux/"><div class="main">Linux</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/linux.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/linux/"><div class="main">Linux</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -77,12 +78,6 @@
 <widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/linux/#start"><span class="toc-text">Linux</span></a><a class="link active" href="/wiki/linux/linux-01-system-structure/"><span class="toc-text">Linux 系统组成、发行版与目录层次</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/linux/linux-02-shell-and-help/"><span class="toc-text">Linux Shell、终端与命令帮助</span></a><a class="link" href="/wiki/linux/linux-03-paths-and-files/"><span class="toc-text">Linux 路径、目录与文件操作</span></a><a class="link" href="/wiki/linux/linux-04-vim/"><span class="toc-text">Vim 模式、移动与文本修改</span></a><a class="link" href="/wiki/linux/linux-05-find-redirection-text-processing/"><span class="toc-text">Linux 文件检索、重定向与文本处理</span></a><a class="link" href="/wiki/linux/linux-06-permissions-and-users/"><span class="toc-text">Linux 文件权限、所有权与用户管理</span></a><a class="link" href="/wiki/linux/linux-07-packages-processes-scheduling/"><span class="toc-text">Linux 软件包、进程、服务与任务调度</span></a><a class="link" href="/wiki/linux/linux-08-network-backup-filesystems/"><span class="toc-text">Linux 网络服务、备份与文件系统</span></a></div></widget>
 
 
-
-<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
-  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
-  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
-</div>
-</div></widget>
 </div>
 <footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
 </div></aside><div class="l_main" id="main">
@@ -95,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/linux/">Linux</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-07-01">2026-07-01</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-06-30T16:00:00.000Z">2026-07-01</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -108,129 +103,277 @@
     
   </div>
   </div>
-<article class="md-text content"><p>Linux 严格来说是操作系统内核。日常所说的 Ubuntu、Debian、Fedora 或 Parrot OS，则是在 Linux 内核之外组合了 GNU 工具、系统库、初始化系统、软件包管理器和应用程序的完整发行版。</p>
-<p>HTB Academy 的 Pwnbox 使用预装安全工具的 Parrot OS。它提供的是 Linux 用户空间环境，Shell 命令最终仍通过系统调用请求内核管理进程、内存、文件系统和网络设备。</p>
-<h2 id="从-Unix、GNU-到-Linux"><a href="#从-Unix、GNU-到-Linux" class="headerlink" title="从 Unix、GNU 到 Linux"></a>从 Unix、GNU 到 Linux</h2><p>Unix 的早期开发始于 1969 年前后的贝尔实验室。GNU 项目于 1983 年启动，逐步提供编译器、Shell 和大量用户空间工具。Linus Torvalds 在 1991 年发布 Linux 内核的早期版本，GNU 工具与 Linux 内核随后成为许多自由操作系统发行版的基础。</p>
-<p>BSD、GNU&#x2F;Linux 和其他 Unix-like 系统共享许多接口和使用习惯，但它们的内核、许可证、用户空间实现和系统管理方式并不相同。</p>
-<h2 id="内核空间与用户空间"><a href="#内核空间与用户空间" class="headerlink" title="内核空间与用户空间"></a>内核空间与用户空间</h2><p>Linux 系统可以按权限边界分为内核空间和用户空间：</p>
+<article class="md-text content"><p>Linux 严格来说是操作系统内核。日常部署与使用的 Debian、Ubuntu、RHEL、Rocky Linux、Arch Linux 或 Parrot OS，是在 Linux 内核之上组合了 C 运行库、GNU 或 BusyBox 用户空间工具、初始化系统、软件包管理器与应用程序的完整发行版。</p>
+<p>Unix 的早期开发始于 1969 年前后的贝尔实验室；GNU 项目于 1983 年启动，逐步构建了编译器、Shell 与用户空间工具链；Linus Torvalds 在 1991 年发布 Linux 内核后，二者结合形成了广泛使用的 GNU&#x2F;Linux 发行版生态。BSD 等其他类 Unix 系统在接口习惯上相近，但内核实现、许可证与系统管理机制各自独立。</p>
+<h2 id="内核空间与用户空间"><a href="#内核空间与用户空间" class="headerlink" title="内核空间与用户空间"></a>内核空间与用户空间</h2><p>Linux 借助 CPU 特权级（如 x86-64 的 Ring 0 与 Ring 3）将执行环境划分为内核空间与用户空间。用户进程无法直接读写物理内存、操作硬件寄存器或绕过文件权限，所有受控资源访问都必须经由系统调用接口进入内核。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">+-------------------------------------------------------------------+</span><br><span class="line">| 用户空间 (User Space / Ring 3)                                    |</span><br><span class="line">|  [应用程序 / 守护进程]   [Shell (bash/zsh)]   [系统管理命令]       |</span><br><span class="line">|              \                  |                  /              |</span><br><span class="line">|               +----------&gt; [C 运行库: glibc / musl]               |</span><br><span class="line">+---------------------------------|---------------------------------+</span><br><span class="line">                                  | syscall (read / write / openat / clone / execve / epoll)</span><br><span class="line">+---------------------------------v---------------------------------+</span><br><span class="line">| 内核空间 (Kernel Space / Ring 0)                                  |</span><br><span class="line">|  [进程调度器]  [虚拟内存 MM]  [虚拟文件系统 VFS]  [网络协议栈]  [LSM] |</span><br><span class="line">|  [块设备与字符设备驱动]                                           |</span><br><span class="line">+---------------------------------|---------------------------------+</span><br><span class="line">                                  v</span><br><span class="line">+-------------------------------------------------------------------+</span><br><span class="line">| 硬件层: CPU / 内存 / NVMe 与磁盘 / 网卡 / 外围总线                |</span><br><span class="line">+-------------------------------------------------------------------+</span><br></pre></td></tr></table></figure>
+
+<p>各层次的职责与交互契约如下：</p>
 <table>
 <thead>
 <tr>
-<th>组成</th>
-<th>职责</th>
+<th>层次</th>
+<th>典型实现</th>
+<th>职责与边界</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>硬件</td>
-<td>CPU、内存、存储设备、网卡和外围设备</td>
+<td>硬件层</td>
+<td>CPU、RAM、磁盘、NIC</td>
+<td>提供指令执行、内存存取、中断与外设寄存器</td>
 </tr>
 <tr>
 <td>Linux 内核</td>
-<td>进程调度、虚拟内存、设备驱动、文件系统、网络协议栈和访问控制</td>
+<td><code>vmlinuz</code>、内核模块 <code>.ko</code></td>
+<td>进程调度、虚拟地址空间与页表、VFS、网络协议栈、设备驱动与访问控制（DAC&#x2F;LSM）</td>
 </tr>
 <tr>
 <td>系统调用接口</td>
-<td>用户程序请求内核服务的受控入口</td>
+<td><code>openat</code>、<code>read</code>、<code>fork</code>&#x2F;<code>clone</code>、<code>execve</code>、<code>socket</code></td>
+<td>用户态切换到内核态的唯一受控入口，可通过 <code>strace</code> 观测</td>
 </tr>
 <tr>
-<td>系统库与工具</td>
-<td>封装系统调用并提供命令、运行库和管理功能</td>
+<td>C 运行库</td>
+<td><code>glibc</code>、<code>musl</code></td>
+<td>封装原始系统调用为 POSIX&#x2F;ISO C 接口，提供缓冲 I&#x2F;O、内存分配器与 NSS 名称解析</td>
+</tr>
+<tr>
+<td>系统工具与守护进程</td>
+<td>GNU Coreutils、<code>systemd</code>、<code>sshd</code>、<code>cron</code></td>
+<td>在用户空间提供命令行操作、服务编排与网络接入能力</td>
 </tr>
 <tr>
 <td>Shell 与图形环境</td>
-<td>接收用户操作并启动程序</td>
-</tr>
-<tr>
-<td>应用程序</td>
-<td>在用户空间中完成具体任务</td>
+<td><code>bash</code>&#x2F;<code>zsh</code>、X.Org&#x2F;Wayland、桌面环境</td>
+<td>接收交互输入、展开参数、建立管道与重定向，并派生子进程</td>
 </tr>
 </tbody></table>
-<p>普通程序不能直接读写任意物理内存或设备寄存器。内核通过虚拟地址空间、权限检查和资源调度隔离进程，并向程序提供稳定接口。</p>
-<h2 id="启动与用户环境组件"><a href="#启动与用户环境组件" class="headerlink" title="启动与用户环境组件"></a>启动与用户环境组件</h2><ul>
-<li><strong>Bootloader</strong>：加载内核和初始内存文件系统，GRUB 是常见实现。</li>
-<li><strong>Kernel</strong>：初始化硬件并提供进程、内存、存储和网络管理。</li>
-<li><strong>Init system</strong>：启动用户空间服务并管理系统状态，许多现代发行版使用 systemd。</li>
-<li><strong>Daemon</strong>：在后台提供日志、网络、调度等服务，通常由服务管理器启动和监控。</li>
-<li><strong>Shell</strong>：解释命令、展开参数、建立重定向和管道，再启动相应程序。</li>
-<li><strong>Display server 或 compositor</strong>：组织图形应用的显示与输入；X.Org 和 Wayland 生态采用不同模型。</li>
-<li><strong>Desktop environment &#x2F; window manager</strong>：提供窗口管理、面板、文件管理器等桌面功能。</li>
-</ul>
-<h2 id="Unix-风格接口"><a href="#Unix-风格接口" class="headerlink" title="Unix 风格接口"></a>Unix 风格接口</h2><p>“一切皆文件”描述的是 Unix 倾向于使用文件描述符和字节流统一 I&#x2F;O 接口。普通文件、终端、管道、Socket 和部分设备都可以通过相似的 <code>read</code>、<code>write</code>、<code>close</code> 接口操作。</p>
-<p>这不是说所有系统对象都真实存储为磁盘文件。进程本身不是文件，网络连接也不是目录中的普通文件；<code>/proc</code>、<code>/sys</code> 和设备文件只是内核向用户空间暴露状态或操作入口的特殊文件系统接口。</p>
-<p>小型单用途工具、可组合的数据流和文本配置也是 Unix 工具链的常见设计方式。它们是工程习惯，不是每个 Linux 组件都必须遵守的绝对规则。</p>
-<h2 id="发行版的差异"><a href="#发行版的差异" class="headerlink" title="发行版的差异"></a>发行版的差异</h2><p>发行版通常在以下方面不同：</p>
+<p>Unix 传统的“一切皆文件”指内核通过 VFS 与文件描述符抽象统一 I&#x2F;O 操作接口：普通文件、管道、Socket、终端设备与部分内核状态都可使用 <code>read</code>、<code>write</code>、<code>close</code> 读写。这一抽象并不意味着所有对象都以磁盘文件形式存储——进程控制块与 TCP 连接驻留在内核内存中，<code>/proc</code>、<code>/sys</code> 与 <code>/dev</code> 只是内核向用户空间暴露的虚拟或设备接口。</p>
+<h2 id="引导链路与-PID-1-初始化"><a href="#引导链路与-PID-1-初始化" class="headerlink" title="引导链路与 PID 1 初始化"></a>引导链路与 PID 1 初始化</h2><p>一台物理机或虚拟机从上电到提供登录提示符，依次经过固件、引导程序、内核装载与用户空间初始化四个阶段：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">UEFI / BIOS  ---&gt;  Bootloader (GRUB2 / systemd-boot)</span><br><span class="line">                         |</span><br><span class="line">                         v</span><br><span class="line">            加载 vmlinuz 内核 + initramfs 初始内存盘</span><br><span class="line">                         |</span><br><span class="line">                         v</span><br><span class="line">      内核初始化硬件与驱动 ---&gt; 挂载真实根文件系统 /</span><br><span class="line">                         |</span><br><span class="line">                         v</span><br><span class="line">        启动 PID 1 (/sbin/init -&gt; systemd) ---&gt; 并行拉起 targets 与 daemons</span><br></pre></td></tr></table></figure>
+
+<p>各关键组件的作用如下：</p>
 <ul>
-<li>软件包格式与仓库，例如 Debian 系的 <code>.deb</code>&#x2F;APT 和 Fedora 系的 RPM&#x2F;DNF；</li>
-<li>默认桌面、服务和安全策略；</li>
-<li>发布周期、支持期限与软件版本新旧；</li>
-<li>安装器、配置工具和目标使用场景。</li>
+<li><strong>Bootloader</strong>：读取引导配置（如 <code>/boot/grub/grub.cfg</code>），将压缩内核镜像 <code>vmlinuz</code> 与初始内存文件系统 <code>initramfs</code> 装入内存并传递内核启动参数（运行时可在 <code>/proc/cmdline</code> 查看）。</li>
+<li>**<code>initramfs</code>**：挂载真实根文件系统前的临时根环境。当 <code>/</code> 位于 LVM、软件 RAID、NVMe、网络存储或 LUKS 加密卷上时，内核依赖 <code>initramfs</code> 中的驱动和解密工具先激活存储设备，再通过 <code>switch_root</code> 切换到磁盘根分区。</li>
+<li><strong>Init system（PID 1）</strong>：现代主流发行版默认使用 <code>systemd</code>。作为用户空间首个进程，PID 1 负责按依赖图拉起目标状态（如 <code>multi-user.target</code>、<code>graphical.target</code>）、通过 cgroups 隔离与追踪服务资源，并回收失去父进程的孤儿进程。</li>
+<li><strong>Daemon（守护进程）</strong>：脱离控制终端在后台持续运行的服务进程（如 <code>sshd</code>、<code>systemd-journald</code>、<code>nginx</code>），其生命周期、日志收集与崩溃重启策略由服务管理器统一托管。</li>
 </ul>
-<p>Parrot OS、Kali Linux 等安全发行版预装大量测试工具，但工具是否存在不改变 Linux 权限和网络机制。生产系统也不应仅因发行版名称被视为安全，补丁、服务暴露、凭据和配置仍决定实际风险。</p>
-<h2 id="文件系统层次"><a href="#文件系统层次" class="headerlink" title="文件系统层次"></a>文件系统层次</h2><p>文件系统层次标准（FHS）定义了常见目录的用途：</p>
+<h2 id="主流发行版家族对照"><a href="#主流发行版家族对照" class="headerlink" title="主流发行版家族对照"></a>主流发行版家族对照</h2><p>不同发行版共享相同的 Linux 内核架构，但软件包体系、发布策略、默认安全模块（LSM）与配置目录约定存在明显差异：</p>
+<table>
+<thead>
+<tr>
+<th>发行版家族</th>
+<th>代表发行版</th>
+<th>软件包与管理器</th>
+<th>发布策略与生命周期</th>
+<th>默认 LSM 与典型定位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Debian 系</td>
+<td>Debian、Ubuntu、Kali、Parrot OS</td>
+<td><code>.deb</code> &#x2F; <code>dpkg</code> + <code>apt</code></td>
+<td>Debian Stable 强调稳定，Ubuntu 提供 5 年标准 LTS</td>
+<td>AppArmor；云主机、桌面与安全测试环境普及度高</td>
+</tr>
+<tr>
+<td>Red Hat 系</td>
+<td>RHEL、Rocky Linux、AlmaLinux、Fedora</td>
+<td><code>.rpm</code> &#x2F; <code>rpm</code> + <code>dnf</code></td>
+<td>RHEL&#x2F;克隆版提供长期支持；Fedora 作为上游快速迭代</td>
+<td>SELinux（默认 Enforcing）；企业服务器与传统运维环境常见</td>
+</tr>
+<tr>
+<td>Arch 系</td>
+<td>Arch Linux、Manjaro</td>
+<td><code>.pkg.tar.zst</code> &#x2F; <code>pacman</code></td>
+<td>滚动更新（Rolling Release），软件包接近上游最新版</td>
+<td>无默认强制 LSM（按需启用）；面向定制化桌面与开发者</td>
+</tr>
+<tr>
+<td>Alpine 系</td>
+<td>Alpine Linux</td>
+<td><code>.apk</code> &#x2F; <code>apk</code></td>
+<td>轻量分支发布，采用 <code>musl</code> libc 与 BusyBox</td>
+<td>镜像体积小，广泛用于容器基础镜像与嵌入式场景</td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>发行版选择与安全边界</p>
+</strong></div><div class="body"><p>Parrot OS、Kali Linux 等安全测试发行版预装了渗透与取证工具集，但它们遵循与普通发行版一致的内核权限模型和网络协议栈。生产主机的实际风险取决于内核补丁时效、开放端口与最小暴露面、凭据管理、服务权限隔离以及 LSM 策略，而不能以发行版名称替代安全基线。</p></div></div>
+
+<h2 id="FHS-文件系统层次标准"><a href="#FHS-文件系统层次标准" class="headerlink" title="FHS 文件系统层次标准"></a>FHS 文件系统层次标准</h2><p>文件系统层次标准（FHS 3.0）约定了 Linux 单根目录树中各顶层目录的职责，便于软件包管理、备份策略与权限隔离：</p>
 <table>
 <thead>
 <tr>
 <th>路径</th>
-<th>常见内容</th>
+<th>职责与典型内容</th>
+<th>持久性与挂载特征</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>/</code></td>
-<td>根文件系统和其他挂载点的入口</td>
+<td>根文件系统，所有其他挂载点的起点</td>
+<td>持久化存储，启动阶段必须挂载</td>
 </tr>
 <tr>
 <td><code>/boot</code></td>
-<td>内核、initramfs 和引导相关文件</td>
-</tr>
-<tr>
-<td><code>/dev</code></td>
-<td>由内核和设备管理器提供的设备节点</td>
+<td>内核镜像 <code>vmlinuz</code>、<code>initramfs</code> 与 GRUB 配置</td>
+<td>持久化，常独立分区以兼容固件或加密根卷</td>
 </tr>
 <tr>
 <td><code>/etc</code></td>
-<td>主机级系统配置</td>
-</tr>
-<tr>
-<td><code>/home</code></td>
-<td>普通用户的主目录</td>
-</tr>
-<tr>
-<td><code>/root</code></td>
-<td>root 用户的主目录</td>
-</tr>
-<tr>
-<td><code>/run</code></td>
-<td>本次启动期间的运行状态数据</td>
-</tr>
-<tr>
-<td><code>/tmp</code></td>
-<td>临时文件，清理策略由系统配置决定</td>
+<td>主机级静态配置文件（如 <code>fstab</code>、<code>passwd</code>、<code>ssh/sshd_config</code>）</td>
+<td>持久化，不含可执行二进制主程序</td>
 </tr>
 <tr>
 <td><code>/usr</code></td>
-<td>主要用户空间程序、库、共享数据和手册</td>
+<td>发行版管理的只读类用户空间程序（<code>/usr/bin</code>、<code>/usr/sbin</code>）、库（<code>/usr/lib</code>）、共享文档（<code>/usr/share</code>）及本地自行编译软件（<code>/usr/local</code>）</td>
+<td>持久化，现代系统允许挂载为只读以增强完整性</td>
 </tr>
 <tr>
 <td><code>/var</code></td>
-<td>日志、缓存、队列和其他持续变化的数据</td>
+<td>运行中持续变化的数据：日志（<code>/var/log</code>）、数据库与状态文件（<code>/var/lib</code>）、包缓存（<code>/var/cache</code>）、邮件与打印队列（<code>/var/spool</code>）</td>
+<td>持久化，生产环境常独立分区防止日志写满 <code>/</code></td>
+</tr>
+<tr>
+<td><code>/tmp</code></td>
+<td>进程与用户共享的临时文件，权限通常为 <code>1777</code>（带 Sticky Bit）</td>
+<td>重启后通常清空，常使用 <code>tmpfs</code> 或由 <code>systemd-tmpfiles</code> 定期清理</td>
+</tr>
+<tr>
+<td><code>/var/tmp</code></td>
+<td>需要跨重启保留的临时文件</td>
+<td>持久化，保留周期长于 <code>/tmp</code></td>
+</tr>
+<tr>
+<td><code>/run</code></td>
+<td>本次启动周期内的运行时状态数据：PID 文件、Unix Domain Socket（如 <code>/run/docker.sock</code>）</td>
+<td><code>tmpfs</code> 内存文件系统，关机即销毁</td>
+</tr>
+<tr>
+<td><code>/dev</code></td>
+<td>块设备（<code>sda</code>、<code>nvme0n1</code>）、字符设备与伪设备（<code>null</code>、<code>zero</code>、<code>urandom</code>）节点</td>
+<td><code>devtmpfs</code> + <code>udev</code> 动态维护</td>
+</tr>
+<tr>
+<td><code>/proc</code></td>
+<td>内核进程表与运行时内核参数接口</td>
+<td><code>procfs</code> 虚拟文件系统，不占磁盘空间</td>
+</tr>
+<tr>
+<td><code>/sys</code></td>
+<td>内核设备模型、总线、驱动与 cgroup 控制接口</td>
+<td><code>sysfs</code> 虚拟文件系统，不占磁盘空间</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td>普通用户主目录与个人配置</td>
+<td>持久化，可独立挂载或使用配额限制</td>
+</tr>
+<tr>
+<td><code>/root</code></td>
+<td><code>root</code> 用户主目录，独立于 <code>/home</code> 避免 <code>/home</code> 挂载失败影响紧急维护</td>
+<td>位于根文件系统内</td>
 </tr>
 <tr>
 <td><code>/opt</code></td>
-<td>可选的第三方软件包</td>
+<td>独立打包的第三方商业或自包含软件包</td>
+<td>持久化</td>
+</tr>
+<tr>
+<td><code>/srv</code></td>
+<td>本机对外提供服务的站点或数据目录（如 Web、FTP 数据）</td>
+<td>持久化</td>
 </tr>
 <tr>
 <td><code>/mnt</code></td>
-<td>管理员临时挂载文件系统的位置</td>
+<td>管理员临时手动挂载文件系统的空挂载点</td>
+<td>按需挂载</td>
 </tr>
 <tr>
 <td><code>/media</code></td>
-<td>可移动介质的常见挂载位置</td>
+<td>可移动介质（U 盘、光盘）自动挂载目录</td>
+<td>由桌面或挂载守护进程管理</td>
 </tr>
 </tbody></table>
-<p>现代发行版常采用 usrmerge，使 <code>/bin</code>、<code>/sbin</code>、<code>/lib</code> 成为 <code>/usr</code> 下对应目录的符号链接。脚本不应依赖它们一定是独立文件系统。</p>
+<p>现代主流发行版普遍完成了 <strong>usrmerge</strong>：根目录下的 <code>/bin</code>、<code>/sbin</code>、<code>/lib</code>、<code>/lib64</code> 不再是独立目录，而是分别指向 <code>/usr/bin</code>、<code>/usr/sbin</code>、<code>/usr/lib</code>、<code>/usr/lib64</code> 的符号链接。编写脚本或配置 <code>PATH</code> 时，不应假设 <code>/bin</code> 与 <code>/usr/bin</code> 属于不同文件系统或包含不同二进制副本。</p>
+<p>常用伪设备节点在脚本与排错中出现频率极高：<code>/dev/null</code> 会丢弃所有写入并在读取时立即返回 EOF；<code>/dev/zero</code> 持续输出全零字节流（常用于初始化镜像文件）；<code>/dev/urandom</code> 提供来自内核熵池的密码学安全伪随机字节流，适用于密钥与随机令牌生成。</p>
+<h2 id="虚拟文件系统与运行时观测"><a href="#虚拟文件系统与运行时观测" class="headerlink" title="虚拟文件系统与运行时观测"></a>虚拟文件系统与运行时观测</h2><p><code>/proc</code>（<code>procfs</code>）与 <code>/sys</code>（<code>sysfs</code>）直接把内核内存中的数据结构映射为可读写的层次化路径，是 <code>ps</code>、<code>top</code>、<code>free</code>、<code>ip</code>、<code>lsblk</code> 等系统工具的底层数据源。在容器精简镜像或应急排错缺少高阶工具时，直接读取这两个目录仍可获得准确的系统状态。</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>提供的运行时信息</th>
+<th>常见排查场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/proc/cpuinfo</code>、<code>/proc/meminfo</code></td>
+<td>CPU 型号与特性标志、内存与页缓存精确分布</td>
+<td>核对物理&#x2F;容器内存分配与 Dirty Page 积压</td>
+</tr>
+<tr>
+<td><code>/proc/loadavg</code>、<code>/proc/uptime</code></td>
+<td>1&#x2F;5&#x2F;15 分钟系统平均负载、开机秒数与空闲秒数</td>
+<td>快速评估 CPU 与不可中断 I&#x2F;O 队列压力</td>
+</tr>
+<tr>
+<td><code>/proc/mounts</code>、<code>/proc/cmdline</code></td>
+<td>内核当前实际挂载表与启动参数</td>
+<td>排查只读挂载、<code>noexec</code> 选项或内核引导参数</td>
+</tr>
+<tr>
+<td><code>/proc/&lt;pid&gt;/cmdline</code></td>
+<td>进程启动时的完整参数数组（以 NUL <code>\0</code> 分隔）</td>
+<td>确认被截断或伪装进程名的真实启动命令</td>
+</tr>
+<tr>
+<td><code>/proc/&lt;pid&gt;/environ</code></td>
+<td>进程继承的环境变量（以 NUL <code>\0</code> 分隔）</td>
+<td>排查服务未加载预期环境变量（需同 UID 或 root 权限）</td>
+</tr>
+<tr>
+<td><code>/proc/&lt;pid&gt;/fd/</code></td>
+<td>进程当前打开的全部文件描述符符号链接</td>
+<td>定位句柄泄漏或已删除但仍被占用的文件</td>
+</tr>
+<tr>
+<td><code>/proc/&lt;pid&gt;/maps</code>、<code>/proc/&lt;pid&gt;/status</code></td>
+<td>虚拟内存映射段、RSS&#x2F;VmSize、UID&#x2F;GID 与 Capabilities</td>
+<td>分析内存占用、动态库加载路径与进程特权</td>
+</tr>
+<tr>
+<td><code>/proc/sys/...</code></td>
+<td>可动态调整的内核运行时参数（对应 <code>sysctl</code> 键名）</td>
+<td>启用 IP 转发、调整端口范围与内存回收策略</td>
+</tr>
+<tr>
+<td><code>/sys/class/net/&lt;iface&gt;/</code></td>
+<td>网卡链路状态（<code>operstate</code>）、MTU、统计计数</td>
+<td>检查物理链路通断与丢包计数</td>
+</tr>
+<tr>
+<td><code>/sys/block/&lt;dev&gt;/queue/</code></td>
+<td>块设备 I&#x2F;O 调度器（<code>scheduler</code>）与队列深度</td>
+<td>针对 SSD&#x2F;NVMe 核对调度算法</td>
+</tr>
+<tr>
+<td><code>/sys/fs/cgroup/</code></td>
+<td>cgroup v2 控制组层级与 CPU&#x2F;内存配额</td>
+<td>排查容器 OOM Killer 与 CPU 限流（<code>cpu.stat</code>）</td>
+</tr>
+</tbody></table>
+<p>下面这组只读命令演示了直接通过 <code>/proc</code> 与 <code>sysctl</code> 观测运行时状态的方法：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看 PID 1 的真实启动命令（将 NUL 分隔符转换为空格）</span></span><br><span class="line"><span class="built_in">tr</span> <span class="string">&#x27;\0&#x27;</span> <span class="string">&#x27; &#x27;</span> &lt; /proc/1/cmdline; <span class="built_in">echo</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看指定进程打开的文件描述符与指向目标</span></span><br><span class="line"><span class="built_in">ls</span> -la /proc/$$/fd</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看内核当前生效的挂载项与启动参数</span></span><br><span class="line"><span class="built_in">cat</span> /proc/cmdline</span><br><span class="line">grep -E <span class="string">&#x27;^/dev/&#x27;</span> /proc/mounts</span><br><span class="line"></span><br><span class="line"><span class="comment"># 读取指定内核参数（路径 /proc/sys/net/ipv4/ip_forward 对应键名 net.ipv4.ip_forward）</span></span><br><span class="line">sysctl net.ipv4.ip_forward vm.swappiness</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>虚拟文件的大小显示与参数持久化</p>
+</strong></div><div class="body"><p>使用 <code>ls -l</code> 或 <code>stat</code> 查看 <code>/proc</code> 下文件时，文件大小常显示为 <code>0</code>，这是因为内核在进程发起 <code>read(2)</code> 时才按需生成文本内容，而非文件为空。此外，直接向 <code>/proc/sys/...</code> 写入或执行 <code>sysctl -w</code> 的修改仅在当前运行期生效，主机重启后会丢失；需要持久化的内核参数应写入 <code>/etc/sysctl.d/99-custom.conf</code> 并执行 <code>sudo sysctl --system</code> 加载验证。</p></div></div>
+
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://docs.kernel.org/">Linux Kernel Documentation</a></li>
 <li><a target="_blank" rel="noopener" href="https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html">Filesystem Hierarchy Standard 3.0</a></li>
+<li><a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man5/proc.5.html">Linux <code>proc(5)</code> Manual Page</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.debian.org/doc/manuals/debian-reference/">Debian Reference</a></li>
 </ul>
 </article>
@@ -248,28 +391,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-Unix%E3%80%81GNU-%E5%88%B0-Linux"><span class="toc-text">从 Unix、GNU 到 Linux</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E6%A0%B8%E7%A9%BA%E9%97%B4%E4%B8%8E%E7%94%A8%E6%88%B7%E7%A9%BA%E9%97%B4"><span class="toc-text">内核空间与用户空间</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%AF%E5%8A%A8%E4%B8%8E%E7%94%A8%E6%88%B7%E7%8E%AF%E5%A2%83%E7%BB%84%E4%BB%B6"><span class="toc-text">启动与用户环境组件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Unix-%E9%A3%8E%E6%A0%BC%E6%8E%A5%E5%8F%A3"><span class="toc-text">Unix 风格接口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%91%E8%A1%8C%E7%89%88%E7%9A%84%E5%B7%AE%E5%BC%82"><span class="toc-text">发行版的差异</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E5%B1%82%E6%AC%A1"><span class="toc-text">文件系统层次</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E6%A0%B8%E7%A9%BA%E9%97%B4%E4%B8%8E%E7%94%A8%E6%88%B7%E7%A9%BA%E9%97%B4"><span class="toc-text">内核空间与用户空间</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E5%AF%BC%E9%93%BE%E8%B7%AF%E4%B8%8E-PID-1-%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">引导链路与 PID 1 初始化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E6%B5%81%E5%8F%91%E8%A1%8C%E7%89%88%E5%AE%B6%E6%97%8F%E5%AF%B9%E7%85%A7"><span class="toc-text">主流发行版家族对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#FHS-%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E5%B1%82%E6%AC%A1%E6%A0%87%E5%87%86"><span class="toc-text">FHS 文件系统层次标准</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%99%9A%E6%8B%9F%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E4%B8%8E%E8%BF%90%E8%A1%8C%E6%97%B6%E8%A7%82%E6%B5%8B"><span class="toc-text">虚拟文件系统与运行时观测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -891,144 +1032,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

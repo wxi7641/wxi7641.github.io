@@ -44,6 +44,8 @@
 
   <!-- feed -->
   
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
+  
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
 
@@ -101,22 +103,20 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
-
 </aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
@@ -739,144 +739,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

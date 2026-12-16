@@ -20,27 +20,30 @@
   <title>C++/Cpp基础：程序、编程语言与执行平台 - Wxi's Blog</title>
 
   
-    <meta name="description" content="从指令集、汇编语言和高级语言出发，梳理 C++ 程序在目标平台上的执行路径。">
+    <meta name="description" content="从 CPU 指令集架构、操作系统进程与虚拟内存布局、提前编译与虚拟机执行模型到 ABI 边界，梳理 C++ 程序的底层执行机制。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="程序、编程语言与执行平台">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/cpp/cpp-note-01/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="从指令集、汇编语言和高级语言出发，梳理 C++ 程序在目标平台上的执行路径。">
+<meta property="og:description" content="从 CPU 指令集架构、操作系统进程与虚拟内存布局、提前编译与虚拟机执行模型到 ABI 边界，梳理 C++ 程序的底层执行机制。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2023-09-11T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-14T16:00:00.000Z">
+<meta property="article:modified_time" content="2023-09-11T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="C++">
-<meta property="article:tag" content="编程基础">
+<meta property="article:tag" content="C++基础">
+<meta property="article:tag" content="编译与构建">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",">
+  <meta name="keywords" content=",,">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +55,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-note-01/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"程序、编程语言与执行平台","description":"从指令集、汇编语言和高级语言出发，梳理 C++ 程序在目标平台上的执行路径。","url":"https://wxi7641.github.io/wiki/cpp/cpp-note-01/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-note-01/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"程序、编程语言与执行平台","description":"从 CPU 指令集架构、操作系统进程与虚拟内存布局、提前编译与虚拟机执行模型到 ABI 边界，梳理 C++ 程序的底层执行机制。","url":"https://wxi7641.github.io/wiki/cpp/cpp-note-01/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +65,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/cpp.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,15 +76,9 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link active" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link active" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-concurrency-basics/"><span class="toc-text">并发基础：std::thread、互斥锁与原子内存序</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
 
 
-
-<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
-  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
-  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
-</div>
-</div></widget>
 </div>
 <footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
 </div></aside><div class="l_main" id="main">
@@ -94,7 +91,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/cpp/">C++/Cpp基础</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-09-12">2023-09-12</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-09-11T16:00:00.000Z">2023-09-12</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -107,24 +104,111 @@
     
   </div>
   </div>
-<article class="md-text content"><p>C++ 源代码面向程序员书写，处理器执行的却是目标指令集中的机器指令。编译器、链接器、操作系统和运行库共同连接这两种表示形式。</p>
-<h2 id="程序与执行平台"><a href="#程序与执行平台" class="headerlink" title="程序与执行平台"></a>程序与执行平台</h2><p>程序是一组数据和指令。源代码描述程序行为，构建工具把它转换成目标平台能够装载和执行的文件。</p>
-<p>“平台”不只是操作系统名称，还包含处理器架构、可执行文件格式、应用二进制接口和运行库等条件。为 x86-64 Windows 构建的可执行文件，通常不能直接在 Arm64 Linux 上运行，因为二者的指令集和系统接口不同。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">C++ 源代码</span><br><span class="line">-&gt; 编译与链接</span><br><span class="line">-&gt; 目标平台的可执行文件</span><br><span class="line">-&gt; 操作系统装载</span><br><span class="line">-&gt; 处理器执行机器指令</span><br></pre></td></tr></table></figure>
-
-<p>源代码可以具备跨平台能力，但二进制文件通常面向特定目标构建。可移植代码仍需要在各目标平台重新编译，并处理系统接口和依赖差异。</p>
-<h2 id="机器语言与汇编语言"><a href="#机器语言与汇编语言" class="headerlink" title="机器语言与汇编语言"></a>机器语言与汇编语言</h2><p>处理器按照指令集架构（Instruction Set Architecture，ISA）解释机器指令。x86-64、Arm64 等架构拥有不同的指令编码、寄存器和调用约定。</p>
-<p>汇编语言用助记符表示机器指令。下面是一条 x86 汇编示例：</p>
+<article class="md-text content"><p>C++ 源代码面向人类与类型系统书写，处理器在硬件层面执行的却是目标指令集编码的机器指令。编译器、链接器、操作系统装载器、运行库以及处理器微架构共同决定了源代码如何映射为运行时的指令流与内存状态。</p>
+<h2 id="指令集架构与硬件执行边界"><a href="#指令集架构与硬件执行边界" class="headerlink" title="指令集架构与硬件执行边界"></a>指令集架构与硬件执行边界</h2><p>处理器按照指令集架构（Instruction Set Architecture，ISA）解释二进制机器指令。ISA 是软件与硬件之间的二进制契约，规定了指令编码格式、通用与向量寄存器组、寻址模式、字节序（大端或小端）、内存一致性模型以及特权级切换机制（如 x86-64 的 Ring 0 &#x2F; Ring 3、Arm64 的 EL1 &#x2F; EL0）。</p>
+<p>常见桌面与服务器架构在设计上存在显著差异：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>x86-64（AMD64）</th>
+<th>Arm64（AArch64）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>指令类型与长度</td>
+<td>CISC 变长指令（1 到 15 字节）</td>
+<td>RISC 定长指令（固定 4 字节）</td>
+</tr>
+<tr>
+<td>访存模型</td>
+<td>允许算术指令直接读取或修改内存操作数</td>
+<td>Load-Store 架构，算术指令仅操作寄存器</td>
+</tr>
+<tr>
+<td>通用寄存器数量</td>
+<td>16 个 64 位通用寄存器</td>
+<td>31 个 64 位通用寄存器（<code>X0</code>–<code>X30</code>）</td>
+</tr>
+<tr>
+<td>内存排序强度</td>
+<td>较强（TSO，写读可重排，写写保持顺序）</td>
+<td>较弱（Weak Ordering，跨核同步需显式屏障指令）</td>
+</tr>
+</tbody></table>
+<p>汇编语言用助记符和符号标签表示机器指令。下面是一条 x86 汇编指令：</p>
 <figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mov al, 0x61</span><br></pre></td></tr></table></figure>
 
-<p><code>mov</code> 表示数据传送操作，<code>al</code> 是寄存器名称，<code>0x61</code> 是十六进制立即数。汇编器会把这类文本转换为对应的机器码。汇编代码仍与目标架构紧密相关，不能脱离 ISA 解释。</p>
-<h2 id="高级语言的转换方式"><a href="#高级语言的转换方式" class="headerlink" title="高级语言的转换方式"></a>高级语言的转换方式</h2><p>高级语言提供类型、函数、对象和控制结构等抽象，使代码不必直接描述寄存器和指令编码。高级语言程序仍要转换成处理器可执行的形式，常见实现会组合使用提前编译、解释执行和即时编译。</p>
-<p>C++ 工具链通常采用提前编译：各源文件经过预处理和编译生成目标文件，链接器再把目标文件与所需库组合成程序。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">.cpp 源文件</span><br><span class="line">-&gt; 预处理与编译</span><br><span class="line">-&gt; .obj / .o 目标文件</span><br><span class="line">-&gt; 链接器</span><br><span class="line">-&gt; 可执行文件或库</span><br></pre></td></tr></table></figure>
+<p>其中 <code>mov</code> 表示数据传送操作，<code>al</code> 是 8 位低字节寄存器，<code>0x61</code> 是十六进制立即数。汇编器按目标 ISA 编码表将其翻译为对应的机器码字节序列。汇编代码与特定 ISA、寄存器名称和调用约定紧密绑定，无法脱离目标处理器架构独立解释。</p>
+<h2 id="操作系统进程与虚拟内存布局"><a href="#操作系统进程与虚拟内存布局" class="headerlink" title="操作系统进程与虚拟内存布局"></a>操作系统进程与虚拟内存布局</h2><p>源代码经工具链转换后生成目标平台的可执行文件容器：Windows 采用 <strong>PE&#x2F;COFF</strong>（<code>.exe</code>、<code>.dll</code>），Linux 采用 <strong>ELF</strong>，macOS 采用 <strong>Mach-O</strong>。可执行文件不仅包含机器码，还包含只读常量、已初始化静态数据、动态库依赖表、入口地址以及段权限属性。</p>
+<p>用户启动程序时，操作系统内核创建进程、建立独立虚拟地址空间，并由装载器将可执行文件的各个段映射进内存，再通过硬件 MMU（内存管理单元）与页表把虚拟地址翻译为物理页帧。典型的 64 位进程虚拟地址空间分布如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">高地址</span><br><span class="line">+--------------------------------------------------+</span><br><span class="line">| 内核空间（用户态不可直接访问，经系统调用进入）    |</span><br><span class="line">+--------------------------------------------------+</span><br><span class="line">| 栈（Stack）          &lt;- 向下增长，自动存储期对象  |</span><br><span class="line">|        |                                         |</span><br><span class="line">|        v                                         |</span><br><span class="line">|   [ 未映射空洞 ]                                  |</span><br><span class="line">|                                                  |</span><br><span class="line">| 内存映射区（mmap / 共享库 .dll / .so / 匿名映射） |</span><br><span class="line">|                                                  |</span><br><span class="line">|   [ 未映射空洞 ]                                  |</span><br><span class="line">|        ^                                         |</span><br><span class="line">|        |                                         |</span><br><span class="line">| 堆（Heap）           &lt;- 向上增长，动态内存分配    |</span><br><span class="line">+--------------------------------------------------+</span><br><span class="line">| .bss 段（RW）        &lt;- 未初始化或零初始化静态量  |</span><br><span class="line">| .data 段（RW）       &lt;- 已初始化的全局与静态变量  |</span><br><span class="line">| .rodata / .rdata（R）&lt;- 字符串字面量与只读常量    |</span><br><span class="line">| .text 段（RX）       &lt;- 可执行机器指令            |</span><br><span class="line">+--------------------------------------------------+</span><br><span class="line">低地址（保留不可访问的零页，拦截空指针解引用）</span><br></pre></td></tr></table></figure>
 
-<p>解释型和编译型不是所有语言都能严格二分的固定属性。JavaScript 引擎可以即时编译热点代码，Java 通常先生成字节码，再由运行时解释或即时编译。判断程序如何执行，应以具体语言实现和运行环境为准。</p>
-<h2 id="C-的抽象与控制范围"><a href="#C-的抽象与控制范围" class="headerlink" title="C++ 的抽象与控制范围"></a>C++ 的抽象与控制范围</h2><p>C++ 提供函数、类、模板、标准库容器和算法等高层结构，也允许直接管理对象生命周期、内存布局和系统资源。这使它适合系统组件、实时程序、游戏引擎以及对性能和资源边界有明确要求的应用。</p>
-<p>控制能力也带来额外约束。越界访问、悬空指针、对象生命周期错误和未定义行为可能通过编译，却在运行时产生不可预测结果。这些问题分别涉及构建配置、资源所有权和运行时行为。</p>
+<p>每个段的内存页权限由页表项硬件强制执行：向 <code>.rodata</code> 或 <code>.text</code> 写入会触发硬件页错误（Windows 表现为访问冲突 <code>0xC0000005</code>，Linux 表现为 <code>SIGSEGV</code>）。文件 I&#x2F;O、进程创建、网络套接字等特权操作无法由用户态代码直接操作硬件完成，必须通过运行库封装的系统调用接口（如 Linux <code>syscall</code>、Windows Win32 API 经 <code>ntdll.dll</code> 进入内核）切换至内核态执行。</p>
+<h2 id="执行模型对比：提前编译、字节码虚拟机与解释器"><a href="#执行模型对比：提前编译、字节码虚拟机与解释器" class="headerlink" title="执行模型对比：提前编译、字节码虚拟机与解释器"></a>执行模型对比：提前编译、字节码虚拟机与解释器</h2><p>高级语言提供类型、对象、函数、模板与控制流抽象，使程序脱离寄存器与指令编码细节。从源代码到处理器执行，主流语言实现通常采用三类执行路径，且现代运行时往往组合使用多种技术：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">提前编译（C++）：</span><br><span class="line">  源代码 (.cpp) -&gt; 编译器与链接器 -&gt; 原生机器码 (.exe / ELF) -&gt; OS 装载 -&gt; CPU 直接执行</span><br><span class="line"></span><br><span class="line">字节码虚拟机 + JIT（Java / .NET）：</span><br><span class="line">  源代码 (.java) -&gt; 前端编译器 -&gt; 平台无关字节码 (.class) -&gt; VM 解释执行 / JIT 编译为机器码</span><br><span class="line"></span><br><span class="line">解释器 + 混合 JIT（Python / JavaScript）：</span><br><span class="line">  源代码 (.js / .py) -&gt; 解析为 AST / 内部字节码 -&gt; 解释执行（热点路径由 JIT 提升为机器码）</span><br></pre></td></tr></table></figure>
+
+<p>三类执行模型在工程权衡上各有边界：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>提前编译原生二进制（C &#x2F; C++ &#x2F; Rust）</th>
+<th>字节码虚拟机 + JIT（Java &#x2F; C#）</th>
+<th>解释器 &#x2F; 混合 JIT（CPython &#x2F; V8）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>代码翻译时机</td>
+<td>构建阶段完成优化与原生代码生成</td>
+<td>构建期生成字节码，运行期按热点 JIT 编译</td>
+<td>运行期即时解析执行，热点函数触发 JIT</td>
+</tr>
+<tr>
+<td>启动延迟与内存占用</td>
+<td>启动快，无虚拟机常驻开销，内存 footprint 低</td>
+<td>需启动 VM 与类加载，预热前延迟较高</td>
+<td>解释启动较快，但对象头与运行时元数据开销大</td>
+</tr>
+<tr>
+<td>峰值吞吐与优化特点</td>
+<td>依赖静态分析与 PGO&#x2F;LTO，无运行期编译抖动</td>
+<td>可基于真实运行时类型画像做去虚化与激进内联</td>
+<td>纯解释吞吐低；带多层 JIT 的引擎（如 V8）可接近原生</td>
+</tr>
+<tr>
+<td>内存管理方式</td>
+<td>确定性手动&#x2F;RAII 管理，无强制 GC 停顿</td>
+<td>自动垃圾回收（GC），存在周期性停顿与额外堆冗余</td>
+<td>引用计数或分代 GC</td>
+</tr>
+<tr>
+<td>分发与跨平台单位</td>
+<td>按目标平台与架构分别编译的二进制产物</td>
+<td>一次编译字节码，依赖目标平台预装兼容 VM</td>
+<td>分发源码或打包运行时，依赖目标环境解释器</td>
+</tr>
+</tbody></table>
+<p>“编译型”与“解释型”描述的是语言实现而非语言本身的绝对属性。例如 JavaScript 引擎 V8 组合了字节码解释器与多层即时编译器；Java 生态既支持 HotSpot 虚拟机解释加 JIT，也支持 GraalVM 提前编译为原生镜像；C++ 除了主流的 AOT 工具链，也存在基于 Clang&#x2F;LLVM 的交互式解释器（如 Cling）。判断程序的实际执行开销，应以具体工具链与运行时实现为准。</p>
+<h2 id="应用二进制接口（ABI）与跨平台边界"><a href="#应用二进制接口（ABI）与跨平台边界" class="headerlink" title="应用二进制接口（ABI）与跨平台边界"></a>应用二进制接口（ABI）与跨平台边界</h2><p>源代码能够跨平台编译，不代表编译产物可以跨平台执行。工程上必须区分两层契约：</p>
+<ul>
+<li><strong>API（Application Programming Interface）</strong>：源码级接口，包含头文件声明、函数签名、类成员和标准库契约。满足 API 意味着代码可以在目标平台重新编译。</li>
+<li><strong>ABI（Application Binary Interface）</strong>：二进制级接口，规定已编译目标文件、静态库与动态库在机器码层面的对接细节。</li>
+</ul>
+<p>影响 C++ 二进制兼容性的主要 ABI 要素包括：</p>
+<ol>
+<li><strong>调用约定（Calling Convention）</strong>：参数通过哪些寄存器或栈位置传递、返回值存放位置、哪些寄存器由调用方保存或被调用方保存、栈帧对齐要求（如 System V AMD64 ABI 与 Microsoft x64 调用约定使用完全不同的参数寄存器集合）。</li>
+<li><strong>数据布局</strong>：基本类型位宽（如 Windows x64 为 LLP64，<code>long</code> 占 4 字节；Linux x64 为 LP64，<code>long</code> 占 8 字节）、结构体成员对齐与填充字节、位域排布。</li>
+<li><strong>C++ 名称修饰（Name Mangling）</strong>：C++ 支持函数重载、命名空间和模板，编译器需将签名编码为唯一链接符号；Linux&#x2F;macOS 主流采用 Itanium C++ ABI 规则，Windows MSVC 采用独立的 MSVC 修饰规则。</li>
+<li><strong>对象模型与异常展开</strong>：虚函数表（vtable）与虚基类指针布局、RTTI 结构、零开销异常表展开协议（DWARF &#x2F; Itanium Unwinder vs Windows SEH）。</li>
+<li><strong>标准库二进制布局</strong>：<code>libstdc++</code>（GCC）、<code>libc++</code>（Clang）与 MSVC STL 对 <code>std::string</code>、<code>std::vector</code> 等类型的内部成员布局完全不同。</li>
+</ol>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>ABI 不兼容的典型工程后果</p>
+</strong></div><div class="body"><p>即便目标 CPU 同为 x86-64、操作系统同为 Windows，使用不同编译器（如 MinGW GCC 与 MSVC）或混用不兼容运行库配置生成的 C++ 二进制库，也无法直接互相链接；强行跨越不匹配的 ABI 边界传递 C++ 对象，轻则导致链接失败，重则引发栈破坏或静默内存越界。跨编译器分发二进制接口时，通常以稳定的 C ABI 作为边界，具体机制见 <a href="/wiki/cpp/cpp-note-02/">C 与 C++ 的关系</a>。</p></div></div>
+
+<p>跨平台构建通过目标三元组（Target Triple，如 <code>x86_64-pc-windows-msvc</code>、<code>aarch64-unknown-linux-gnu</code>）明确指定架构、操作系统与 ABI。可移植 C++ 项目在源码层遵循 ISO 标准并隔离平台系统调用，再借助构建系统在各目标平台分别编译或交叉编译出原生二进制文件。</p>
+<h2 id="C-的抽象能力与运行时责任边界"><a href="#C-的抽象能力与运行时责任边界" class="headerlink" title="C++ 的抽象能力与运行时责任边界"></a>C++ 的抽象能力与运行时责任边界</h2><p>C++ 遵循“零开销抽象”设计原则：未使用的语言特性不带来额外运行时成本，已使用的抽象（如模板、内联函数、RAII 包装类型、编译期 <code>constexpr</code> 计算）经优化后应具备与手写底层代码相当的机器码效率。这使 C++ 广泛用于操作系统内核组件、数据库存储引擎、编译器、音视频编解码器、高频交易系统及实时图形引擎。</p>
+<p>直接操作内存与确定性生命周期同样伴随严格的工程约束。C++ 运行时不提供强制的数组边界检查、悬空引用检测或自动内存安全隔离；越界读写、解引用悬空指针、有符号整数溢出、对象生命周期外访问以及多线程数据竞争都属于<strong>未定义行为（Undefined Behavior，UB）</strong>。编译器优化器以“合法程序不会触发 UB”为前提进行变换，因此携带 UB 的代码可能顺利通过编译，却在特定优化级别或输入下产生不可预测的崩溃或静默数据损坏。这些风险需要通过<a href="/wiki/cpp/cpp-note-07/">构建与诊断配置</a>、自动化测试、Sanitizer 动态检测以及明确的<a href="/wiki/cpp/cpp-note-06/">编译与链接模型</a>协同管控。</p>
 </article>
 <div class="article-footer">
 
@@ -140,28 +224,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A8%8B%E5%BA%8F%E4%B8%8E%E6%89%A7%E8%A1%8C%E5%B9%B3%E5%8F%B0"><span class="toc-text">程序与执行平台</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E8%AF%AD%E8%A8%80%E4%B8%8E%E6%B1%87%E7%BC%96%E8%AF%AD%E8%A8%80"><span class="toc-text">机器语言与汇编语言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AB%98%E7%BA%A7%E8%AF%AD%E8%A8%80%E7%9A%84%E8%BD%AC%E6%8D%A2%E6%96%B9%E5%BC%8F"><span class="toc-text">高级语言的转换方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#C-%E7%9A%84%E6%8A%BD%E8%B1%A1%E4%B8%8E%E6%8E%A7%E5%88%B6%E8%8C%83%E5%9B%B4"><span class="toc-text">C++ 的抽象与控制范围</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%87%E4%BB%A4%E9%9B%86%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%A1%AC%E4%BB%B6%E6%89%A7%E8%A1%8C%E8%BE%B9%E7%95%8C"><span class="toc-text">指令集架构与硬件执行边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E8%BF%9B%E7%A8%8B%E4%B8%8E%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%E5%B8%83%E5%B1%80"><span class="toc-text">操作系统进程与虚拟内存布局</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%A7%E8%A1%8C%E6%A8%A1%E5%9E%8B%E5%AF%B9%E6%AF%94%EF%BC%9A%E6%8F%90%E5%89%8D%E7%BC%96%E8%AF%91%E3%80%81%E5%AD%97%E8%8A%82%E7%A0%81%E8%99%9A%E6%8B%9F%E6%9C%BA%E4%B8%8E%E8%A7%A3%E9%87%8A%E5%99%A8"><span class="toc-text">执行模型对比：提前编译、字节码虚拟机与解释器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%8E%A5%E5%8F%A3%EF%BC%88ABI%EF%BC%89%E4%B8%8E%E8%B7%A8%E5%B9%B3%E5%8F%B0%E8%BE%B9%E7%95%8C"><span class="toc-text">应用二进制接口（ABI）与跨平台边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#C-%E7%9A%84%E6%8A%BD%E8%B1%A1%E8%83%BD%E5%8A%9B%E4%B8%8E%E8%BF%90%E8%A1%8C%E6%97%B6%E8%B4%A3%E4%BB%BB%E8%BE%B9%E7%95%8C"><span class="toc-text">C++ 的抽象能力与运行时责任边界</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -783,144 +865,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

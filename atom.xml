@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>Wxi</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://wxi7641.github.io/</id>
+  <link href="https://wxi7641.github.io/" rel="alternate"/>
+  <link href="https://wxi7641.github.io/atom.xml" rel="self" type="application/atom+xml"/>
+  <rights>All rights reserved 2026, Wxi</rights>
+  <subtitle>大梦三千如梦幻 | 醒时一枕黄粱</subtitle>
+  <title>Wxi's Blog</title>
+  <updated>2026-07-16T16:00:00.000Z</updated>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="Web安全"/>
+    <category term="SQL注入"/>
+    <category term="portswigger"/>
+    <id>https://wxi7641.github.io/wiki/netsec/blind-sql-injection/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/blind-sql-injection/"/>
+    <published>2026-07-16T16:00:00.000Z</published>
+    <summary>系统分析盲注 SQL 注入的侧信道预言机模型，涵盖布尔响应、条件报错、时间延迟与 OOB 外带机制、二分搜索复杂度及多层防御策略。</summary>
+    <title>盲注 SQL 注入的观测通道</title>
+    <updated>2026-07-16T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="Web安全"/>
+    <category term="SQL注入"/>
+    <category term="portswigger"/>
+    <id>https://wxi7641.github.io/wiki/netsec/sql-injection-union-attacks/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/sql-injection-union-attacks/"/>
+    <published>2026-07-15T16:00:00.000Z</published>
+    <summary>解析 SQL 注入中 UNION 与 UNION ALL 的列数与类型兼容契约、列探测策略、多数据库单列拼接及元数据视图差异。</summary>
+    <title>SQL 注入中的 UNION 查询</title>
+    <updated>2026-07-15T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="Web安全"/>
+    <category term="SQL注入"/>
+    <category term="portswigger"/>
+    <id>https://wxi7641.github.io/wiki/netsec/sql-injection/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/sql-injection/"/>
+    <published>2026-07-13T16:00:00.000Z</published>
+    <summary>从词法分析与 AST 边界剖析 SQL 注入成因，系统梳理多类查询上下文、漏洞分类、二阶注入与参数化查询纵深防御合约。</summary>
+    <title>SQL 注入：查询上下文、检测方式与防御</title>
+    <updated>2026-07-13T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="系统管理"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-08-network-backup-filesystems/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-08-network-backup-filesystems/"/>
+    <published>2026-07-07T16:00:00.000Z</published>
+    <summary>梳理 iproute2 网络排查、DNS 与 SSH 密钥加固与端口转发、tar 与 rsync 尾部斜杠陷阱，以及磁盘 inode 排查、/etc/fstab UUID 挂载与 NFS 安全边界。</summary>
+    <title>Linux 网络服务、备份与文件系统</title>
+    <updated>2026-07-07T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="系统管理"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-06-permissions-and-users/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-06-permissions-and-users/"/>
+    <published>2026-07-07T16:00:00.000Z</published>
+    <summary>解析 /etc/passwd、/etc/shadow、/etc/group 结构、文件与目录 rwx 语义、umask 位运算、特殊权限位、sudo 最小权限边界与 POSIX ACL。</summary>
+    <title>Linux 文件权限、所有权与用户管理</title>
+    <updated>2026-07-07T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="系统管理"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-07-packages-processes-scheduling/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-07-packages-processes-scheduling/"/>
+    <published>2026-07-07T16:00:00.000Z</published>
+    <summary>梳理 APT/dpkg 与 DNF/rpm 软件包管理、进程状态与信号机制、systemd 服务生命周期与日志观测，以及 Cron 与 systemd timer 任务调度。</summary>
+    <title>Linux 软件包、进程、服务与任务调度</title>
+    <updated>2026-07-07T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="Shell"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-05-find-redirection-text-processing/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-05-find-redirection-text-processing/"/>
+    <published>2026-07-06T16:00:00.000Z</published>
+    <summary>梳理文件描述符与重定向求值顺序、管道子 Shell 作用域、find 安全遍历机制，以及 grep、sed、awk、sort、uniq 等文本流处理范式。</summary>
+    <title>Linux 文件检索、重定向与文本处理</title>
+    <updated>2026-07-06T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="Shell"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-03-paths-and-files/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-03-paths-and-files/"/>
+    <published>2026-07-05T16:00:00.000Z</published>
+    <summary>梳理 Linux 路径解析规则、inode 与目录项模型、硬链接与符号链接机制、常用文件命令契约及通配符与特殊文件名陷阱。</summary>
+    <title>Linux 路径、目录与文件操作</title>
+    <updated>2026-07-05T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="Shell"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-04-vim/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-04-vim/"/>
+    <published>2026-07-05T16:00:00.000Z</published>
+    <summary>梳理 Vim 模式编辑模型、操作符与文本对象语法、搜索替换正则、缓冲区与分屏窗口、寄存器与标记，以及最小实用 .vimrc 配置。</summary>
+    <title>Vim 模式、移动与文本修改</title>
+    <updated>2026-07-05T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="Shell"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-02-shell-and-help/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-02-shell-and-help/"/>
+    <published>2026-07-01T16:00:00.000Z</published>
+    <summary>区分终端模拟器、TTY/PTY 与 Shell 层次，整理启动文件加载顺序、命令查找优先级、引号展开规则、手册章节及脚本安全选项。</summary>
+    <title>Linux Shell、终端与命令帮助</title>
+    <updated>2026-07-01T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="Linux"/>
+    <category term="系统管理"/>
+    <id>https://wxi7641.github.io/wiki/linux/linux-01-system-structure/</id>
+    <link href="https://wxi7641.github.io/wiki/linux/linux-01-system-structure/"/>
+    <published>2026-06-30T16:00:00.000Z</published>
+    <summary>梳理 Linux 内核与用户空间边界、引导与 PID 1 初始化、主流发行版家族差异、FHS 目录职责，以及 /proc 与 /sys 虚拟文件系统的运行时观测入口。</summary>
+    <title>Linux 系统组成、发行版与目录层次</title>
+    <updated>2026-06-30T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="pwn.college"/>
+    <category term="Linux"/>
+    <category term="Shell"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/pwn-college-shell-pipelines/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/pwn-college-shell-pipelines/"/>
+    <published>2026-06-23T16:00:00.000Z</published>
+    <summary>记录 pwn.college 授权环境中对标准流、grep、sed、tee 和进程替换的练习。</summary>
+    <title>pwn.college 练习记录：Shell 重定向、管道与进程替换</title>
+    <updated>2026-06-23T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="Web安全"/>
+    <category term="portswigger"/>
+    <id>https://wxi7641.github.io/wiki/netsec/websocket-security/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/websocket-security/"/>
+    <published>2026-06-22T16:00:00.000Z</published>
+    <summary>剖析 WebSocket HTTP 101 升级握手、全双工帧结构、消息级注入与越权、跨站 WebSocket 劫持（CSWSH）及多层安全防御合约。</summary>
+    <title>WebSocket 安全测试：消息、握手与会话边界</title>
+    <updated>2026-06-22T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="网络缓存欺骗"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-exploiting-exact-match-cache-rules-for-web-cache-deception/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-exploiting-exact-match-cache-rules-for-web-cache-deception/"/>
+    <published>2026-06-16T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：针对精确匹配的缓存规则构造请求，让带敏感信息的响应落进缓存。</summary>
+    <title>Lab: Exploiting exact-match cache rules for web cache deception</title>
+    <updated>2026-06-16T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="网络缓存欺骗"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-exploiting-cache-server-normalization-for-web-cache-deception/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-exploiting-cache-server-normalization-for-web-cache-deception/"/>
+    <published>2026-06-15T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：利用缓存服务器与源站对路径分隔符的解析差异，让缓存存下他人的账户页。</summary>
+    <title>Lab: Exploiting cache server normalization for web cache deception</title>
+    <updated>2026-06-15T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="网络缓存欺骗"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-exploiting-origin-server-normalization-for-web-cache-deception/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-exploiting-origin-server-normalization-for-web-cache-deception/"/>
+    <published>2026-06-14T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：借源站的路径规范化差异做缓存欺骗，含 Repeater 与 Intruder 的测试过程。</summary>
+    <title>Lab: Exploiting origin server normalization for web cache deception</title>
+    <updated>2026-06-14T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="网络缓存欺骗"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-exploiting-path-delimiters-for-web-cache-deception/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-exploiting-path-delimiters-for-web-cache-deception/"/>
+    <published>2026-06-13T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：用 Intruder 遍历出有效的路径分隔符，再回到漏洞利用服务器复现。</summary>
+    <title>Lab: Exploiting path delimiters for web cache deception</title>
+    <updated>2026-06-13T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="Web安全"/>
+    <category term="网络缓存欺骗"/>
+    <category term="portswigger"/>
+    <id>https://wxi7641.github.io/wiki/netsec/portswigger/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/portswigger/"/>
+    <published>2026-06-12T16:00:00.000Z</published>
+    <summary>剖析 Web 缓存欺骗的缓存键推导、五类路径解析与规范化差异形成机理，以及源站与 CDN 协同防御边界。</summary>
+    <title>Web 缓存欺骗：缓存键、路径解析与防御</title>
+    <updated>2026-06-12T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="网络缓存欺骗"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-exploiting-path-mapping-for-web-cache-deception/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-exploiting-path-mapping-for-web-cache-deception/"/>
+    <published>2026-06-12T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：利用路径映射的差异让缓存保存个人账户页，并在利用服务器上完成复现。</summary>
+    <title>Lab: Exploiting path mapping for web cache deception</title>
+    <updated>2026-06-12T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="计算机网络"/>
+    <id>https://wxi7641.github.io/wiki/netsec/dns/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/dns/"/>
+    <published>2025-05-06T00:00:00.000Z</published>
+    <summary>梳理 DNS 的作用、域名层次结构、常见记录类型与递归解析流程。</summary>
+    <title>DNS详细信息</title>
+    <updated>2025-05-06T00:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="计算机网络"/>
+    <id>https://wxi7641.github.io/wiki/netsec/intro-to-lan/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/intro-to-lan/"/>
+    <published>2025-05-06T00:00:00.000Z</published>
+    <summary>梳理局域网拓扑结构、冲突域与广播域、集线器/交换机/路由器转发机制、802.1Q VLAN、ARP 与 DHCP DORA 协议以及内网二层安全防护。</summary>
+    <title>Intro to LAN 局域网入门</title>
+    <updated>2025-05-06T00:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="计算机网络"/>
+    <id>https://wxi7641.github.io/wiki/netsec/osi-model/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/osi-model/"/>
+    <published>2025-05-06T00:00:00.000Z</published>
+    <summary>详解 OSI 七层模型与 TCP/IP 四层架构的映射关系、数据封装与解封装 PDU 流程、各层核心协议职责以及分层安全威胁与防御边界。</summary>
+    <title>OSI Model OSI 七层模型</title>
+    <updated>2025-05-06T00:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="计算机网络"/>
+    <id>https://wxi7641.github.io/wiki/netsec/packets-and-frames/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/packets-and-frames/"/>
+    <published>2025-05-06T00:00:00.000Z</published>
+    <summary>解析以太网 II 帧结构与 MTU/MSS、IPv4 报头与分片机制、TCP 标志位与三次握手/四次挥手及 TIME_WAIT 原理、滑动窗口与拥塞控制及 UDP 协议对比。</summary>
+    <title>
+      <![CDATA[Packets & Frames 数据包与帧]]>
+    </title>
+    <updated>2025-05-06T00:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="网络安全"/>
+    <category term="计算机网络"/>
+    <id>https://wxi7641.github.io/wiki/netsec/what-is-networking/</id>
+    <link href="https://wxi7641.github.io/wiki/netsec/what-is-networking/"/>
+    <published>2025-05-06T00:00:00.000Z</published>
+    <summary>系统梳理计算机网络寻址机制、IPv4/IPv6 差异、CIDR 子网划分计算、RFC 1918 私网与 NAT/PAT、MAC 与 IP 转发分工、端口套接字及常用连通性诊断工具。</summary>
+    <title>What is Networking 网络基础</title>
+    <updated>2025-05-06T00:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="SQL注入"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-sql-injection-filter-bypass-xml-encoding/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-sql-injection-filter-bypass-xml-encoding/"/>
+    <published>2025-03-08T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：用 XML 实体编码绕过关键字过滤，完成 SQL 注入。</summary>
+    <title>Lab: SQL injection with filter bypass via XML encoding</title>
+    <updated>2025-03-08T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="SQL注入"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-determine-columns/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-determine-columns/"/>
+    <published>2025-02-18T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：用 ORDER BY 和 UNION NULL 两种方式确认查询返回的列数。</summary>
+    <title>Lab: SQL injection UNION attack, determining the number of columns returned by the query</title>
+    <updated>2025-02-18T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="SQL注入"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-find-text-column/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-find-text-column/"/>
+    <published>2025-02-17T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：逐列替换探测，找出能回显字符串的那一列。</summary>
+    <title>Lab: SQL injection UNION attack, finding a column containing text</title>
+    <updated>2025-02-17T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="SQL注入"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-retrieve-other-tables/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-retrieve-other-tables/"/>
+    <published>2025-02-16T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：通过 UNION 查询从 users 表读出账号与密码。</summary>
+    <title>Lab: SQL injection UNION attack, retrieving data from other tables</title>
+    <updated>2025-02-16T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="SQL注入"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-retrieve-multiple-values-single-column/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-sql-injection-union-retrieve-multiple-values-single-column/"/>
+    <published>2025-02-15T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：用字符串拼接在单列中取出多个字段，并读出数据库版本。</summary>
+    <title>Lab: SQL injection UNION attack, retrieving multiple values in a single column</title>
+    <updated>2025-02-15T16:00:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>Wxi</name>
+    </author>
+    <category term="portswigger"/>
+    <category term="网络安全"/>
+    <category term="SQL注入"/>
+    <category term="靶场实验练习"/>
+    <id>https://wxi7641.github.io/wiki/pentest/lab-blind-sql-injection-conditional-responses/</id>
+    <link href="https://wxi7641.github.io/wiki/pentest/lab-blind-sql-injection-conditional-responses/"/>
+    <published>2025-02-14T16:00:00.000Z</published>
+    <summary>PortSwigger 靶场记录：先用条件响应确认盲注存在，再逐位枚举出管理员密码。</summary>
+    <title>Lab: Blind SQL injection with conditional responses</title>
+    <updated>2025-02-14T16:00:00.000Z</updated>
+  </entry>
+</feed>

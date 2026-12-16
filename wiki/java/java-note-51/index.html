@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记51-SpringIOC与DI - Wxi's Blog</title>
 
   
-    <meta name="description" content="IOC 描述对象创建和控制权转移到容器，DI 是容器建立对象依赖关系的主要方式。  Spring IOC 与 DIStudentController -&gt; StudentService -&gt; StudentDao 构成一条依赖链。业务类声明所需接口，Spring 容器选择实现并完成装配。 对象创建权与容器在普通 Java 程序里，对象之间的依赖通常是手工建立的： 123StudentS">
+    <meta name="description" content="系统对比构造器、Setter 与字段三种依赖注入方式，解析 @Autowired 与 @Resource 的装配顺序差异，以及 @Configuration Full 与 Lite 模式下的 @Bean 代理陷阱。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记51-SpringIOC与DI">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-51/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="IOC 描述对象创建和控制权转移到容器，DI 是容器建立对象依赖关系的主要方式。  Spring IOC 与 DIStudentController -&gt; StudentService -&gt; StudentDao 构成一条依赖链。业务类声明所需接口，Spring 容器选择实现并完成装配。 对象创建权与容器在普通 Java 程序里，对象之间的依赖通常是手工建立的： 123StudentS">
+<meta property="og:description" content="系统对比构造器、Setter 与字段三种依赖注入方式，解析 @Autowired 与 @Resource 的装配顺序差异，以及 @Configuration Full 与 Lite 模式下的 @Bean 代理陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-07-13T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-07-13T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="Spring">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Spring">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-51/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记51-SpringIOC与DI","description":"IOC 描述对象创建和控制权转移到容器，DI 是容器建立对象依赖关系的主要方式。\n\nSpring IOC 与 DIStudentController -&gt; StudentService -&gt; StudentDao 构成一条依赖链。业务类声明所需接口，Spring 容器选择实现并完成装配。\n对象创建权与容器在普通 Java 程序里，对象之间的依赖通常是手工建立的：\n123Stude...","url":"https://wxi7641.github.io/wiki/java/java-note-51/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-51/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记51-SpringIOC与DI","description":"系统对比构造器、Setter 与字段三种依赖注入方式，解析 @Autowired 与 @Resource 的装配顺序差异，以及 @Configuration Full 与 Lite 模式下的 @Bean 代理陷阱。","url":"https://wxi7641.github.io/wiki/java/java-note-51/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link active" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link active" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-13">2024-07-13</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-13T00:00:00.000Z">2024-07-13</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,38 +103,178 @@
     
   </div>
   </div>
-<article class="md-text content"><p>IOC 描述对象创建和控制权转移到容器，DI 是容器建立对象依赖关系的主要方式。</p>
-<hr>
-<h2 id="Spring-IOC-与-DI"><a href="#Spring-IOC-与-DI" class="headerlink" title="Spring IOC 与 DI"></a>Spring IOC 与 DI</h2><p><code>StudentController -&gt; StudentService -&gt; StudentDao</code> 构成一条依赖链。业务类声明所需接口，Spring 容器选择实现并完成装配。</p>
-<h2 id="对象创建权与容器"><a href="#对象创建权与容器" class="headerlink" title="对象创建权与容器"></a>对象创建权与容器</h2><p>在普通 Java 程序里，对象之间的依赖通常是手工建立的：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">StudentService</span> <span class="variable">service</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StudentServiceImp</span>();</span><br><span class="line"><span class="type">StudentController</span> <span class="variable">controller</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StudentController</span>();</span><br><span class="line">controller.setStudentService(service);</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>控制反转（IoC）将对象的创建、组装与销毁控制权移交容器；依赖注入（DI，Dependency Injection）则是容器在运行期将协作者自动绑定到目标 Bean 的具体实现机制。业务组件仅通过接口声明协作契约，无需关心目标实现类的构造细节与代理包装。</p>
+<h2 id="三种依赖注入方式与工程选型"><a href="#三种依赖注入方式与工程选型" class="headerlink" title="三种依赖注入方式与工程选型"></a>三种依赖注入方式与工程选型</h2><p>Spring 支持构造器注入、Setter 注入与字段注入三种依赖装配路径。三者在对象不可变性、空指针风险与测试友好度上存在显著差异。</p>
+<h3 id="构造器注入（推荐）"><a href="#构造器注入（推荐）" class="headerlink" title="构造器注入（推荐）"></a>构造器注入（推荐）</h3><p>构造器注入通过类构造方法接收全部必需依赖。从 Spring Framework 4.3 开始，若目标类仅声明<strong>唯一一个</strong>有参构造器，可省略 <code>@Autowired</code> 注解；当类存在多个构造器时，必须通过 <code>@Autowired</code> 显式指明容器应调用的入口构造器。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Service;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">OrderService</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> OrderRepository orderRepository;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> PaymentGateway paymentGateway;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// Spring 4.3+ 单构造器自动装配，无需额外标注 @Autowired</span></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">OrderService</span><span class="params">(OrderRepository orderRepository, PaymentGateway paymentGateway)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.orderRepository = orderRepository;</span><br><span class="line">        <span class="built_in">this</span>.paymentGateway = paymentGateway;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">placeOrder</span><span class="params">(Long orderId)</span> &#123;</span><br><span class="line">        orderRepository.findById(orderId);</span><br><span class="line">        paymentGateway.charge(orderId);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>对象关系增多后，集中装配可以避免业务方法同时承担对象创建职责。</p>
-<p>这带来的直接变化是：</p>
+<p>构造器注入具备四项工程保障：</p>
 <ul>
-<li>对象之间的依赖关系从代码里移到容器配置中</li>
-<li>上层组件只依赖抽象，不关心具体实现怎么实例化</li>
-<li>生命周期可以由容器统一控制，而不是散落在各处手写 <code>new</code></li>
+<li><strong>不可变性与安全发布</strong>：依赖字段可声明为 <code>final</code>，符合 Java 内存模型（JMM）对 <code>final</code> 字段的初始化安全发布保证，且运行期不会被意外篡改。</li>
+<li><strong>完备状态保证</strong>：对象在构造返回时必然已持有全部必需协作者，杜绝半初始化状态引发的 <code>NullPointerException</code>。</li>
+<li><strong>脱离容器的单元测试</strong>：测试代码可直接执行 <code>new OrderService(mockRepo, mockGateway)</code>，无需引入反射工具或启动沉重的 Spring 上下文。</li>
+<li><strong>架构异味预警</strong>：当一个类的构造器参数膨胀到 6～8 个以上时，代码签名会直观暴露职责过重（违反单一职责原则）的问题，促使及时重构。</li>
 </ul>
-<p>容器可以通过构造器、setter 或字段完成注入。必需依赖通常使用构造器注入，使对象在构造后保持完整，并便于单元测试。</p>
-<h2 id="Bean-生命周期"><a href="#Bean-生命周期" class="headerlink" title="Bean 生命周期"></a>Bean 生命周期</h2><p>Spring 管理的对象通常叫 Bean，但 Bean 不只是“一个被容器拿着的对象”这么简单。它从实例化到可以使用，中间还会经历属性填充、初始化、销毁等阶段。这个过程决定了很多框架能力为什么能挂到 Bean 上，比如：</p>
-<ul>
-<li>初始化阶段可以加载必要资源</li>
-<li>后置处理器可以参与 Bean 生成过程</li>
-<li>销毁阶段可以释放连接、线程或缓存资源</li>
-</ul>
-<p>Bean 生命周期使后置处理器能够包装对象或执行回调，也是 AOP 与声明式事务接入容器对象的基础。</p>
-<h2 id="代码中的依赖注入"><a href="#代码中的依赖注入" class="headerlink" title="代码中的依赖注入"></a>代码中的依赖注入</h2><p>IOC 使三层对象的依赖关系由容器维护；代理机制则可将日志、事务等横切逻辑从业务方法中分离。下面的代码展示 Setter 注入对应的对象关系。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">StudentController</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> StudentService studentService;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setStudentService</span><span class="params">(StudentService studentService)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.studentService = studentService;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h3 id="Setter-注入"><a href="#Setter-注入" class="headerlink" title="Setter 注入"></a>Setter 注入</h3><p>Setter 注入通过 <code>public void setXxx(...)</code> 方法完成装配，适用于<strong>可选依赖</strong>或在运行期允许重新注入的组件，且配合 <code>required = false</code> 或默认值可维持安全降级：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.springframework.beans.factory.annotation.Autowired;</span><br><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Service;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">NotificationService</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="type">AuditLogger</span> <span class="variable">auditLogger</span> <span class="operator">=</span> AuditLogger.NO_OP;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired(required = false)</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setAuditLogger</span><span class="params">(AuditLogger auditLogger)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.auditLogger = auditLogger;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>Setter 注入包含以下关系：</p>
-<ul>
-<li><code>StudentController</code> 中不再直接 <code>new StudentServiceImp()</code>，而是留下接口引用等待容器注入。</li>
-<li><code>setStudentService(...)</code> 这样的 setter 方法，就是典型的依赖注入入口。</li>
-<li><code>applicationContext.xml</code> 中的 bean 配置相当于告诉 Spring：对象怎么创建、对象之间怎么连起来。</li>
-</ul>
-<p>只有由容器创建并经过后处理器的对象才会获得自动注入和代理增强；业务代码直接 <code>new</code> 出来的对象不具备这些能力。</p>
-<h2 id="IOC-与-DI-的职责"><a href="#IOC-与-DI-的职责" class="headerlink" title="IOC 与 DI 的职责"></a>IOC 与 DI 的职责</h2><p>XML、组件扫描和 Java 配置采用不同声明方式，但最终都会向容器注册 Bean 定义并建立依赖关系。存在多个同类型 Bean 时，还要通过名称、限定符或主 Bean 规则消除歧义。</p>
+<h3 id="字段注入的反模式与缺陷"><a href="#字段注入的反模式与缺陷" class="headerlink" title="字段注入的反模式与缺陷"></a>字段注入的反模式与缺陷</h3><p>直接在私有成员变量上标注 <code>@Autowired</code> 或 <code>@Resource</code> 写法最简短，但 Spring 官方文档明确不推荐在生产业务代码中使用字段注入：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例：字段注入隐藏了必需依赖，无法使用 final，且脱离容器难以测试</span></span><br><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LegacyOrderService</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> OrderRepository orderRepository;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> PaymentGateway paymentGateway;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">LegacyOrderService</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="comment">// 陷阱：构造器执行时字段尚未由 AutowiredAnnotationBeanPostProcessor 注入，</span></span><br><span class="line">        <span class="comment">// 若在此处访问 orderRepository 会直接触发 NullPointerException</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>字段注入带来的四项隐患：</p>
+<ol>
+<li><strong>隐匿依赖契约</strong>：外部调用方仅看构造器签名误以为该类无外部依赖，直接 <code>new LegacyOrderService()</code> 后在方法调用时才抛出 <code>NullPointerException</code>；同时容易在一个类中无痛堆砌十几个 <code>@Autowired</code> 字段，掩盖类设计失控。</li>
+<li><strong>丧失 <code>final</code> 不可变性</strong>：依赖字段不能标记为 <code>final</code>，无法获得不可变引用保护。</li>
+<li><strong>测试与框架强耦合</strong>：单元测试无法直接通过构造器传入 Mock 对象，不得不依赖反射工具或启动 Spring 测试容器，显著拖慢测试套件。</li>
+<li><strong>掩盖循环依赖与初始化时序错乱</strong>：字段注入可能掩盖本应在架构期暴露的循环依赖，并在误用构造器访问字段时触发空指针。</li>
+</ol>
+<h3 id="三种注入方式综合对比"><a href="#三种注入方式综合对比" class="headerlink" title="三种注入方式综合对比"></a>三种注入方式综合对比</h3><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>构造器注入</th>
+<th>Setter 注入</th>
+<th>字段注入 (<code>@Autowired</code> on field)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>适用依赖类型</strong></td>
+<td>强必需依赖（绝大多数场景）</td>
+<td>可选依赖、带默认值的扩展点</td>
+<td>仅限测试类或历史兼容代码</td>
+</tr>
+<tr>
+<td><strong><code>final</code> 不可变性</strong></td>
+<td>支持</td>
+<td>不支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td><strong>纯单元测试成本</strong></td>
+<td>直接 <code>new</code> 传 Mock（最低）</td>
+<td><code>new</code> 后逐个调 Setter（低）</td>
+<td>需反射注入或启动容器（高）</td>
+</tr>
+<tr>
+<td><strong>构造期可用性</strong></td>
+<td>构造器内立即可用</td>
+<td>构造后才注入</td>
+<td>构造后才注入</td>
+</tr>
+<tr>
+<td><strong>循环依赖暴露</strong></td>
+<td>构造期立即失败（快速暴露设计缺陷）</td>
+<td>三级缓存可延后掩盖</td>
+<td>三级缓存可延后掩盖</td>
+</tr>
+<tr>
+<td><strong>Spring 官方推荐</strong></td>
+<td>首选方案</td>
+<td>可选依赖备选</td>
+<td>不推荐</td>
+</tr>
+</tbody></table>
+<h2 id="Autowired-与-Resource-的装配解析规则"><a href="#Autowired-与-Resource-的装配解析规则" class="headerlink" title="@Autowired 与 @Resource 的装配解析规则"></a><code>@Autowired</code> 与 <code>@Resource</code> 的装配解析规则</h2><p>在注解驱动装配中，<code>@Autowired</code>（Spring 专属）与 <code>@Resource</code>（JSR-250 规范）的默认查找策略完全不同，混用时常引发意料之外的歧义异常。</p>
+<h3 id="Autowired-解析流程（byType-优先）"><a href="#Autowired-解析流程（byType-优先）" class="headerlink" title="@Autowired 解析流程（byType 优先）"></a><code>@Autowired</code> 解析流程（byType 优先）</h3><p><code>@Autowired</code> 由 <code>AutowiredAnnotationBeanPostProcessor</code> 在 Bean 属性填充阶段处理，解析顺序如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">@Autowired 解析目标类型 T</span><br><span class="line">  │</span><br><span class="line">  ├─ 1. 按类型 (byType) 在 BeanFactory 中检索全部匹配候选 Bean</span><br><span class="line">  ├─ 2. 命中 0 个：</span><br><span class="line">  │      ├─ required = true (默认) -&gt; 抛出 NoSuchBeanDefinitionException</span><br><span class="line">  │      └─ required = false       -&gt; 跳过注入，保留原值/null</span><br><span class="line">  ├─ 3. 命中 1 个 -&gt; 直接装配</span><br><span class="line">  └─ 4. 命中多个：</span><br><span class="line">         ├─ 检查是否标注 @Qualifier(&quot;beanName&quot;) -&gt; 若有，按限定符精确筛选</span><br><span class="line">         ├─ 检查候选集中是否存在唯一 @Primary 标记 -&gt; 若有，选中该主 Bean</span><br><span class="line">         ├─ 检查 @Priority 优先级 -&gt; 若有唯一最高优先级，选中</span><br><span class="line">         ├─ 退化为按目标字段名 / 参数名匹配候选 Bean 的名称</span><br><span class="line">         └─ 仍无法唯一确定 -&gt; 抛出 NoUniqueBeanDefinitionException</span><br></pre></td></tr></table></figure>
+
+<p><code>@Autowired</code> 同样支持原生集合注入，这是在 Spring 中实现无 <code>if-else</code> 策略模式的常用惯用法：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"><span class="keyword">import</span> java.util.Map;</span><br><span class="line"><span class="keyword">import</span> org.springframework.beans.factory.annotation.Qualifier;</span><br><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Service;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">PaymentRouter</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 1. 存在多个 PaymentChannel 实现时，用 @Qualifier 精确指定 Bean 名称（优先级高于 @Primary）</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> PaymentChannel defaultChannel;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 2. 自动收集容器中所有 PaymentChannel 实现，Key 为 Bean 名称</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> Map&lt;String, PaymentChannel&gt; channelMap;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 3. 自动按 @Order / Ordered 排序收集所有实现</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> List&lt;PaymentChannel&gt; orderedChannels;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">PaymentRouter</span><span class="params">(</span></span><br><span class="line"><span class="params">            <span class="meta">@Qualifier(&quot;alipayChannel&quot;)</span> PaymentChannel defaultChannel,</span></span><br><span class="line"><span class="params">            Map&lt;String, PaymentChannel&gt; channelMap,</span></span><br><span class="line"><span class="params">            List&lt;PaymentChannel&gt; orderedChannels)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.defaultChannel = defaultChannel;</span><br><span class="line">        <span class="built_in">this</span>.channelMap = channelMap;</span><br><span class="line">        <span class="built_in">this</span>.orderedChannels = orderedChannels;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> PaymentChannel <span class="title function_">route</span><span class="params">(String channelName)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> channelMap.getOrDefault(channelName, defaultChannel);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Resource-解析流程（byName-优先）"><a href="#Resource-解析流程（byName-优先）" class="headerlink" title="@Resource 解析流程（byName 优先）"></a><code>@Resource</code> 解析流程（byName 优先）</h3><p><code>@Resource</code> 属于 JSR-250 标准注解，由 <code>CommonAnnotationBeanPostProcessor</code> 解析。**在 Spring Framework 6 &#x2F; Spring Boot 3（Jakarta EE 9+）中，其包路径已从 <code>javax.annotation.Resource</code> 迁移至 <code>jakarta.annotation.Resource</code>**，导入错误包名会导致容器完全忽略该注解。</p>
+<p>其解析规则按属性声明分为四种路径：</p>
+<ol>
+<li>**同时指定 <code>name</code> 与 <code>type</code>**：在容器中精确查找名称与类型同时匹配的唯一 Bean，未找到直接报错。</li>
+<li><strong>仅指定 <code>name</code><strong>：仅按名称（<code>byName</code>）查找，找不到直接抛出 <code>NoSuchBeanDefinitionException</code>，</strong>不会</strong>回退按类型查找。</li>
+<li>**仅指定 <code>type</code>**：仅按类型（<code>byType</code>）查找，找不到或存在多个候选时直接报错。</li>
+<li><strong>均未指定（默认）</strong>：先以字段名或 Setter 推导的属性名按 <code>byName</code> 查找；若容器中不存在同名 Bean，才回退为按类型（<code>byType</code>）解析。</li>
+</ol>
+<h3 id="装配注解对比表"><a href="#装配注解对比表" class="headerlink" title="装配注解对比表"></a>装配注解对比表</h3><table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th><code>@Autowired</code></th>
+<th><code>@Resource</code></th>
+<th><code>@Inject</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>规范来源</strong></td>
+<td>Spring Framework 专属</td>
+<td>JSR-250（JDK &#x2F; Jakarta 标准）</td>
+<td>JSR-330（Jakarta 标准）</td>
+</tr>
+<tr>
+<td><strong>Spring 6 包路径</strong></td>
+<td><code>org.springframework.beans.factory.annotation</code></td>
+<td><code>jakarta.annotation.Resource</code></td>
+<td><code>jakarta.inject.Inject</code></td>
+</tr>
+<tr>
+<td><strong>默认解析策略</strong></td>
+<td><code>byType</code> 优先，多候选时参考 <code>@Qualifier</code> &#x2F; <code>@Primary</code> &#x2F; 名称</td>
+<td>未指定属性时 <strong><code>byName</code> 优先</strong>，未命中再回退 <code>byType</code></td>
+<td><code>byType</code> 优先（与 <code>@Autowired</code> 类似）</td>
+</tr>
+<tr>
+<td><strong>支持标注位置</strong></td>
+<td>构造器、方法、参数、字段、注解</td>
+<td>字段、单参数 Setter 方法、类（<strong>不支持构造器与方法参数</strong>）</td>
+<td>构造器、方法、字段</td>
+</tr>
+<tr>
+<td><strong>可选依赖开关</strong></td>
+<td>支持 <code>required = false</code></td>
+<td>不支持（找不到直接抛异常）</td>
+<td>不支持（需配合 <code>Optional&lt;T&gt;</code> &#x2F; <code>Provider&lt;T&gt;</code>）</td>
+</tr>
+<tr>
+<td><strong>消除多实现歧义</strong></td>
+<td><code>@Qualifier</code>、<code>@Primary</code></td>
+<td><code>name</code> 属性、<code>@Primary</code></td>
+<td><code>@Named</code>（JSR-330）</td>
+</tr>
+</tbody></table>
+<h2 id="Bean-定义注册路径与-Configuration-代理模式陷阱"><a href="#Bean-定义注册路径与-Configuration-代理模式陷阱" class="headerlink" title="Bean 定义注册路径与 @Configuration 代理模式陷阱"></a>Bean 定义注册路径与 <code>@Configuration</code> 代理模式陷阱</h2><p>Spring 容器并不区分 Bean 最初是如何声明的——XML <code>&lt;bean&gt;</code>（<code>XmlBeanDefinitionReader</code>）、组件扫描 <code>@Component</code>（<code>ClassPathBeanDefinitionScanner</code>）与 Java 配置 <code>@Configuration</code> + <code>@Bean</code>（<code>ConfigurationClassPostProcessor</code>）最终都会统一转化为 <code>BeanDefinition</code> 注册进 <code>DefaultListableBeanFactory</code>。其中，基于 <code>@Bean</code> 的配置类在 <strong>Full 模式</strong> 与 <strong>Lite 模式</strong> 下存在极易踩坑的方法互调差异。</p>
+<h3 id="Full-模式与-Lite-模式的行为边界"><a href="#Full-模式与-Lite-模式的行为边界" class="headerlink" title="Full 模式与 Lite 模式的行为边界"></a>Full 模式与 Lite 模式的行为边界</h3><p>当使用 <code>@Configuration</code>（默认 <code>proxyBeanMethods = true</code>）声明配置类时，容器进入 <strong>Full 模式</strong>；当 <code>@Bean</code> 方法直接定义在普通 <code>@Component</code> 类中，或显式标注 <code>@Configuration(proxyBeanMethods = false)</code> 时，容器进入 <strong>Lite 模式</strong>。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">Full 模式 (@Configuration, proxyBeanMethods = true)</span><br><span class="line">  ConfigurationClassPostProcessor 通过 CGLIB 生成配置类子类代理</span><br><span class="line">  serviceB() 内部调用 this.serviceA()</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">  CGLIB BeanMethodInterceptor 拦截</span><br><span class="line">       │</span><br><span class="line">       ├─ 当前调用并非正在创建 serviceA 自身 -&gt; 委派 BeanFactory.getBean(&quot;serviceA&quot;)</span><br><span class="line">       └─ 返回容器一级缓存中的单例 Bean (已包含全部 DI 与 AOP 代理)</span><br><span class="line"></span><br><span class="line">Lite 模式 (@Component 或 @Configuration(proxyBeanMethods = false))</span><br><span class="line">  不生成 CGLIB 代理，配置类为普通 Java 实例</span><br><span class="line">  serviceB() 内部调用 this.serviceA()</span><br><span class="line">       │</span><br><span class="line">       ▼</span><br><span class="line">  普通 JVM 方法调用 -&gt; 每次直接执行 new ServiceA()！</span><br><span class="line">       │</span><br><span class="line">       └─ 产生脱离容器管理的全新原始对象（破坏单例语义，丢失 AOP/事务代理）</span><br></pre></td></tr></table></figure>
+
+<p>以下代码直观展示两种模式在 <code>@Bean</code> 方法直接互调时的行为差异：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Bean;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Configuration;</span><br><span class="line"><span class="keyword">import</span> org.springframework.stereotype.Component;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. Full 模式（默认 proxyBeanMethods = true）：互调被 CGLIB 拦截，返回同一单例</span></span><br><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">FullModeConfig</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="keyword">public</span> DataSourceClient <span class="title function_">dataSourceClient</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">DataSourceClient</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="keyword">public</span> ReportExporter <span class="title function_">reportExporter</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="comment">// 看似普通方法调用，实际经由 CGLIB 拦截并返回容器单例 dataSourceClient</span></span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ReportExporter</span>(dataSourceClient());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. Lite 模式陷阱：@Component 内声明 @Bean 不会生成 CGLIB 代理</span></span><br><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LiteModeTrapConfig</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="keyword">public</span> DataSourceClient <span class="title function_">dataSourceClient</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">DataSourceClient</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="keyword">public</span> ReportExporter <span class="title function_">reportExporter</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="comment">// 危险：直接调用普通方法，创建出第二个脱离容器管理的 DataSourceClient 实例！</span></span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ReportExporter</span>(dataSourceClient());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="生产推荐写法：参数注入配合-proxyBeanMethods-false"><a href="#生产推荐写法：参数注入配合-proxyBeanMethods-false" class="headerlink" title="生产推荐写法：参数注入配合 proxyBeanMethods = false"></a>生产推荐写法：参数注入配合 <code>proxyBeanMethods = false</code></h3><p>为避免误踩 Lite 模式陷阱，同时省去 Spring 启动时为配置类生成 CGLIB 字节码的开销（Spring Boot 2.2+ 自动配置类大量采用此优化），在 <code>@Bean</code> 方法需要引用其他 Bean 时，应通过<strong>方法参数注入</strong>替代直接方法互调：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Bean;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Configuration;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Configuration(proxyBeanMethods = false)</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">RecommendedConfig</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="keyword">public</span> DataSourceClient <span class="title function_">dataSourceClient</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">DataSourceClient</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="keyword">public</span> ReportExporter <span class="title function_">reportExporter</span><span class="params">(DataSourceClient dataSourceClient)</span> &#123;</span><br><span class="line">        <span class="comment">// 由容器直接从 BeanFactory 解析单例并作为方法参数注入，Full/Lite 模式行为完全一致</span></span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ReportExporter</span>(dataSourceClient);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>Full 模式 (<code>@Configuration</code> 默认)</th>
+<th>Lite 模式 (<code>@Component</code> &#x2F; <code>proxyBeanMethods = false</code>)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CGLIB 配置类代理</strong></td>
+<td>生成子类代理（要求配置类与 <code>@Bean</code> 方法非 <code>final</code>）</td>
+<td>不生成代理，降低启动耗时与元空间内存占用</td>
+</tr>
+<tr>
+<td><strong><code>@Bean</code> 内部直接调用 <code>this.otherBean()</code></strong></td>
+<td>安全，经代理路由至 <code>BeanFactory.getBean()</code> 返回单例</td>
+<td><strong>破坏单例</strong>，直接执行方法体创建全新非托管对象</td>
+</tr>
+<tr>
+<td><strong><code>@Bean</code> 通过方法参数注入依赖</strong></td>
+<td>安全，由容器解析注入</td>
+<td>安全，由容器解析注入</td>
+</tr>
+<tr>
+<td><strong>推荐工程实践</strong></td>
+<td>存在历史互调配置类时保留</td>
+<td>无互调场景默认设为 <code>proxyBeanMethods = false</code> 并采用参数注入</td>
+</tr>
+</tbody></table>
+<p>容器完成 Bean 定义注册与依赖装配后，如何在不修改业务源码的前提下拦截方法调用并织入横切逻辑，将在 <a href="/wiki/java/java-note-52/">Spring 静态代理</a> 与 <a href="/wiki/java/java-note-53/">Spring 动态代理与 AOP 通知</a> 中继续展开。</p>
 </article>
 <div class="article-footer">
 
@@ -148,28 +290,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Spring-IOC-%E4%B8%8E-DI"><span class="toc-text">Spring IOC 与 DI</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E8%B1%A1%E5%88%9B%E5%BB%BA%E6%9D%83%E4%B8%8E%E5%AE%B9%E5%99%A8"><span class="toc-text">对象创建权与容器</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Bean-%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">Bean 生命周期</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E4%B8%AD%E7%9A%84%E4%BE%9D%E8%B5%96%E6%B3%A8%E5%85%A5"><span class="toc-text">代码中的依赖注入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IOC-%E4%B8%8E-DI-%E7%9A%84%E8%81%8C%E8%B4%A3"><span class="toc-text">IOC 与 DI 的职责</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E7%A7%8D%E4%BE%9D%E8%B5%96%E6%B3%A8%E5%85%A5%E6%96%B9%E5%BC%8F%E4%B8%8E%E5%B7%A5%E7%A8%8B%E9%80%89%E5%9E%8B"><span class="toc-text">三种依赖注入方式与工程选型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E5%99%A8%E6%B3%A8%E5%85%A5%EF%BC%88%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">构造器注入（推荐）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Setter-%E6%B3%A8%E5%85%A5"><span class="toc-text">Setter 注入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%97%E6%AE%B5%E6%B3%A8%E5%85%A5%E7%9A%84%E5%8F%8D%E6%A8%A1%E5%BC%8F%E4%B8%8E%E7%BC%BA%E9%99%B7"><span class="toc-text">字段注入的反模式与缺陷</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E7%A7%8D%E6%B3%A8%E5%85%A5%E6%96%B9%E5%BC%8F%E7%BB%BC%E5%90%88%E5%AF%B9%E6%AF%94"><span class="toc-text">三种注入方式综合对比</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Autowired-%E4%B8%8E-Resource-%E7%9A%84%E8%A3%85%E9%85%8D%E8%A7%A3%E6%9E%90%E8%A7%84%E5%88%99"><span class="toc-text">@Autowired 与 @Resource 的装配解析规则</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Autowired-%E8%A7%A3%E6%9E%90%E6%B5%81%E7%A8%8B%EF%BC%88byType-%E4%BC%98%E5%85%88%EF%BC%89"><span class="toc-text">@Autowired 解析流程（byType 优先）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Resource-%E8%A7%A3%E6%9E%90%E6%B5%81%E7%A8%8B%EF%BC%88byName-%E4%BC%98%E5%85%88%EF%BC%89"><span class="toc-text">@Resource 解析流程（byName 优先）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A3%85%E9%85%8D%E6%B3%A8%E8%A7%A3%E5%AF%B9%E6%AF%94%E8%A1%A8"><span class="toc-text">装配注解对比表</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Bean-%E5%AE%9A%E4%B9%89%E6%B3%A8%E5%86%8C%E8%B7%AF%E5%BE%84%E4%B8%8E-Configuration-%E4%BB%A3%E7%90%86%E6%A8%A1%E5%BC%8F%E9%99%B7%E9%98%B1"><span class="toc-text">Bean 定义注册路径与 @Configuration 代理模式陷阱</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Full-%E6%A8%A1%E5%BC%8F%E4%B8%8E-Lite-%E6%A8%A1%E5%BC%8F%E7%9A%84%E8%A1%8C%E4%B8%BA%E8%BE%B9%E7%95%8C"><span class="toc-text">Full 模式与 Lite 模式的行为边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E4%BA%A7%E6%8E%A8%E8%8D%90%E5%86%99%E6%B3%95%EF%BC%9A%E5%8F%82%E6%95%B0%E6%B3%A8%E5%85%A5%E9%85%8D%E5%90%88-proxyBeanMethods-false"><span class="toc-text">生产推荐写法：参数注入配合 proxyBeanMethods &#x3D; false</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -791,144 +931,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

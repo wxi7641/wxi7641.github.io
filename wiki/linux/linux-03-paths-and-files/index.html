@@ -20,28 +20,29 @@
   <title>Linux：Linux 路径、目录与文件操作 - Wxi's Blog</title>
 
   
-    <meta name="description" content="整理 Linux 路径解析、目录导航以及文件创建、复制、移动和删除操作。">
+    <meta name="description" content="梳理 Linux 路径解析规则、inode 与目录项模型、硬链接与符号链接机制、常用文件命令契约及通配符与特殊文件名陷阱。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Linux 路径、目录与文件操作">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/linux/linux-03-paths-and-files/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="整理 Linux 路径解析、目录导航以及文件创建、复制、移动和删除操作。">
+<meta property="og:description" content="梳理 Linux 路径解析规则、inode 与目录项模型、硬链接与符号链接机制、常用文件命令契约及通配符与特殊文件名陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2026-07-05T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-07-05T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="Linux">
 <meta property="article:tag" content="Shell">
-<meta property="article:tag" content="文件管理">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/linux/linux-03-paths-and-files/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Linux 路径、目录与文件操作","description":"整理 Linux 路径解析、目录导航以及文件创建、复制、移动和删除操作。","url":"https://wxi7641.github.io/wiki/linux/linux-03-paths-and-files/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/linux/linux-03-paths-and-files/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Linux 路径、目录与文件操作","description":"梳理 Linux 路径解析规则、inode 与目录项模型、硬链接与符号链接机制、常用文件命令契约及通配符与特殊文件名陷阱。","url":"https://wxi7641.github.io/wiki/linux/linux-03-paths-and-files/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/linux/"><div class="main">Linux</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/linux.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/linux/"><div class="main">Linux</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -77,12 +78,6 @@
 <widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/linux/#start"><span class="toc-text">Linux</span></a><a class="link" href="/wiki/linux/linux-01-system-structure/"><span class="toc-text">Linux 系统组成、发行版与目录层次</span></a><a class="link" href="/wiki/linux/linux-02-shell-and-help/"><span class="toc-text">Linux Shell、终端与命令帮助</span></a><a class="link active" href="/wiki/linux/linux-03-paths-and-files/"><span class="toc-text">Linux 路径、目录与文件操作</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/linux/linux-04-vim/"><span class="toc-text">Vim 模式、移动与文本修改</span></a><a class="link" href="/wiki/linux/linux-05-find-redirection-text-processing/"><span class="toc-text">Linux 文件检索、重定向与文本处理</span></a><a class="link" href="/wiki/linux/linux-06-permissions-and-users/"><span class="toc-text">Linux 文件权限、所有权与用户管理</span></a><a class="link" href="/wiki/linux/linux-07-packages-processes-scheduling/"><span class="toc-text">Linux 软件包、进程、服务与任务调度</span></a><a class="link" href="/wiki/linux/linux-08-network-backup-filesystems/"><span class="toc-text">Linux 网络服务、备份与文件系统</span></a></div></widget>
 
 
-
-<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
-  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
-  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
-</div>
-</div></widget>
 </div>
 <footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
 </div></aside><div class="l_main" id="main">
@@ -95,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/linux/">Linux</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-07-06">2026-07-06</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-07-05T16:00:00.000Z">2026-07-06</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -108,36 +103,211 @@
     
   </div>
   </div>
-<article class="md-text content"><p>Linux 路径由 <code>/</code> 分隔。以 <code>/</code> 开头的是绝对路径，其余路径相对于进程当前工作目录解析。<code>.</code> 表示当前目录，<code>..</code> 表示父目录，<code>~</code> 则由 Shell 展开为用户主目录。</p>
-<h2 id="当前目录与路径解析"><a href="#当前目录与路径解析" class="headerlink" title="当前目录与路径解析"></a>当前目录与路径解析</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">pwd</span></span><br><span class="line"><span class="built_in">ls</span></span><br><span class="line"><span class="built_in">ls</span> -la /etc</span><br><span class="line"><span class="built_in">cd</span> /var/log</span><br><span class="line"><span class="built_in">cd</span> ..</span><br><span class="line"><span class="built_in">cd</span> ~</span><br><span class="line"><span class="built_in">cd</span> -</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>Linux 将所有本地分区、内存文件系统与网络共享统一挂载在一棵以 <code>/</code> 为根的目录树下。文件定位、链接机制与删除行为均建立在“目录项（dentry）与 inode 分离”的底层存储模型之上。</p>
+<h2 id="路径解析与目录导航"><a href="#路径解析与目录导航" class="headerlink" title="路径解析与目录导航"></a>路径解析与目录导航</h2><p>以 <code>/</code> 开头的路径称为<strong>绝对路径</strong>，从根目录逐级解析；不以 <code>/</code> 开头的路径称为<strong>相对路径</strong>，相对于当前进程的工作目录（CWD）解析。内核保留两个特殊目录项：<code>.</code> 指向当前目录，<code>..</code> 指向父目录（在 <code>/</code> 中 <code>..</code> 仍指向 <code>/</code>）；<code>~</code> 则由 Shell 在展开阶段替换为用户主目录，而非内核路径语法。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">pwd</span>               <span class="comment"># 显示逻辑路径（保留符号链接路径，等价于 pwd -L）</span></span><br><span class="line"><span class="built_in">pwd</span> -P            <span class="comment"># 解析所有符号链接后的真实物理路径</span></span><br><span class="line"><span class="built_in">cd</span> /var/log       <span class="comment"># 切换到绝对路径</span></span><br><span class="line"><span class="built_in">cd</span> ..             <span class="comment"># 切换到父目录</span></span><br><span class="line"><span class="built_in">cd</span> ~              <span class="comment"># 切换到当前用户主目录</span></span><br><span class="line"><span class="built_in">cd</span> -              <span class="comment"># 切换回上一次工作目录（读取环境变量 OLDPWD）</span></span><br><span class="line"><span class="built_in">pushd</span> /etc; <span class="built_in">popd</span>  <span class="comment"># 使用目录栈临时切换并返回</span></span><br></pre></td></tr></table></figure>
 
-<p><code>cd -</code> 返回上一个工作目录。文件名以 <code>.</code> 开头时通常被 <code>ls</code> 默认隐藏，但这只是命名约定，不是额外的访问控制。</p>
-<p>Shell 在执行外部命令时按 <code>PATH</code> 环境变量中的目录顺序查找。当前目录通常不在 <code>PATH</code> 中，因此运行当前目录下的程序需要写出相对路径：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./app</span><br></pre></td></tr></table></figure>
+<p>文件名以 <code>.</code> 开头时会被 <code>ls</code> 默认隐藏，这只是用户空间工具的过滤约定，不提供任何访问控制保护。外部命令按 <code>$PATH</code> 环境变量从左到右查找，出于防止同名木马程序劫持的安全考虑，当前目录 <code>.</code> 默认不在 <code>$PATH</code> 中，运行当前目录下的可执行文件必须显式写出相对路径 <code>./app</code>。</p>
+<h2 id="inode、目录项与文件元数据"><a href="#inode、目录项与文件元数据" class="headerlink" title="inode、目录项与文件元数据"></a>inode、目录项与文件元数据</h2><p>在 ext4、XFS 等类 Unix 文件系统中，文件由<strong>目录项</strong>、<strong>inode（索引节点）</strong>与<strong>数据块</strong>三部分解耦构成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">目录内容 (如 /srv/app/)                inode 表                         数据块区</span><br><span class="line">+-------------------------+       +----------------------------+       +------------------+</span><br><span class="line">| &quot;config.yaml&quot; -&gt; #48201 | ----&gt; | inode #48201               | ----&gt; | Block 9012       |</span><br><span class="line">| &quot;current.yml&quot; -&gt; #48201 | --/   |  type: regular, mode: 0644 |       | Block 9013       |</span><br><span class="line">+-------------------------+       |  uid/gid, size, nlink: 2   |       +------------------+</span><br><span class="line">                                  |  atime / mtime / ctime     |</span><br><span class="line">                                  +----------------------------+</span><br></pre></td></tr></table></figure>
 
-<h2 id="创建文件和目录"><a href="#创建文件和目录" class="headerlink" title="创建文件和目录"></a>创建文件和目录</h2><p><code>touch</code> 的主要作用是更新时间戳；目标不存在时才会创建空文件：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">touch</span> notes.txt</span><br><span class="line"><span class="built_in">mkdir</span> project</span><br><span class="line"><span class="built_in">mkdir</span> -p project/src/include</span><br></pre></td></tr></table></figure>
+<p>这一存储结构直接决定了三项高频系统行为：</p>
+<ol>
+<li><strong>文件名保存在父目录的数据块中，而非 inode 内部</strong>：重命名或删除文件修改的是父目录的内容，因此删除文件的权限取决于父目录的写与执行权限，而不是目标文件自身的权限。</li>
+<li><strong>磁盘空间释放取决于“硬链接计数”与“进程打开计数”同时归零</strong>：执行 <code>rm</code> 调用的是 <code>unlink(2)</code>，只移除目录项并将 <code>nlink</code> 减 1。只要仍有进程持有该文件的文件描述符，即使 <code>ls</code> 已不可见，内核也不会回收其数据块——这就是删除正在持续写入的大日志文件后 <code>df -h</code> 显示空间未释放的根本原因。</li>
+<li><strong>时间戳语义严格区分内容与元数据</strong>：<code>stat</code> 输出的四个时间戳含义不同：<ul>
+<li><code>atime</code>（Access）：最后读取文件内容的时间（现代挂载常启用 <code>relatime</code> 或 <code>noatime</code> 以减少写放大）；</li>
+<li><code>mtime</code>（Modify）：最后修改文件内容数据的时间（<code>ls -l</code> 默认显示此项）；</li>
+<li><code>ctime</code>（Change）：最后修改 inode 元数据（权限、所有者、链接数或内容变更）的时间，无法由普通用户通过 <code>touch</code> 伪造回拨；</li>
+<li><code>Birth</code>（btime）：文件创建时间（依赖文件系统与内核支持）。</li>
+</ul>
+</li>
+</ol>
+<p><code>ls -l</code> 输出首字符标识文件类型：</p>
+<table>
+<thead>
+<tr>
+<th>首字符</th>
+<th>文件类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-</code></td>
+<td>普通文件</td>
+<td>文本、二进制、归档等字节流文件</td>
+</tr>
+<tr>
+<td><code>d</code></td>
+<td>目录</td>
+<td>保存“文件名 -&gt; inode 号”映射表的特殊文件</td>
+</tr>
+<tr>
+<td><code>l</code></td>
+<td>符号链接</td>
+<td>内容为目标路径字符串的指针文件</td>
+</tr>
+<tr>
+<td><code>b</code></td>
+<td>块设备</td>
+<td>按块缓冲随机读写的设备节点（如 <code>/dev/nvme0n1</code>）</td>
+</tr>
+<tr>
+<td><code>c</code></td>
+<td>字符设备</td>
+<td>按字节流顺序读写的设备节点（如 <code>/dev/tty0</code>、<code>/dev/null</code>）</td>
+</tr>
+<tr>
+<td><code>p</code></td>
+<td>命名管道（FIFO）</td>
+<td>进程间单向通信管道节点（<code>mkfifo</code> 创建）</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Unix Domain Socket</td>
+<td>本地进程间双向通信套接字（如 <code>/run/docker.sock</code>）</td>
+</tr>
+</tbody></table>
+<p>Linux 内核不依据扩展名判定文件类型或可执行性。<code>file</code> 通过读取文件头部魔数（Magic Bytes）识别真实格式，<code>stat</code> 查看完整 inode 元数据：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">file ./app</span><br><span class="line"><span class="built_in">stat</span> ./app</span><br><span class="line"><span class="built_in">ls</span> -li ./app</span><br></pre></td></tr></table></figure>
 
-<p><code>mkdir -p</code> 会按需创建缺失的父目录，并允许已存在的目录继续参与路径创建。</p>
-<h2 id="复制、移动与删除"><a href="#复制、移动与删除" class="headerlink" title="复制、移动与删除"></a>复制、移动与删除</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cp</span> notes.txt project/</span><br><span class="line"><span class="built_in">cp</span> -a project project-backup</span><br><span class="line"><span class="built_in">mv</span> notes.txt README.txt</span><br><span class="line"><span class="built_in">mv</span> README.txt project/</span><br><span class="line"><span class="built_in">rm</span> project/README.txt</span><br><span class="line"><span class="built_in">rmdir</span> empty-directory</span><br></pre></td></tr></table></figure>
+<h2 id="硬链接与符号链接"><a href="#硬链接与符号链接" class="headerlink" title="硬链接与符号链接"></a>硬链接与符号链接</h2><p>硬链接与符号链接（软链接）在内核层面的实现截然不同：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>硬链接（<code>ln target link</code>）</th>
+<th>符号链接（<code>ln -s target link</code>）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>inode 编号</td>
+<td>与目标共享同一个 inode</td>
+<td>拥有独立 inode，数据区存放目标路径文本</td>
+</tr>
+<tr>
+<td>链接计数 <code>nlink</code></td>
+<td>创建时目标 <code>nlink + 1</code>，删除时 <code>- 1</code></td>
+<td>不改变目标的 <code>nlink</code></td>
+</tr>
+<tr>
+<td>跨文件系统 &#x2F; 跨分区</td>
+<td>不允许（inode 编号仅在单文件系统内唯一）</td>
+<td>允许跨分区、跨网络挂载点</td>
+</tr>
+<tr>
+<td>指向目录</td>
+<td>禁止普通用户创建（避免目录树成环破坏遍历与引用计数）</td>
+<td>允许指向目录</td>
+</tr>
+<tr>
+<td>目标被删除或重命名</td>
+<td>硬链接仍可正常读写原数据，直至 <code>nlink</code> 归零</td>
+<td>链接保留但失效，成为悬空链接（Broken &#x2F; Dangling Symlink）</td>
+</tr>
+<tr>
+<td>权限与大小</td>
+<td>共享目标权限与大小</td>
+<td>链接自身显示 <code>lrwxrwxrwx</code>，实际权限由目标决定；大小为路径字符串长度</td>
+</tr>
+</tbody></table>
+<p>创建相对路径符号链接时，目标路径是<strong>相对于符号链接所在目录</strong>解析的，而不是执行 <code>ln -s</code> 时的当前工作目录。使用 <code>ln -sr</code>（GNU Coreutils）可自动计算相对路径，使用 <code>readlink -f</code> 可递归追踪符号链接链直至最终规范路径：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&quot;hello&quot;</span> &gt; original.txt</span><br><span class="line"><span class="built_in">ln</span> original.txt hard.txt          <span class="comment"># 同一 inode，nlink 变为 2</span></span><br><span class="line"><span class="built_in">ln</span> -s original.txt sym.txt        <span class="comment"># 独立 inode，指向字符串 &quot;original.txt&quot;</span></span><br><span class="line"><span class="built_in">ls</span> -li original.txt hard.txt sym.txt</span><br><span class="line"></span><br><span class="line"><span class="built_in">rm</span> original.txt</span><br><span class="line"><span class="built_in">cat</span> hard.txt                      <span class="comment"># 仍可读取 &quot;hello&quot;（nlink 降为 1）</span></span><br><span class="line"><span class="built_in">readlink</span> -f sym.txt               <span class="comment"># 追踪路径；此时 cat sym.txt 将报 No such file or directory</span></span><br></pre></td></tr></table></figure>
 
-<p><code>mv</code> 在同一文件系统内通常通过重命名目录项完成；跨文件系统移动则需要复制数据后删除源文件。<code>cp -a</code> 尽量保留递归目录结构、权限、时间和符号链接等属性，但 ACL、扩展属性和稀疏文件的处理仍需结合平台与选项验证。</p>
-<p><code>rm</code> 默认不进入目录，递归删除需要 <code>-r</code>。命令行删除通常不会经过桌面回收站，通配符展开后也不会再次确认匹配范围。执行递归删除前可以先用 <code>printf &#39;%s\n&#39; pattern*</code> 或 <code>find</code> 检查实际目标。</p>
+<h2 id="文件与目录管理命令契约"><a href="#文件与目录管理命令契约" class="headerlink" title="文件与目录管理命令契约"></a>文件与目录管理命令契约</h2><p>高频文件操作命令及常用参数契约如下：</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>高频选项</th>
+<th>行为与关键边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ls</code></td>
+<td><code>-l</code> 详单、<code>-a</code> 含隐藏文件、<code>-h</code> 易读单位、<code>-t</code> 按 mtime 排序、<code>-S</code> 按大小排序、<code>-d</code> 查看目录自身、<code>-i</code> 显示 inode</td>
+<td>脚本中不应解析 <code>ls</code> 的人类可读输出，遍历文件名应使用通配符或 <code>find</code></td>
+</tr>
+<tr>
+<td><code>mkdir</code></td>
+<td><code>-p</code> 递归建父目录且已存在时不报错、<code>-m 0750</code> 创建时原子指定权限</td>
+<td>需要限制新建目录权限时优先用 <code>-m</code>，避免先建后 <code>chmod</code> 的时间窗口</td>
+</tr>
+<tr>
+<td><code>touch</code></td>
+<td><code>-a</code> 仅改 atime、<code>-m</code> 仅改 mtime、<code>-d &#39;2026-07-01&#39;</code> 指定时间、<code>-c</code> 不存在时不创建</td>
+<td>核心作用是更新时间戳，仅在目标不存在时顺带创建空文件</td>
+</tr>
+<tr>
+<td><code>cp</code></td>
+<td><code>-a</code> 归档模式（等价 <code>-dR --preserve=all</code>）、<code>-r</code>&#x2F;<code>-R</code> 递归、<code>-p</code> 保留权限与时间、<code>-i</code> 覆盖前提示、<code>-n</code> 不覆盖、<code>-u</code> 仅在源更新时复制</td>
+<td>跨文件系统或涉及 ACL、扩展属性、稀疏文件时需结合目标文件系统能力验证</td>
+</tr>
+<tr>
+<td><code>mv</code></td>
+<td><code>-i</code> 交互确认、<code>-n</code> 不覆盖已有目标、<code>-v</code> 显示过程</td>
+<td>同文件系统内通过 <code>rename(2)</code> 原子改目录项，速度与文件大小无关；跨文件系统则退化为“复制 + 删除源”，不具备原子性</td>
+</tr>
+<tr>
+<td><code>rm</code> &#x2F; <code>rmdir</code></td>
+<td><code>rm -r</code> 递归目录、<code>rm -f</code> 强制忽略不存在与只读提示、<code>rm -I</code> 删除超 3 个文件或递归前提示一次、<code>rmdir</code> 仅删空目录</td>
+<td>命令行删除直接调用 <code>unlink(2)</code>，不经回收站；高风险删除前应先用 <code>printf &#39;%s\n&#39;</code> 或 <code>find</code> 预览匹配清单</td>
+</tr>
+</tbody></table>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">touch</span> notes.txt</span><br><span class="line"><span class="built_in">mkdir</span> -p project/src/include</span><br><span class="line"><span class="built_in">cp</span> notes.txt project/</span><br><span class="line"><span class="built_in">cp</span> -a project project-backup</span><br><span class="line"><span class="built_in">mv</span> notes.txt README.txt</span><br><span class="line"><span class="built_in">mv</span> README.txt project/</span><br><span class="line"><span class="built_in">rm</span> project/README.txt</span><br><span class="line"><span class="built_in">rmdir</span> empty-directory</span><br></pre></td></tr></table></figure>
+
 <p><img src="https://basis-4317.oss-cn-beijing.aliyuncs.com/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/DNS/202608040437648.png" alt="创建目录并查看目录结构"></p>
 <p><img src="https://basis-4317.oss-cn-beijing.aliyuncs.com/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/DNS/202608040437649.png" alt="移动和复制文件后的目录结果"></p>
-<h2 id="文件类型与元数据"><a href="#文件类型与元数据" class="headerlink" title="文件类型与元数据"></a>文件类型与元数据</h2><p><code>ls -l</code> 的第一个字符表示目录项类型，后续九位表示权限：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">-rw-r--r--  regular-file</span><br><span class="line">drwxr-xr-x  directory</span><br><span class="line">lrwxrwxrwx  symbolic-link</span><br></pre></td></tr></table></figure>
+<h2 id="通配符展开与特殊文件名陷阱"><a href="#通配符展开与特殊文件名陷阱" class="headerlink" title="通配符展开与特殊文件名陷阱"></a>通配符展开与特殊文件名陷阱</h2><p>Shell 通配符（Globbing）由 Shell 在调用目标命令之前展开为参数列表，与正则表达式语法不同：</p>
+<table>
+<thead>
+<tr>
+<th>通配符</th>
+<th>匹配规则</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>*</code></td>
+<td>任意长度字符（不含 <code>/</code> 与默认前导 <code>.</code>）</td>
+<td>启用 <code>shopt -s dotglob</code> 后才匹配隐藏文件</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>任意单个字符</td>
+<td>不匹配 <code>/</code></td>
+</tr>
+<tr>
+<td><code>[abc]</code> &#x2F; <code>[!0-9]</code></td>
+<td>字符集中任意单字符 &#x2F; 取反字符集</td>
+<td>POSIX 标准取反为 <code>!</code>（Bash 也接受 <code>^</code>）</td>
+</tr>
+<tr>
+<td><code>**</code></td>
+<td>跨层级递归匹配目录</td>
+<td>需在 Bash 4+ 中显式启用 <code>shopt -s globstar</code></td>
+</tr>
+</tbody></table>
+<p>在自动化脚本和生产排错中，通配符与特殊文件名最常触发四类故障：</p>
+<ol>
+<li><strong>含空格或换行的文件名被拆词</strong>：未加双引号的 <code>$file</code> 会按 <code>$IFS</code> 拆分成多个参数。若当前目录存在 <code>my report.txt</code>，执行 <code>rm $file</code> 会尝试删除 <code>my</code> 和 <code>report.txt</code>。所有变量展开都应写成 <code>&quot;$file&quot;</code>，遍历文件使用 <code>for f in *.log; do ... &quot;$f&quot;; done</code> 而非 <code>for f in $(ls *.log)</code>。</li>
+<li><strong>以 <code>-</code> 开头的文件名被解析为命令行选项</strong>：若目录中存在名为 <code>-rf</code> 或 <code>-i</code> 的文件，执行 <code>rm *</code> 展开后等价于 <code>rm -i ...</code> 或 <code>rm -rf ...</code>，轻则意外改变命令行为，重则引发参数注入漏洞（如利用通配符配合 <code>tar</code>、<code>chown</code>、<code>chmod</code> 的特权脚本）。标准防护是使用选项终止符 <code>--</code> 告知命令后续参数全部按文件名处理，或显式加相对路径前缀 <code>./</code>：</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 安全删除或移动以连字符开头的文件</span></span><br><span class="line"><span class="built_in">rm</span> -- -weird-name.txt</span><br><span class="line"><span class="built_in">rm</span> ./-weird-name.txt</span><br><span class="line"></span><br><span class="line"><span class="comment"># 批量处理当前目录文件时同时使用 -- 与 ./ 前缀</span></span><br><span class="line"><span class="built_in">chmod</span> 644 -- ./*.conf</span><br></pre></td></tr></table></figure>
 
-<p><code>file</code> 根据内容特征识别文件类型，<code>stat</code> 显示 inode、大小、权限和时间戳：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">file ./app</span><br><span class="line"><span class="built_in">stat</span> ./app</span><br></pre></td></tr></table></figure>
+<ol start="3">
+<li><strong>未匹配到任何文件时保留字面量</strong>：默认情况下，若当前目录没有 <code>.tmp</code> 文件，<code>for f in *.tmp</code> 会以字面字符串 <code>*.tmp</code> 执行一次循环体。可在循环内检查 <code>[[ -e &quot;$f&quot; ]] || continue</code>，或在 Bash 中设置 <code>shopt -s nullglob</code> 使无匹配时展开为空列表。</li>
+<li><strong>变量为空导致递归删除扩大到根目录</strong>：若 <code>$BUILD_DIR</code> 未赋值或为空字符串，<code>rm -rf &quot;$BUILD_DIR/&quot;*</code> 会展开为 <code>rm -rf /*</code>。涉及目录清理的脚本必须使用参数非空断言，并在操作前先预览目标：</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 若 BUILD_DIR 未定义或为空，脚本立即报错中止，不会继续执行 rm</span></span><br><span class="line"><span class="built_in">rm</span> -rf -- <span class="string">&quot;<span class="variable">$&#123;BUILD_DIR:?BUILD_DIR must be set and non-empty&#125;</span>&quot;</span>/*</span><br><span class="line"></span><br><span class="line"><span class="comment"># 高风险清理前先用 printf 验证通配符实际展开结果</span></span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;%s\n&#x27;</span> /var/cache/myapp/*.tmp</span><br></pre></td></tr></table></figure>
 
-<p>文件扩展名不是 Linux 内核判断可执行性的依据。可执行文件需要符合相应格式、拥有执行权限，并由内核或 shebang 指定的解释器装载。</p>
-<h2 id="符号链接与硬链接"><a href="#符号链接与硬链接" class="headerlink" title="符号链接与硬链接"></a>符号链接与硬链接</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">ln</span> original hard-link</span><br><span class="line"><span class="built_in">ln</span> -s original symbolic-link</span><br></pre></td></tr></table></figure>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>危险通配与防误删守卫</p>
+</strong></div><div class="body"><p>在执行包含 <code>*</code> 的 <code>rm -rf</code>、<code>chmod -R</code> 或 <code>chown -R</code> 前，先以 <code>printf &#39;%s\n&#39; &lt;pattern&gt;</code> 核对展开结果，并确认命令中带有 <code>--</code> 选项分隔符与双引号变量保护。若需要递归匹配复杂条件，应改用 <code>find</code> 先打印路径再追加动作，避免在根路径附近直接组合变量与通配符。</p></div></div>
 
-<p>硬链接是同一文件 inode 的另一个目录项，不能跨文件系统，通常也不允许普通用户为目录创建硬链接。符号链接保存目标路径，可以跨文件系统，但目标移动或删除后会变成悬空链接。</p>
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://www.gnu.org/software/coreutils/manual/coreutils.html">GNU Coreutils Manual</a></li>
 <li><a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man7/path_resolution.7.html">Linux <code>path_resolution(7)</code></a></li>
+<li><a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man7/inode.7.html">Linux <code>inode(7)</code></a></li>
 </ul>
 </article>
 <div class="article-footer">
@@ -154,28 +324,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BD%93%E5%89%8D%E7%9B%AE%E5%BD%95%E4%B8%8E%E8%B7%AF%E5%BE%84%E8%A7%A3%E6%9E%90"><span class="toc-text">当前目录与路径解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E6%96%87%E4%BB%B6%E5%92%8C%E7%9B%AE%E5%BD%95"><span class="toc-text">创建文件和目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%8D%E5%88%B6%E3%80%81%E7%A7%BB%E5%8A%A8%E4%B8%8E%E5%88%A0%E9%99%A4"><span class="toc-text">复制、移动与删除</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%B1%BB%E5%9E%8B%E4%B8%8E%E5%85%83%E6%95%B0%E6%8D%AE"><span class="toc-text">文件类型与元数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%A6%E5%8F%B7%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%A1%AC%E9%93%BE%E6%8E%A5"><span class="toc-text">符号链接与硬链接</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B7%AF%E5%BE%84%E8%A7%A3%E6%9E%90%E4%B8%8E%E7%9B%AE%E5%BD%95%E5%AF%BC%E8%88%AA"><span class="toc-text">路径解析与目录导航</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#inode%E3%80%81%E7%9B%AE%E5%BD%95%E9%A1%B9%E4%B8%8E%E6%96%87%E4%BB%B6%E5%85%83%E6%95%B0%E6%8D%AE"><span class="toc-text">inode、目录项与文件元数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A1%AC%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%AC%A6%E5%8F%B7%E9%93%BE%E6%8E%A5"><span class="toc-text">硬链接与符号链接</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E4%B8%8E%E7%9B%AE%E5%BD%95%E7%AE%A1%E7%90%86%E5%91%BD%E4%BB%A4%E5%A5%91%E7%BA%A6"><span class="toc-text">文件与目录管理命令契约</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E9%85%8D%E7%AC%A6%E5%B1%95%E5%BC%80%E4%B8%8E%E7%89%B9%E6%AE%8A%E6%96%87%E4%BB%B6%E5%90%8D%E9%99%B7%E9%98%B1"><span class="toc-text">通配符展开与特殊文件名陷阱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -797,144 +965,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记66-SpringBoot登录认证、拦截器与JWT - Wxi's Blog</title>
 
   
-    <meta name="description" content="登录认证需要同时处理身份校验、状态保存和后续请求的凭证验证。Session 将状态保存在服务端；JWT 将声明编码进令牌并用签名校验完整性，两者的失效、撤销和存储边界不同。 Session 登录态传统 Web 项目里，登录成功后最常见的做法是把当前用户放进 Session： 1session.setAttribute(&quot;currentUser&quot;, user);  然后在拦截器里">
+    <meta name="description" content="深入解析 Session 与 JWT 认证架构权衡、JWT 签名非加密结构与 HS256&#x2F;RS256 选型、alg:none 与算法混淆等高危漏洞防御、双令牌撤销机制、HandlerInterceptor 与 ThreadLocal 线程池串号治理及 CORS 预检放行。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记66-SpringBoot登录认证、拦截器与JWT">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-66/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="登录认证需要同时处理身份校验、状态保存和后续请求的凭证验证。Session 将状态保存在服务端；JWT 将声明编码进令牌并用签名校验完整性，两者的失效、撤销和存储边界不同。 Session 登录态传统 Web 项目里，登录成功后最常见的做法是把当前用户放进 Session： 1session.setAttribute(&quot;currentUser&quot;, user);  然后在拦截器里">
+<meta property="og:description" content="深入解析 Session 与 JWT 认证架构权衡、JWT 签名非加密结构与 HS256&#x2F;RS256 选型、alg:none 与算法混淆等高危漏洞防御、双令牌撤销机制、HandlerInterceptor 与 ThreadLocal 线程池串号治理及 CORS 预检放行。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-08-07T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-08-07T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="Spring Boot">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Spring Boot">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-66/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记66-SpringBoot登录认证、拦截器与JWT","description":"登录认证需要同时处理身份校验、状态保存和后续请求的凭证验证。Session 将状态保存在服务端；JWT 将声明编码进令牌并用签名校验完整性，两者的失效、撤销和存储边界不同。\nSession 登录态传统 Web 项目里，登录成功后最常见的做法是把当前用户放进 Session：\n1session.setAttribute(&quot;currentUser&quot;, user);\n\n然后在拦...","url":"https://wxi7641.github.io/wiki/java/java-note-66/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-66/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记66-SpringBoot登录认证、拦截器与JWT","description":"深入解析 Session 与 JWT 认证架构权衡、JWT 签名非加密结构与 HS256/RS256 选型、alg:none 与算法混淆等高危漏洞防御、双令牌撤销机制、HandlerInterceptor 与 ThreadLocal 线程池串号治理及 CORS 预检放行。","url":"https://wxi7641.github.io/wiki/java/java-note-66/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link active" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link active" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-08-07">2024-08-07</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-08-07T00:00:00.000Z">2024-08-07</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,80 +103,148 @@
     
   </div>
   </div>
-<article class="md-text content"><p>登录认证需要同时处理身份校验、状态保存和后续请求的凭证验证。Session 将状态保存在服务端；JWT 将声明编码进令牌并用签名校验完整性，两者的失效、撤销和存储边界不同。</p>
-<h2 id="Session-登录态"><a href="#Session-登录态" class="headerlink" title="Session 登录态"></a>Session 登录态</h2><p>传统 Web 项目里，登录成功后最常见的做法是把当前用户放进 Session：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">session.setAttribute(<span class="string">&quot;currentUser&quot;</span>, user);</span><br></pre></td></tr></table></figure>
-
-<p>然后在拦截器里统一校验：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">preHandle</span><span class="params">(HttpServletRequest request,</span></span><br><span class="line"><span class="params">HttpServletResponse response,</span></span><br><span class="line"><span class="params">Object handler)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">    <span class="type">HttpSession</span> <span class="variable">session</span> <span class="operator">=</span> request.getSession(<span class="literal">false</span>);</span><br><span class="line">    <span class="type">Object</span> <span class="variable">currentUser</span> <span class="operator">=</span> (session != <span class="literal">null</span>) ? session.getAttribute(<span class="string">&quot;currentUser&quot;</span>) : <span class="literal">null</span>;</span><br><span class="line">    <span class="keyword">if</span> (currentUser != <span class="literal">null</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    response.sendRedirect(request.getContextPath() + <span class="string">&quot;/auth/login&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>Session 适合服务器渲染页面和需要服务端主动撤销登录态的系统。</p>
-<p>多实例部署可以使用集中式 Session 存储；Token 方案也需要处理密钥分发、撤销、刷新和客户端安全存储，并不天然更简单。</p>
-<h2 id="Token-与-JWT"><a href="#Token-与-JWT" class="headerlink" title="Token 与 JWT"></a>Token 与 JWT</h2><p>Token 是广义概念，JWT 是一种具体实现形式。</p>
+<article class="md-text content"><p>登录认证（Authentication）确认“当前调用者是谁”，授权（Authorization）决定“该调用者能否操作目标资源”。在 Spring Boot Web 工程中，无论是经典的服务器端 Session 还是前后端分离常见的 JWT（JSON Web Token），都不能只停留在“登录签发、拦截器放行”的演示级别——签名算法选型、高危解析漏洞防御、令牌撤销边界、<code>ThreadLocal</code> 线程池污染以及 CORS 预检拦截都是线上高发事故点。</p>
+<h2 id="认证架构选型：Session-与-JWT-的边界权衡"><a href="#认证架构选型：Session-与-JWT-的边界权衡" class="headerlink" title="认证架构选型：Session 与 JWT 的边界权衡"></a>认证架构选型：Session 与 JWT 的边界权衡</h2><p>任何认证方案在校验密码阶段都必须遵守同一条底线：<strong>严禁明文存储或使用裸 MD5&#x2F;SHA-256 校验密码</strong>，应采用带随机盐与高计算成本的自适应单向哈希算法（如 <code>BCrypt</code> 或 <code>Argon2id</code>，可通过 Spring Security 的 <code>BCryptPasswordEncoder</code> 使用）。</p>
+<p>登录通过后，后续请求维持身份凭证主要有两条路线：</p>
 <table>
 <thead>
 <tr>
-<th>概念</th>
-<th>含义</th>
+<th>对比维度</th>
+<th>服务端 Session（或 Redis 不透明 Token）</th>
+<th>自包含 JWT（JSON Web Token）</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Token</td>
-<td>令牌，代表某种认证凭证</td>
+<td><strong>状态存放位置</strong></td>
+<td>服务端内存或集中式存储（Redis），客户端仅持随机 ID</td>
+<td>身份声明编码在令牌内部，客户端每次携带</td>
 </tr>
 <tr>
-<td>JWT</td>
-<td>一种结构化 Token，包含头、载荷、签名</td>
+<td><strong>即时撤销能力</strong></td>
+<td><strong>原生强撤销</strong>：删除 Redis&#x2F;Session 记录瞬间失效（踢人下线、改密立即生效）</td>
+<td><strong>天然难撤销</strong>：在 <code>exp</code> 到期前服务端仅凭签名无法单方面作废，需引入额外机制</td>
+</tr>
+<tr>
+<td><strong>跨服务无中心校验</strong></td>
+<td>各下游服务需访问集中式存储或统一认证网关</td>
+<td>配合非对称签名（RS256&#x2F;ES256），各微服务仅持公钥即可本地离线验签</td>
+</tr>
+<tr>
+<td><strong>载荷与带宽开销</strong></td>
+<td>Cookie 仅几十字节，极轻量</td>
+<td>携带大量声明时 Header 体积膨胀，且每次请求重复传输</td>
+</tr>
+<tr>
+<td><strong>典型适用场景</strong></td>
+<td>传统服务端渲染系统、高安全风控后台、要求秒级封号的系统</td>
+<td>多端分离架构、微服务间身份透传、OAuth2 &#x2F; OIDC 联合认证</td>
 </tr>
 </tbody></table>
-<p>JWT 把声明编码进令牌，并通过签名验证完整性与签发方；签名不提供保密性。</p>
-<p>JWT 通常由三部分组成：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Header.Payload.Signature</span><br></pre></td></tr></table></figure>
+<h2 id="JWT-内部结构与“签名非加密”铁律"><a href="#JWT-内部结构与“签名非加密”铁律" class="headerlink" title="JWT 内部结构与“签名非加密”铁律"></a>JWT 内部结构与“签名非加密”铁律</h2><p>标准 JWS（JSON Web Signature）格式的 JWT 由英文句点分隔的三段 <strong>Base64URL 编码</strong>字符串拼接而成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9     .     eyJzdWIiOiIxMDA4NiIsImV4cCI6MTc1NTMyMDAwMH0     .     SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c</span><br><span class="line">└────────────── Header ──────────────┘         └────────────────── Payload ──────────────────┘         └─────────────── Signature ───────────────┘</span><br><span class="line"> Base64URL(&#123;&quot;alg&quot;:&quot;HS256&quot;,&quot;typ&quot;:&quot;JWT&quot;&#125;)         Base64URL(&#123;&quot;sub&quot;:&quot;10086&quot;,&quot;exp&quot;:1755320000&#125;)             HMACSHA256(Header + &quot;.&quot; + Payload, secret)</span><br></pre></td></tr></table></figure>
 
-<p>Header 描述算法和类型，Payload 放声明信息，Signature 用密钥对前两部分签名。签名能证明内容没有被篡改，但并不代表 Payload 是加密的。因此 JWT 里不应该放密码、身份证号、密钥这类敏感信息。</p>
-<h2 id="JWT-登录接口"><a href="#JWT-登录接口" class="headerlink" title="JWT 登录接口"></a>JWT 登录接口</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@PostMapping(&quot;/login&quot;)</span></span><br><span class="line"><span class="keyword">public</span> Result <span class="title function_">login</span><span class="params">(<span class="meta">@Valid</span> <span class="meta">@RequestBody</span> LoginRequest request)</span> &#123;</span><br><span class="line">    <span class="type">User</span> <span class="variable">loginUser</span> <span class="operator">=</span> userService.login(request);</span><br><span class="line">    <span class="keyword">if</span> (loginUser == <span class="literal">null</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> Result.error(<span class="string">&quot;用户名或密码错误&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    Map&lt;String, Object&gt; claims = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line">    claims.put(<span class="string">&quot;id&quot;</span>, loginUser.getId());</span><br><span class="line">    claims.put(<span class="string">&quot;name&quot;</span>, loginUser.getName());</span><br><span class="line"></span><br><span class="line">    <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> JwtUtil.createToken(claims);</span><br><span class="line">    <span class="keyword">return</span> Result.ok(<span class="string">&quot;登录成功&quot;</span>, token);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>三段结构的职责如下：</p>
+<ol>
+<li><strong>Header（头部）</strong>：声明签名算法 <code>alg</code>（如 <code>HS256</code>、<code>RS256</code>、<code>ES256</code>）、类型 <code>typ: &quot;JWT&quot;</code>，以及可选的密钥版本标识 <code>kid</code>（用于多密钥平滑轮换）。</li>
+<li><strong>Payload（载荷）</strong>：包含标准注册声明（<code>iss</code> 签发方、<code>sub</code> 主体用户 ID、<code>aud</code> 受众、<code>exp</code> 过期时间戳、<code>nbf</code> 生效时间、<code>iat</code> 签发时间、<code>jti</code> 令牌唯一 ID）以及精简的自定义声明。</li>
+<li><strong>Signature（签名）</strong>：使用密钥对 <code>Base64URL(Header) + &quot;.&quot; + Base64URL(Payload)</code> 计算出的消息认证码或数字签名，用于防篡改与验证签发者身份。</li>
+</ol>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>Base64URL 是编码而非加密：严禁在 Payload 中放置机密数据</p>
+</strong></div><div class="body"><p>JWT 的签名只能证明令牌<strong>完整性与来源真实性</strong>，不提供任何机密性保障。任何截获令牌的人只需执行一次 Base64URL 解码即可明文查看完整的 Header 与 Payload。因此 <strong>Payload 中严禁存放密码、身份证号、手机号、银行卡号、第三方 API 密钥等敏感信息</strong>，只应携带最小必要身份标识（如 <code>sub</code> 用户 ID 与 <code>jti</code>）。</p></div></div>
 
-<p>工具类需要遵守两个边界：</p>
-<ul>
-<li>token 内只放必要身份信息</li>
-<li>签名密钥绝不直接暴露真实值</li>
-</ul>
-<p><code>$&#123;...&#125;</code> 只有在 Spring 管理的配置注入位置才会被解析；写进普通 <code>static final</code> 字段只会得到字面字符串。可以通过构造方法注入配置：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">JwtUtil</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> String secret;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">JwtUtil</span><span class="params">(<span class="meta">@Value(&quot;$&#123;jwt.secret&#125;&quot;)</span> String secret)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.secret = secret;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>生产环境的密钥应由环境变量或密钥管理服务提供，并满足所选签名算法的长度要求。验证端必须固定允许的算法，不能信任令牌头自行选择算法；密钥轮换可通过密钥标识配合受控密钥集合完成。</p>
-<h2 id="认证安全边界"><a href="#认证安全边界" class="headerlink" title="认证安全边界"></a>认证安全边界</h2><ul>
-<li>密码不能明文比较，应该做哈希</li>
-<li>token 需要验证过期时间、签发者和受众</li>
-<li>缺失、失效或过期凭证统一返回 401</li>
-<li>刷新 token、退出登录、黑名单机制要按业务选择</li>
-</ul>
-<p>认证成功后仍要进行资源授权；JWT 中携带角色也不能替代服务端对当前权限和资源归属的判断。</p>
-<h2 id="从请求头提取令牌"><a href="#从请求头提取令牌" class="headerlink" title="从请求头提取令牌"></a>从请求头提取令牌</h2><p>前后端分离项目里，Token 常见放法是：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Authorization: Bearer &lt;token&gt;</span><br></pre></td></tr></table></figure>
-
-<p>过滤器读取请求头后，校验签名、算法、过期时间、签发者、受众和必要声明，再把最小身份信息放入当前请求安全上下文。凭证有效但权限不足时返回 <code>403 Forbidden</code>，而不是 <code>401</code>。</p>
-<h2 id="Session-与-JWT-的适用场景"><a href="#Session-与-JWT-的适用场景" class="headerlink" title="Session 与 JWT 的适用场景"></a>Session 与 JWT 的适用场景</h2><table>
+<h2 id="对称签名（HS256）与非对称签名（RS256-ES256）"><a href="#对称签名（HS256）与非对称签名（RS256-ES256）" class="headerlink" title="对称签名（HS256）与非对称签名（RS256 &#x2F; ES256）"></a>对称签名（HS256）与非对称签名（RS256 &#x2F; ES256）</h2><table>
 <thead>
 <tr>
-<th>约束</th>
-<th>可考虑的方案</th>
+<th>维度</th>
+<th>对称签名 <code>HS256</code>（HMAC-SHA256）</th>
+<th>非对称签名 <code>RS256</code>（RSA） &#x2F; <code>ES256</code>（ECDSA）</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>服务端页面、需要即时撤销</td>
-<td>Session 或不透明 Token</td>
+<td><strong>密钥模型</strong></td>
+<td>签发方与所有验证方共享同一把对称密钥 <code>SecretKey</code></td>
+<td>认证中心独享私钥签名；业务服务仅持公钥（或通过 JWKS 端点拉取）验签</td>
 </tr>
 <tr>
-<td>跨服务验证、可接受短期失效窗</td>
-<td>短生命周期 JWT</td>
+<td><strong>安全隔离性</strong></td>
+<td>任意一个验证方节点泄露密钥，攻击者即可伪造全站任意用户令牌</td>
+<td>公钥可公开分发；即便业务节点沦陷也无法签发伪造令牌</td>
 </tr>
 <tr>
-<td>高价值操作、权限频繁变化</td>
-<td>服务端状态校验或短令牌配合撤销机制</td>
+<td><strong>性能与体积</strong></td>
+<td>计算极快，签名较短</td>
+<td><code>RS256</code> 签名长且验签略慢；<code>ES256</code>（椭圆曲线 P-256）在同等安全强度下签名更短、速度更快</td>
+</tr>
+<tr>
+<td><strong>适用架构</strong></td>
+<td>单体应用或信任边界完全一致的内部闭环服务</td>
+<td>微服务架构、开放平台、OAuth2 &#x2F; OIDC 跨域单点登录</td>
 </tr>
 </tbody></table>
-<p>浏览器中的令牌存储还要评估 XSS 与 CSRF：可被 JavaScript 读取的存储受 XSS 影响，Cookie 自动携带则需要 <code>HttpOnly</code>、<code>Secure</code>、<code>SameSite</code> 和 CSRF 防护。不存在对所有架构都安全的固定存放位置。</p>
+<h2 id="JWT-高危安全漏洞与代码级防线"><a href="#JWT-高危安全漏洞与代码级防线" class="headerlink" title="JWT 高危安全漏洞与代码级防线"></a>JWT 高危安全漏洞与代码级防线</h2><p>JWT 实现中最致命的安全事故往往不是密码学算法本身被攻破，而是服务端解析与校验代码存在逻辑漏洞：</p>
+<table>
+<thead>
+<tr>
+<th>高危漏洞</th>
+<th>攻击原理</th>
+<th>强制防御措施</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><code>alg: none</code> 签名绕过</strong></td>
+<td>攻击者把 Header 改为 <code>&#123;&quot;alg&quot;:&quot;none&quot;&#125;</code>、篡改 Payload 中的 <code>sub</code>&#x2F;<code>role</code> 并删除第三段签名，绕过未强制要求签名的宽松解析器</td>
+<td>永远调用强制验签 API（如 JJWT 0.12+ 的 <code>parseSignedClaims()</code>），<strong>严禁调用</strong> <code>parseUnsecuredClaims()</code> 或旧版 <code>parseClaimsJwt()</code></td>
+</tr>
+<tr>
+<td><strong>HS256 &#x2F; RS256 算法混淆（Algorithm Confusion）</strong></td>
+<td>服务端本应使用 RSA 公钥验签 <code>RS256</code>，却盲目信任攻击者发来的 Header <code>alg</code> 字段；攻击者将 <code>alg</code> 改为 <code>HS256</code>，并用公开的 RSA 公钥字节作为 HMAC 对称密钥自行伪造合法签名</td>
+<td><strong>解析器显式绑定预期密钥类型与算法白名单</strong>，绝不根据未经验证的 Token Header 动态切换对称&#x2F;非对称验证逻辑</td>
+</tr>
+<tr>
+<td><strong>弱密钥离线爆破</strong></td>
+<td>使用 <code>&quot;123456&quot;</code>、<code>&quot;my-secret&quot;</code> 等短字典字符串作为 HS256 密钥，攻击者拿到一条合法 JWT 即可用 Hashcat 在本地秒级爆破出密钥并伪造管理员令牌</td>
+<td>HS256 密钥必须至少 <strong>256 bit（32 字节）高熵随机字节</strong>（Base64 编码后通过环境变量或 KMS 注入），禁止硬编码进代码库</td>
+</tr>
+<tr>
+<td><strong>缺失 <code>exp</code> &#x2F; <code>iss</code> &#x2F; <code>aud</code> 校验</strong></td>
+<td>签发永不过期令牌，或验证端只验签名不校验受众 <code>aud</code> &#x2F; 签发者 <code>iss</code>，导致低权限服务的令牌被重放至高权限服务</td>
+<td>强制签发短 <code>exp</code>，解析器配置 <code>requireIssuer(...)</code>、<code>requireAudience(...)</code> 并限制合理时钟偏移（如 30 秒）</td>
+</tr>
+</tbody></table>
+<h3 id="受控的-Spring-Bean-JwtTokenProvider-实现（JJWT-0-12-x-风格）"><a href="#受控的-Spring-Bean-JwtTokenProvider-实现（JJWT-0-12-x-风格）" class="headerlink" title="受控的 Spring Bean JwtTokenProvider 实现（JJWT 0.12.x 风格）"></a>受控的 Spring Bean <code>JwtTokenProvider</code> 实现（JJWT 0.12.x 风格）</h3><p>Spring 的 <code>$&#123;...&#125;</code> 属性占位符只在 Spring 托管的 Bean 注入点（构造器参数、<code>@ConfigurationProperties</code>）才会生效，写在 <code>private static final String SECRET = &quot;$&#123;jwt.secret&#125;&quot;</code> 上只会得到字面字符串。正确做法是将密钥封装在强类型配置中并通过构造器注入（这里以 HS256 为例，显式固定 <code>Jwts.SIG.HS256</code> 与 <code>verifyWith(SecretKey)</code>）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">JwtTokenProvider</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">EXPECTED_ISSUER</span> <span class="operator">=</span> <span class="string">&quot;auth-service&quot;</span>;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">EXPECTED_AUDIENCE</span> <span class="operator">=</span> <span class="string">&quot;api-gateway&quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> SecretKey signingKey;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> Duration accessTokenTtl;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">JwtTokenProvider</span><span class="params">(</span></span><br><span class="line"><span class="params">            <span class="meta">@Value(&quot;$&#123;app.jwt.secret-base64&#125;&quot;)</span> String secretBase64,</span></span><br><span class="line"><span class="params">            <span class="meta">@Value(&quot;$&#123;app.jwt.access-ttl:15m&#125;&quot;)</span> Duration accessTokenTtl)</span> &#123;</span><br><span class="line">        <span class="type">byte</span>[] keyBytes = Decoders.BASE64.decode(secretBase64);</span><br><span class="line">        <span class="keyword">if</span> (keyBytes.length &lt; <span class="number">32</span>) &#123;</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IllegalStateException</span>(<span class="string">&quot;HS256 密钥解码后长度必须不少于 32 字节（256 bit）&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="built_in">this</span>.signingKey = Keys.hmacShaKeyFor(keyBytes);</span><br><span class="line">        <span class="built_in">this</span>.accessTokenTtl = accessTokenTtl;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">createAccessToken</span><span class="params">(Long userId, String username)</span> &#123;</span><br><span class="line">        <span class="type">Instant</span> <span class="variable">now</span> <span class="operator">=</span> Instant.now();</span><br><span class="line">        <span class="keyword">return</span> Jwts.builder()</span><br><span class="line">                .id(UUID.randomUUID().toString())</span><br><span class="line">                .issuer(EXPECTED_ISSUER)</span><br><span class="line">                .audience().add(EXPECTED_AUDIENCE).and()</span><br><span class="line">                .subject(String.valueOf(userId))</span><br><span class="line">                .claim(<span class="string">&quot;username&quot;</span>, username)</span><br><span class="line">                .issuedAt(Date.from(now))</span><br><span class="line">                .expiration(Date.from(now.plus(accessTokenTtl)))</span><br><span class="line">                .signWith(signingKey, Jwts.SIG.HS256)</span><br><span class="line">                .compact();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> AuthUser <span class="title function_">parseAndVerify</span><span class="params">(String token)</span> &#123;</span><br><span class="line">        <span class="comment">// verifyWith(SecretKey) + parseSignedClaims() 同时阻断 alg:none 与非对称混淆攻击</span></span><br><span class="line">        Jws&lt;Claims&gt; jws = Jwts.parser()</span><br><span class="line">                .verifyWith(signingKey)</span><br><span class="line">                .requireIssuer(EXPECTED_ISSUER)</span><br><span class="line">                .requireAudience(EXPECTED_AUDIENCE)</span><br><span class="line">                .clockSkewSeconds(<span class="number">30</span>)</span><br><span class="line">                .build()</span><br><span class="line">                .parseSignedClaims(token);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (!<span class="string">&quot;HS256&quot;</span>.equals(jws.getHeader().getAlgorithm())) &#123;</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">JwtException</span>(<span class="string">&quot;非预期的签名算法&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">Claims</span> <span class="variable">claims</span> <span class="operator">=</span> jws.getPayload();</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">AuthUser</span>(Long.valueOf(claims.getSubject()), claims.get(<span class="string">&quot;username&quot;</span>, String.class), claims.getId());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="无状态-JWT-的撤销难题与双令牌刷新架构"><a href="#无状态-JWT-的撤销难题与双令牌刷新架构" class="headerlink" title="无状态 JWT 的撤销难题与双令牌刷新架构"></a>无状态 JWT 的撤销难题与双令牌刷新架构</h2><p>纯无状态 JWT 一旦签发，在过期时间 <code>exp</code> 到达前无法单方面作废。当发生<strong>用户主动退出登录、修改密码、账号被封禁、角色降权</strong>时，如果 Access Token 有效期长达 7 天，被吊销的凭证仍能继续访问接口整整一周。</p>
+<p>生产系统通常结合两种机制收口撤销窗口：</p>
+<ol>
+<li><strong>短寿命 Access Token + 有状态 Refresh Token 轮换（Rotation）</strong>：<ul>
+<li><code>Access Token</code>（JWT）：有效期压缩至 <strong>5–15 分钟</strong>，用于高频业务接口无状态验签，尽量存放于前端内存变量而非永久存储。</li>
+<li><code>Refresh Token</code>（高熵随机不透明串）：有效期 7–30 天，服务端在 Redis&#x2F;DB 中存储其哈希值及会话状态，下发至客户端 <code>HttpOnly; Secure; SameSite=Strict</code> Cookie（仅限 <code>/api/auth/refresh</code> 路径发送）。</li>
+<li>每次刷新时签发新的 Access Token 与新的 Refresh Token，并立即作废旧 Refresh Token（一次性轮换）；若服务端检测到已作废的旧 Refresh Token 被再次提交，说明令牌可能发生窃取，立即吊销该用户整个会话族强制重新登录。</li>
+</ul>
+</li>
+<li><strong>高敏操作配合 Redis 黑名单（Denylist）或版本号（<code>tokenVersion</code>）</strong>：<ul>
+<li>用户主动退出时，将其 Access Token 的唯一标识 <code>jti</code> 写入 Redis 黑名单，TTL 设置为该令牌的剩余有效秒数（到期自动释放内存）；对修改密码&#x2F;封禁场景，可在 Redis 缓存用户最新 <code>tokenVersion</code>，拦截器核对版本号不匹配即立刻拒绝。</li>
+</ul>
+</li>
+</ol>
+<h3 id="浏览器端存储与-XSS-CSRF-权衡"><a href="#浏览器端存储与-XSS-CSRF-权衡" class="headerlink" title="浏览器端存储与 XSS &#x2F; CSRF 权衡"></a>浏览器端存储与 XSS &#x2F; CSRF 权衡</h3><ul>
+<li>**存入 <code>localStorage</code> &#x2F; <code>sessionStorage</code>**：不受 CSRF 影响，但任何 XSS 漏洞都可以通过 <code>window.localStorage.getItem(...)</code> 直接窃取令牌并在异地永久重放。</li>
+<li><strong>存入 <code>HttpOnly; Secure; SameSite=Lax/Strict</code> Cookie</strong>：JavaScript 无法读取（抵御 XSS 直接偷取凭证），但浏览器跨站请求会自动携带 Cookie，因此必须配合 <code>SameSite</code> 策略与 CSRF Token 防护。</li>
+</ul>
+<h2 id="HandlerInterceptor-ThreadLocal-上下文与-CORS-预检陷阱"><a href="#HandlerInterceptor-ThreadLocal-上下文与-CORS-预检陷阱" class="headerlink" title="HandlerInterceptor + ThreadLocal 上下文与 CORS 预检陷阱"></a><code>HandlerInterceptor</code> + <code>ThreadLocal</code> 上下文与 CORS 预检陷阱</h2><p>Spring MVC 拦截器允许在请求进入 Controller 前统一提取 <code>Authorization: Bearer &lt;token&gt;</code> 请求头、完成验签，并将当前用户身份放入 <code>ThreadLocal</code> 上下文供 Service 层读取：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">HTTP Request</span><br><span class="line">   │</span><br><span class="line">   ▼</span><br><span class="line">Servlet Filter (CorsFilter 优先在此层处理跨域头与 OPTIONS 预检)</span><br><span class="line">   │</span><br><span class="line">   ▼</span><br><span class="line">DispatcherServlet</span><br><span class="line">   │</span><br><span class="line">   ├── 1. HandlerInterceptor.preHandle()</span><br><span class="line">   │        ├── 放行 OPTIONS 预检请求</span><br><span class="line">   │        ├── 提取 Bearer Token -&gt; 验签 &amp; 查黑名单 -&gt; 失败直接返回 401 Unauthorized</span><br><span class="line">   │        └── 校验通过 -&gt; UserContext.set(authUser) 写入 ThreadLocal，返回 true</span><br><span class="line">   │</span><br><span class="line">   ├── 2. Controller -&gt; Service (通过 UserContext.current() 读取当前用户 ID，执行资源归属鉴权)</span><br><span class="line">   │</span><br><span class="line">   ├── 3. HandlerInterceptor.postHandle()       &lt;-- 【注意：Controller 抛异常时不会执行此方法！】</span><br><span class="line">   │</span><br><span class="line">   └── 4. HandlerInterceptor.afterCompletion()  &lt;-- 【只要 preHandle 返回 true，无论是否抛异常都会执行！】</span><br><span class="line">            └── 强制调用 UserContext.clear() (ThreadLocal.remove()) 彻底清理线程上下文</span><br></pre></td></tr></table></figure>
+
+<h3 id="两大高频线上事故防线"><a href="#两大高频线上事故防线" class="headerlink" title="两大高频线上事故防线"></a>两大高频线上事故防线</h3><div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p><code>ThreadLocal</code> 线程池串号（Data Bleed）与 CORS <code>OPTIONS</code> 预检被拦</p>
+</strong></div><div class="body"><ol><li>**必须在 <code>afterCompletion()</code> 中调用 <code>ThreadLocal.remove()</code>**：Tomcat 使用固定线程池复用工作线程。如果只在 <code>postHandle()</code> 中清理或遗忘清理，当 Controller 抛出业务异常跳过 <code>postHandle()</code> 时，用户 A 的身份会残留在当前工作线程的 <code>ThreadLocalMap</code> 中；下一个分配到该线程的匿名请求或用户 B 的请求就可能读到用户 A 的身份，造成极其严重的越权串号事故！</li><li><strong>必须正确放行 CORS <code>OPTIONS</code> 预检请求</strong>：跨域前端发送带 <code>Authorization</code> 头的请求前，浏览器会自动先发一条不带任何自定义请求头的 <code>OPTIONS</code> 预检请求。如果拦截器一刀切检查 <code>Authorization</code> 头，会在 CORS 响应头写入前直接返回 <code>401</code>，导致前端全部报跨域失败。最佳做法是<strong>在 Servlet <code>Filter</code> 层（<code>CorsFilter</code>）优先处理 CORS</strong>，同时在 <code>preHandle()</code> 中对 <code>HttpMethod.OPTIONS</code> 显式放行。</li></ol></div></div>
+
+<h3 id="完整实现：UserContext、拦截器与注册配置"><a href="#完整实现：UserContext、拦截器与注册配置" class="headerlink" title="完整实现：UserContext、拦截器与注册配置"></a>完整实现：<code>UserContext</code>、拦截器与注册配置</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">AuthUser</span><span class="params">(Long userId, String username, String jti)</span> &#123;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="title class_">UserContext</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> ThreadLocal&lt;AuthUser&gt; HOLDER = <span class="keyword">new</span> <span class="title class_">ThreadLocal</span>&lt;&gt;();</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">UserContext</span><span class="params">()</span> &#123;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">set</span><span class="params">(AuthUser user)</span> &#123;</span><br><span class="line">        HOLDER.set(user);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> AuthUser <span class="title function_">current</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> HOLDER.get();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">clear</span><span class="params">()</span> &#123;</span><br><span class="line">        HOLDER.remove();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Component</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">JwtAuthInterceptor</span> <span class="keyword">implements</span> <span class="title class_">HandlerInterceptor</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">String</span> <span class="variable">BEARER_PREFIX</span> <span class="operator">=</span> <span class="string">&quot;Bearer &quot;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> JwtTokenProvider jwtTokenProvider;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> TokenDenylistService denylistService;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">JwtAuthInterceptor</span><span class="params">(JwtTokenProvider jwtTokenProvider, TokenDenylistService denylistService)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.jwtTokenProvider = jwtTokenProvider;</span><br><span class="line">        <span class="built_in">this</span>.denylistService = denylistService;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">preHandle</span><span class="params">(HttpServletRequest request, HttpServletResponse response, Object handler)</span></span><br><span class="line">            <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">        <span class="comment">// 1. 放行 CORS 预检请求与非 Controller 处理器（如静态资源）</span></span><br><span class="line">        <span class="keyword">if</span> (HttpMethod.OPTIONS.matches(request.getMethod()) || !(handler <span class="keyword">instanceof</span> HandlerMethod)) &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 提取 Authorization: Bearer &lt;token&gt;</span></span><br><span class="line">        <span class="type">String</span> <span class="variable">authHeader</span> <span class="operator">=</span> request.getHeader(HttpHeaders.AUTHORIZATION);</span><br><span class="line">        <span class="keyword">if</span> (authHeader == <span class="literal">null</span> || !authHeader.startsWith(BEARER_PREFIX)) &#123;</span><br><span class="line">            writeUnauthorized(response, <span class="string">&quot;缺少有效的身份认证令牌&quot;</span>);</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="type">String</span> <span class="variable">token</span> <span class="operator">=</span> authHeader.substring(BEARER_PREFIX.length()).trim();</span><br><span class="line">        <span class="keyword">try</span> &#123;</span><br><span class="line">            <span class="type">AuthUser</span> <span class="variable">user</span> <span class="operator">=</span> jwtTokenProvider.parseAndVerify(token);</span><br><span class="line">            <span class="keyword">if</span> (denylistService.isRevoked(user.jti())) &#123;</span><br><span class="line">                writeUnauthorized(response, <span class="string">&quot;令牌已注销，请重新登录&quot;</span>);</span><br><span class="line">                <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            UserContext.set(user);</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">        &#125; <span class="keyword">catch</span> (JwtException | IllegalArgumentException ex) &#123;</span><br><span class="line">            writeUnauthorized(response, <span class="string">&quot;认证令牌无效或已过期&quot;</span>);</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">afterCompletion</span><span class="params">(</span></span><br><span class="line"><span class="params">            HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex)</span> &#123;</span><br><span class="line">        <span class="comment">// 无论 Controller 正常返回还是抛出异常，均确保清除 ThreadLocal 杜绝线程复用串号</span></span><br><span class="line">        UserContext.clear();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">void</span> <span class="title function_">writeUnauthorized</span><span class="params">(HttpServletResponse response, String message)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);</span><br><span class="line">        response.setCharacterEncoding(StandardCharsets.UTF_8.name());</span><br><span class="line">        response.setContentType(MediaType.APPLICATION_JSON_VALUE);</span><br><span class="line">        response.getWriter().write(<span class="string">&quot;&#123;\&quot;code\&quot;:40100,\&quot;message\&quot;:\&quot;&quot;</span> + message + <span class="string">&quot;\&quot;&#125;&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">AuthWebConfig</span> <span class="keyword">implements</span> <span class="title class_">WebMvcConfigurer</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> JwtAuthInterceptor jwtAuthInterceptor;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">AuthWebConfig</span><span class="params">(JwtAuthInterceptor jwtAuthInterceptor)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.jwtAuthInterceptor = jwtAuthInterceptor;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">addInterceptors</span><span class="params">(InterceptorRegistry registry)</span> &#123;</span><br><span class="line">        registry.addInterceptor(jwtAuthInterceptor)</span><br><span class="line">                .addPathPatterns(<span class="string">&quot;/api/**&quot;</span>)</span><br><span class="line">                .excludePathPatterns(</span><br><span class="line">                        <span class="string">&quot;/api/auth/login&quot;</span>,</span><br><span class="line">                        <span class="string">&quot;/api/auth/register&quot;</span>,</span><br><span class="line">                        <span class="string">&quot;/api/auth/refresh&quot;</span>,</span><br><span class="line">                        <span class="string">&quot;/error&quot;</span></span><br><span class="line">                );</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意区分两个状态码：令牌缺失、篡改、过期或已撤销应返回 **<code>401 Unauthorized</code>**（身份认证失败）；令牌本身合法但当前用户无权访问目标资源（如普通用户越权修改他人订单或访问管理后台）应由授权检查返回 **<code>403 Forbidden</code>**。对于需要复杂 RBAC&#x2F;ABAC 鉴权、OAuth2 或内置安全响应头的生产系统，建议直接采用 <strong>Spring Security</strong> 过滤器链替代手写拦截器。</p>
 </article>
 <div class="article-footer">
 
@@ -190,28 +260,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Session-%E7%99%BB%E5%BD%95%E6%80%81"><span class="toc-text">Session 登录态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Token-%E4%B8%8E-JWT"><span class="toc-text">Token 与 JWT</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#JWT-%E7%99%BB%E5%BD%95%E6%8E%A5%E5%8F%A3"><span class="toc-text">JWT 登录接口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A4%E8%AF%81%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C"><span class="toc-text">认证安全边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E%E8%AF%B7%E6%B1%82%E5%A4%B4%E6%8F%90%E5%8F%96%E4%BB%A4%E7%89%8C"><span class="toc-text">从请求头提取令牌</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Session-%E4%B8%8E-JWT-%E7%9A%84%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">Session 与 JWT 的适用场景</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%A4%E8%AF%81%E6%9E%B6%E6%9E%84%E9%80%89%E5%9E%8B%EF%BC%9ASession-%E4%B8%8E-JWT-%E7%9A%84%E8%BE%B9%E7%95%8C%E6%9D%83%E8%A1%A1"><span class="toc-text">认证架构选型：Session 与 JWT 的边界权衡</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#JWT-%E5%86%85%E9%83%A8%E7%BB%93%E6%9E%84%E4%B8%8E%E2%80%9C%E7%AD%BE%E5%90%8D%E9%9D%9E%E5%8A%A0%E5%AF%86%E2%80%9D%E9%93%81%E5%BE%8B"><span class="toc-text">JWT 内部结构与“签名非加密”铁律</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AF%B9%E7%A7%B0%E7%AD%BE%E5%90%8D%EF%BC%88HS256%EF%BC%89%E4%B8%8E%E9%9D%9E%E5%AF%B9%E7%A7%B0%E7%AD%BE%E5%90%8D%EF%BC%88RS256-ES256%EF%BC%89"><span class="toc-text">对称签名（HS256）与非对称签名（RS256 &#x2F; ES256）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#JWT-%E9%AB%98%E5%8D%B1%E5%AE%89%E5%85%A8%E6%BC%8F%E6%B4%9E%E4%B8%8E%E4%BB%A3%E7%A0%81%E7%BA%A7%E9%98%B2%E7%BA%BF"><span class="toc-text">JWT 高危安全漏洞与代码级防线</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%97%E6%8E%A7%E7%9A%84-Spring-Bean-JwtTokenProvider-%E5%AE%9E%E7%8E%B0%EF%BC%88JJWT-0-12-x-%E9%A3%8E%E6%A0%BC%EF%BC%89"><span class="toc-text">受控的 Spring Bean JwtTokenProvider 实现（JJWT 0.12.x 风格）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%97%A0%E7%8A%B6%E6%80%81-JWT-%E7%9A%84%E6%92%A4%E9%94%80%E9%9A%BE%E9%A2%98%E4%B8%8E%E5%8F%8C%E4%BB%A4%E7%89%8C%E5%88%B7%E6%96%B0%E6%9E%B6%E6%9E%84"><span class="toc-text">无状态 JWT 的撤销难题与双令牌刷新架构</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B5%8F%E8%A7%88%E5%99%A8%E7%AB%AF%E5%AD%98%E5%82%A8%E4%B8%8E-XSS-CSRF-%E6%9D%83%E8%A1%A1"><span class="toc-text">浏览器端存储与 XSS &#x2F; CSRF 权衡</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#HandlerInterceptor-ThreadLocal-%E4%B8%8A%E4%B8%8B%E6%96%87%E4%B8%8E-CORS-%E9%A2%84%E6%A3%80%E9%99%B7%E9%98%B1"><span class="toc-text">HandlerInterceptor + ThreadLocal 上下文与 CORS 预检陷阱</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A4%E5%A4%A7%E9%AB%98%E9%A2%91%E7%BA%BF%E4%B8%8A%E4%BA%8B%E6%95%85%E9%98%B2%E7%BA%BF"><span class="toc-text">两大高频线上事故防线</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E5%AE%9E%E7%8E%B0%EF%BC%9AUserContext%E3%80%81%E6%8B%A6%E6%88%AA%E5%99%A8%E4%B8%8E%E6%B3%A8%E5%86%8C%E9%85%8D%E7%BD%AE"><span class="toc-text">完整实现：UserContext、拦截器与注册配置</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -833,144 +901,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

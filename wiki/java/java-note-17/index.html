@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记17-线程学习实验记录 - Wxi's Blog</title>
 
   
-    <meta name="description" content="这组实验从线程创建、调度和状态观察开始，并记录中断、等待、锁和死锁的基本行为。截图来自当时的本机环境，处理器数量和调度顺序只代表该次观察。 进程、线程与并发进程是操作系统分配资源和隔离地址空间的运行实例，线程是进程中的执行单元。一个 Java 应用启动后通常不只有 main 线程，JVM、垃圾收集器和工具也可能创建后台线程，具体数量取决于 JVM 实现和运行参数。 并发表示多个任务在时间上重叠推进">
+    <meta name="description" content="多线程基础实验的工程分析：JVM 可用处理器拓扑、start 与 run 启动差异、调度非确定性、count++ 竞态失效根因与同步修复方案。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记17-线程学习实验记录">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-17/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="这组实验从线程创建、调度和状态观察开始，并记录中断、等待、锁和死锁的基本行为。截图来自当时的本机环境，处理器数量和调度顺序只代表该次观察。 进程、线程与并发进程是操作系统分配资源和隔离地址空间的运行实例，线程是进程中的执行单元。一个 Java 应用启动后通常不只有 main 线程，JVM、垃圾收集器和工具也可能创建后台线程，具体数量取决于 JVM 实现和运行参数。 并发表示多个任务在时间上重叠推进">
+<meta property="og:description" content="多线程基础实验的工程分析：JVM 可用处理器拓扑、start 与 run 启动差异、调度非确定性、count++ 竞态失效根因与同步修复方案。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-05-17T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-05-17T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="多线程">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Java并发">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-17/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记17-线程学习实验记录","description":"这组实验从线程创建、调度和状态观察开始，并记录中断、等待、锁和死锁的基本行为。截图来自当时的本机环境，处理器数量和调度顺序只代表该次观察。\n进程、线程与并发进程是操作系统分配资源和隔离地址空间的运行实例，线程是进程中的执行单元。一个 Java 应用启动后通常不只有 main 线程，JVM、垃圾收集器和工具也可能创建后台线程，具体数量取决于 JVM 实现和运行参数。\n并发表示多个任务在时间上重...","url":"https://wxi7641.github.io/wiki/java/java-note-17/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-17/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记17-线程学习实验记录","description":"多线程基础实验的工程分析：JVM 可用处理器拓扑、start 与 run 启动差异、调度非确定性、count++ 竞态失效根因与同步修复方案。","url":"https://wxi7641.github.io/wiki/java/java-note-17/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link active" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link active" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-17">2024-05-17</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-17T00:00:00.000Z">2024-05-17</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,80 +103,127 @@
     
   </div>
   </div>
-<article class="md-text content"><p>这组实验从线程创建、调度和状态观察开始，并记录中断、等待、锁和死锁的基本行为。截图来自当时的本机环境，处理器数量和调度顺序只代表该次观察。</p>
-<h2 id="进程、线程与并发"><a href="#进程、线程与并发" class="headerlink" title="进程、线程与并发"></a>进程、线程与并发</h2><p>进程是操作系统分配资源和隔离地址空间的运行实例，线程是进程中的执行单元。一个 Java 应用启动后通常不只有 <code>main</code> 线程，JVM、垃圾收集器和工具也可能创建后台线程，具体数量取决于 JVM 实现和运行参数。</p>
-<p>并发表示多个任务在时间上重叠推进，并行表示多个任务在同一时刻由不同处理单元执行。多核系统可以并行运行多个线程，单核系统也可以通过调度形成并发。</p>
+<article class="md-text content"><p>本篇围绕一组多线程基础实验展开工程化分析，覆盖进程与线程拓扑、<code>start()</code> 与 <code>run()</code> 启动路径、线程调度的非确定性、共享可变状态下的竞态条件（非原子“读—改—写”与“先检查后执行”），以及中断协作、锁释放契约与死锁模型。文中截图来自当时的本机实验环境，处理器数量与单次调度顺序仅代表该次观察，不构成跨环境的确定性结论。</p>
+<h2 id="实验一：进程、线程与-availableProcessors-拓扑"><a href="#实验一：进程、线程与-availableProcessors-拓扑" class="headerlink" title="实验一：进程、线程与 availableProcessors() 拓扑"></a>实验一：进程、线程与 <code>availableProcessors()</code> 拓扑</h2><p>进程是操作系统分配独立虚拟地址空间与资源句柄（文件描述符、内存映射等）的隔离单位，线程是进程内部共享堆内存与方法区、各自持有独立程序计数器与调用栈的执行单元。一个 Java 应用启动后并不只有 <code>main</code> 线程，JVM 还会按配置自动创建垃圾回收线程、JIT 编译线程、引用处理线程（<code>Reference Handler</code>）与信号分发线程等后台线程。</p>
+<p>并发（Concurrency）强调多个任务在时间维度上交替推进，单核处理器也能通过时间片轮转实现并发；并行（Parallelism）强调多个任务在同一物理时刻由不同处理单元同时执行，依赖多核或多逻辑处理器硬件。</p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="variable">processors</span> <span class="operator">=</span> Runtime.getRuntime().availableProcessors();</span><br><span class="line">System.out.println(processors);</span><br></pre></td></tr></table></figure>
 
-<p><code>availableProcessors()</code> 返回 JVM 当前可用的处理器数量，不一定等于机器的物理核心数。它还可能受到容器配额、虚拟机和操作系统配置影响。本次实验返回 20：</p>
+<p><code>availableProcessors()</code> 返回的是 <strong>JVM 当前可用的逻辑处理器数量</strong>，不等同于物理 CPU 核心数：在启用超线程（SMT）的宿主机上它反映逻辑线程数；在 Docker&#x2F;Kubernetes 容器中，现代 JVM（默认启用 <code>-XX:+UseContainerSupport</code>）会读取 cgroup CPU 配额（如 <code>cpu.max</code> &#x2F; <code>cfs_quota_us</code>）并向下&#x2F;向上取整计算可用核数。本次实验环境返回 <code>20</code>：</p>
 <p><img src="https://basis-4317.oss-cn-beijing.aliyuncs.com/Java%E7%AC%94%E8%AE%B0/202506151740855.png" alt="可用处理器数量"></p>
 <p><img src="https://basis-4317.oss-cn-beijing.aliyuncs.com/Java%E7%AC%94%E8%AE%B0/202506151742244.png" alt="任务管理器中的处理器信息"></p>
-<h2 id="创建线程"><a href="#创建线程" class="headerlink" title="创建线程"></a>创建线程</h2><p>直接继承 <code>Thread</code>：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">CatThread</span> <span class="keyword">extends</span> <span class="title class_">Thread</span> &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(Thread.currentThread().getName());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">CatThread</span> <span class="variable">thread</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">CatThread</span>();</span><br><span class="line">thread.start();</span><br></pre></td></tr></table></figure>
+<h2 id="实验二：start-与-run-差异及调度非确定性"><a href="#实验二：start-与-run-差异及调度非确定性" class="headerlink" title="实验二：start() 与 run() 差异及调度非确定性"></a>实验二：<code>start()</code> 与 <code>run()</code> 差异及调度非确定性</h2><p>创建线程既可以直接继承 <code>Thread</code>，也可以将任务逻辑抽离为 <code>Runnable</code> 再交给 <code>Thread</code> 执行：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 方式 1：继承 Thread</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CatThread</span> <span class="keyword">extends</span> <span class="title class_">Thread</span> &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(Thread.currentThread().getName());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">CatThread</span> <span class="variable">t1</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">CatThread</span>();</span><br><span class="line">t1.start();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式 2：实现 Runnable，解耦任务与线程载体</span></span><br><span class="line"><span class="type">Runnable</span> <span class="variable">task</span> <span class="operator">=</span> () -&gt; System.out.println(Thread.currentThread().getName());</span><br><span class="line"><span class="type">Thread</span> <span class="variable">t2</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Thread</span>(task, <span class="string">&quot;worker-1&quot;</span>);</span><br><span class="line">t2.start();</span><br></pre></td></tr></table></figure>
 
-<p>实现 <code>Runnable</code> 可以把任务与线程对象分开：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">Runnable</span> <span class="variable">task</span> <span class="operator">=</span> () -&gt;</span><br><span class="line">        System.out.println(Thread.currentThread().getName());</span><br><span class="line"></span><br><span class="line"><span class="type">Thread</span> <span class="variable">thread</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Thread</span>(task, <span class="string">&quot;worker-1&quot;</span>);</span><br><span class="line">thread.start();</span><br></pre></td></tr></table></figure>
-
-<p>调用 <code>start()</code> 会请求 JVM 启动新线程，新线程随后执行 <code>run()</code>。直接调用 <code>run()</code> 只是当前线程中的普通方法调用。<code>start0()</code> 是 OpenJDK <code>Thread</code> 实现中的本地方法细节，不是应用应直接调用的 API。</p>
+<p>调用 <code>start()</code> 时，JVM 会校验线程状态必须为 <code>NEW</code>（重复调用 <code>start()</code> 会抛出 <code>IllegalThreadStateException</code>），随后通过底层本地方法向操作系统申请新的原生线程与独立调用栈，将其置入可调度队列并由新线程执行 <code>run()</code>；直接调用 <code>run()</code> 则只是在当前调用者线程栈帧内执行一次普通同步方法，不会产生新的执行流。OpenJDK 源码中的 <code>start0()</code> 属于内部本地实现细节，应用层不应直接依赖。</p>
 <p><img src="https://basis-4317.oss-cn-beijing.aliyuncs.com/Java%E7%AC%94%E8%AE%B0/202506152355815.png" alt="start 与 run 的调试记录"></p>
-<h2 id="中断与协作式停止"><a href="#中断与协作式停止" class="headerlink" title="中断与协作式停止"></a>中断与协作式停止</h2><p>线程应通过任务完成、共享停止条件或中断协作退出，不应使用已废弃的 <code>Thread.stop()</code>。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Worker</span> <span class="keyword">implements</span> <span class="title class_">Runnable</span> &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">try</span> &#123;</span><br><span class="line">            <span class="keyword">while</span> (!Thread.currentThread().isInterrupted()) &#123;</span><br><span class="line">                doWork();</span><br><span class="line">                Thread.sleep(<span class="number">50</span>);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125; <span class="keyword">catch</span> (InterruptedException e) &#123;</span><br><span class="line">            Thread.currentThread().interrupt();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p><code>interrupt()</code> 不会强制杀死线程。线程处于 <code>sleep()</code>、<code>wait()</code> 或 <code>join()</code> 时会收到 <code>InterruptedException</code>，异常抛出时中断标记会被清除；若当前层不能完成中断处理，应恢复标记或继续向上抛出。</p>
-<p>共享布尔停止标记至少需要 <code>volatile</code> 或其他同步手段保证可见性：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">volatile</span> <span class="type">boolean</span> <span class="variable">running</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br></pre></td></tr></table></figure>
-
-<h2 id="等待、让步与守护线程"><a href="#等待、让步与守护线程" class="headerlink" title="等待、让步与守护线程"></a>等待、让步与守护线程</h2><ul>
-<li><code>join()</code> 等待目标线程结束，不表示线程“插队”或获得更高调度优先级。</li>
-<li><code>yield()</code> 只是向调度器提供让步提示，不保证其他线程立即运行。</li>
-<li><code>setDaemon(true)</code> 必须在 <code>start()</code> 前调用。只剩守护线程时，JVM 可以退出，守护线程的 <code>finally</code> 块也不保证完成。</li>
-<li>线程优先级只是调度提示，不适合作为正确性或执行顺序保证。</li>
+<h3 id="线程调度的非确定性"><a href="#线程调度的非确定性" class="headerlink" title="线程调度的非确定性"></a>线程调度的非确定性</h3><p><code>t2.start()</code> 返回后，主线程与 <code>worker-1</code> 谁先打印、交替步长如何，完全由操作系统抢占式调度器、核心负载均衡与硬件中断决定，<strong>单次运行呈现出的输出顺序绝不能当成正确性保证</strong>：</p>
+<ul>
+<li><code>Thread.setPriority()</code> 只是向操作系统传递调度倾向提示，不同操作系统内核的优先级映射策略差异很大，可能被完全忽略。</li>
+<li><code>Thread.yield()</code> 仅提示调度器当前线程愿意让出时间片，不保证其他线程立刻获得执行权。</li>
+<li>任何依赖 <code>Thread.sleep()</code> 凑时序的测试或业务代码都属于脆弱并发设计，应使用 <code>join()</code>、<code>CountDownLatch</code>、屏障或锁条件变量建立确定的先后边界。</li>
 </ul>
-<h2 id="Java线程状态"><a href="#Java线程状态" class="headerlink" title="Java线程状态"></a>Java线程状态</h2><p><code>Thread.State</code> 定义六种状态：</p>
+<h2 id="实验三：竞态条件与非原子“读—改—写”分析"><a href="#实验三：竞态条件与非原子“读—改—写”分析" class="headerlink" title="实验三：竞态条件与非原子“读—改—写”分析"></a>实验三：竞态条件与非原子“读—改—写”分析</h2><p>当多个线程无保护地并发修改同一份共享变量时，会出现两类典型的竞态条件（Race Condition）：</p>
+<h3 id="1-非原子“读—改—写”（Read-Modify-Write）丢失更新"><a href="#1-非原子“读—改—写”（Read-Modify-Write）丢失更新" class="headerlink" title="1. 非原子“读—改—写”（Read-Modify-Write）丢失更新"></a>1. 非原子“读—改—写”（Read-Modify-Write）丢失更新</h3><p>源码中看似单步的 <code>count++</code> 并非原子指令。编译为 JVM 字节码后，它拆解为 3 个独立步骤（以实例字段为例）：</p>
+<ol>
+<li><code>getfield</code>：从共享内存读取当前 <code>count</code> 压入线程私有操作数栈。</li>
+<li><code>iconst_1; iadd</code>：在栈顶执行加 1 运算。</li>
+<li><code>putfield</code>：将新值写回对象字段。</li>
+</ol>
+<p>在多线程交替调度下，两个线程极易读到同一旧值并覆盖彼此的写入：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">时间线       线程 A (count++)              线程 B (count++)              共享内存 count</span><br><span class="line">  t1         getfield -&gt; 读到 10                                              10</span><br><span class="line">  t2         iadd     -&gt; 栈顶算出 11       getfield -&gt; 读到 10                10</span><br><span class="line">  t3                                       iadd     -&gt; 栈顶算出 11            10</span><br><span class="line">  t4         putfield -&gt; 写入 11                                              11</span><br><span class="line">  t5                                       putfield -&gt; 写入 11 (覆盖!)        11</span><br><span class="line">结果：两次自增只生效了一次，1 次更新静默丢失。</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-“先检查后执行”（Check-Then-Act）与超卖"><a href="#2-“先检查后执行”（Check-Then-Act）与超卖" class="headerlink" title="2. “先检查后执行”（Check-Then-Act）与超卖"></a>2. “先检查后执行”（Check-Then-Act）与超卖</h3><p>在多线程售票实验中，如果直接对共享 <code>tickets</code> 执行未加锁的条件判断与扣减：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例：存在 Check-Then-Act 与 RMW 双重竞态</span></span><br><span class="line"><span class="keyword">if</span> (tickets &gt; <span class="number">0</span>) &#123;</span><br><span class="line">    <span class="comment">// 窗口期：当 tickets == 1 时，线程 A 与线程 B 可同时通过该判断</span></span><br><span class="line">    System.out.printf(<span class="string">&quot;%s sold %d%n&quot;</span>, Thread.currentThread().getName(), tickets--);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>当 <code>tickets == 1</code> 时，两个线程同时通过 <code>if (tickets &gt; 0)</code> 检查，随后各自执行 <code>tickets--</code>，就会出现重复票号、漏号甚至扣成 <code>0</code> 或 <code>-1</code> 的超卖异常。</p>
+<h3 id="同步修复方案对比"><a href="#同步修复方案对比" class="headerlink" title="同步修复方案对比"></a>同步修复方案对比</h3><p>要消除竞态，必须保证“条件判断 + 状态修改”构成一个不可分割的原子临界区，同时建立跨线程内存可见性。以显式 <code>ReentrantLock</code> 保护共享票源为例：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.util.concurrent.locks.Lock;</span><br><span class="line"><span class="keyword">import</span> java.util.concurrent.locks.ReentrantLock;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TicketOffice</span> <span class="keyword">implements</span> <span class="title class_">Runnable</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">Lock</span> <span class="variable">lock</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ReentrantLock</span>();</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> <span class="variable">tickets</span> <span class="operator">=</span> <span class="number">100</span>;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">            lock.lock();</span><br><span class="line">            <span class="keyword">try</span> &#123;</span><br><span class="line">                <span class="keyword">if</span> (tickets &lt;= <span class="number">0</span>) &#123;</span><br><span class="line">                    <span class="keyword">return</span>;</span><br><span class="line">                &#125;</span><br><span class="line">                System.out.printf(<span class="string">&quot;%s sold %d%n&quot;</span>,</span><br><span class="line">                        Thread.currentThread().getName(), tickets--);</span><br><span class="line">            &#125; <span class="keyword">finally</span> &#123;</span><br><span class="line">                lock.unlock();</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>lock()</code> 必须置于 <code>try</code> 之前，而 <code>unlock()</code> 必须放入 <code>finally</code> 块中：无论临界区通过 <code>return</code>、<code>break</code> 还是抛出运行时异常退出，锁都能确定释放，否则其他等待线程将永久挂起。</p>
+<table>
+<thead>
+<tr>
+<th>修复手段</th>
+<th>原子性范围</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>synchronized</code> 监视器块&#x2F;方法</td>
+<td>任意多行复合逻辑（检查 + 多变量修改）</td>
+<td>常规临界区互斥，JVM 自动在异常路径释放锁</td>
+</tr>
+<tr>
+<td><code>ReentrantLock</code>（配 <code>finally</code> 释放）</td>
+<td>任意多行复合逻辑</td>
+<td>需要限时 <code>tryLock</code>、可中断等待、公平策略或多 <code>Condition</code> 队列</td>
+</tr>
+<tr>
+<td><code>AtomicInteger</code>（如 <code>getAndUpdate</code> &#x2F; CAS）</td>
+<td>单一标量变量的无锁原子更新</td>
+<td>高频简单计数器、状态机单字段无锁切换（避免在循环外拆分检查与更新）</td>
+</tr>
+</tbody></table>
+<h2 id="实验四：协作式中断、可见性与守护线程"><a href="#实验四：协作式中断、可见性与守护线程" class="headerlink" title="实验四：协作式中断、可见性与守护线程"></a>实验四：协作式中断、可见性与守护线程</h2><p>强制终止线程的 <code>Thread.stop()</code> 会异步抛出 <code>ThreadDeath</code> 并立刻释放该线程持有的全部监视器锁，导致共享对象停留在修改了一半的损坏状态，已被废弃并移除。安全停止线程必须采用<strong>协作式机制</strong>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">CooperativeWorker</span> <span class="keyword">implements</span> <span class="title class_">Runnable</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">volatile</span> <span class="type">boolean</span> <span class="variable">running</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">stop</span><span class="params">()</span> &#123;</span><br><span class="line">        running = <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">try</span> &#123;</span><br><span class="line">            <span class="keyword">while</span> (running &amp;&amp; !Thread.currentThread().isInterrupted()) &#123;</span><br><span class="line">                doWork();</span><br><span class="line">                Thread.sleep(<span class="number">50</span>);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125; <span class="keyword">catch</span> (InterruptedException e) &#123;</span><br><span class="line">            <span class="comment">// 阻塞方法抛出 InterruptedException 时会清除中断标志，捕获后恢复以便上层感知</span></span><br><span class="line">            Thread.currentThread().interrupt();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">void</span> <span class="title function_">doWork</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="comment">// 业务处理逻辑</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>中断信号语义</strong>：<code>interrupt()</code> 只会置位目标线程的中断标记；若目标线程正在 <code>sleep()</code>、<code>wait()</code> 或 <code>join()</code> 中阻塞，会立即醒来并抛出 <code>InterruptedException</code>（同时清除中断标记）。</li>
+<li><strong>共享停止标志的可见性</strong>：布尔开关 <code>running</code> 必须使用 <code>volatile</code>（或经由锁保护），否则工作线程可能持续读取 CPU 缓存或 JIT 提升到循环外的旧值，永远无法退出循环。</li>
+<li><strong>等待与守护边界</strong>：<ul>
+<li><code>t.join()</code> 使当前线程等待目标线程 <code>t</code> 终止，并在内存模型上建立 <code>t</code> 内部所有写入对 <code>join()</code> 返回后代码的可见性。</li>
+<li><code>t.setDaemon(true)</code> 必须在 <code>t.start()</code> 之前调用；当进程中所有非守护（用户）线程都退出时，JVM 直接终止，守护线程中的 <code>finally</code> 块与资源清理不保证执行。</li>
+</ul>
+</li>
+</ul>
+<h2 id="实验五：Thread-State-六态与死锁条件"><a href="#实验五：Thread-State-六态与死锁条件" class="headerlink" title="实验五：Thread.State 六态与死锁条件"></a>实验五：<code>Thread.State</code> 六态与死锁条件</h2><p><code>Thread.State</code> 枚举定义了线程在 JVM 中的六种生命周期状态：</p>
 <table>
 <thead>
 <tr>
 <th>状态</th>
-<th>含义</th>
+<th>含义与观察要点</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>NEW</code></td>
-<td>已创建但尚未启动</td>
+<td>已实例化 <code>Thread</code> 对象，尚未调用 <code>start()</code></td>
 </tr>
 <tr>
 <td><code>RUNNABLE</code></td>
-<td>正在 JVM 中执行或等待操作系统调度</td>
+<td>正在 JVM 中运行或等待操作系统分配 CPU 时间片（合并了操作系统的就绪与运行态）</td>
 </tr>
 <tr>
 <td><code>BLOCKED</code></td>
-<td>等待进入 <code>synchronized</code> 监视器</td>
+<td>等待进入或重新进入 <code>synchronized</code> 对象监视器</td>
 </tr>
 <tr>
 <td><code>WAITING</code></td>
-<td>无限期等待其他线程动作</td>
+<td>无超时等待其他线程通知或动作（如 <code>Object.wait()</code>、<code>Thread.join()</code>、<code>LockSupport.park()</code>）</td>
 </tr>
 <tr>
 <td><code>TIMED_WAITING</code></td>
-<td>在期限内等待</td>
+<td>带时限等待（如 <code>Thread.sleep(ms)</code>、<code>wait(ms)</code>、<code>join(ms)</code>）</td>
 </tr>
 <tr>
 <td><code>TERMINATED</code></td>
-<td>执行结束</td>
+<td><code>run()</code> 正常返回或因未捕获异常终止</td>
 </tr>
 </tbody></table>
-<p>Java 的 <code>RUNNABLE</code> 同时覆盖操作系统层面的就绪与运行状态，<code>Thread.State</code> 不提供独立的 <code>READY</code> 和 <code>RUNNING</code> 枚举值。</p>
-<h2 id="共享票源与锁释放"><a href="#共享票源与锁释放" class="headerlink" title="共享票源与锁释放"></a>共享票源与锁释放</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">TicketOffice</span> <span class="keyword">implements</span> <span class="title class_">Runnable</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">Lock</span> <span class="variable">lock</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ReentrantLock</span>();</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> <span class="variable">tickets</span> <span class="operator">=</span> <span class="number">100</span>;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">run</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">            lock.lock();</span><br><span class="line">            <span class="keyword">try</span> &#123;</span><br><span class="line">                <span class="keyword">if</span> (tickets == <span class="number">0</span>) &#123;</span><br><span class="line">                    <span class="keyword">return</span>;</span><br><span class="line">                &#125;</span><br><span class="line">                System.out.printf(<span class="string">&quot;%s sold %d%n&quot;</span>,</span><br><span class="line">                        Thread.currentThread().getName(), tickets--);</span><br><span class="line">            &#125; <span class="keyword">finally</span> &#123;</span><br><span class="line">                lock.unlock();</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p><code>unlock()</code> 必须放在 <code>finally</code> 中。若在持锁状态下通过 <code>break</code>、<code>return</code> 或异常离开而没有释放锁，其他线程会一直等待。</p>
-<h2 id="死锁条件"><a href="#死锁条件" class="headerlink" title="死锁条件"></a>死锁条件</h2><p>两个线程以相反顺序获取同一组锁时可能形成死锁：线程一持有 <code>lockA</code> 等待 <code>lockB</code>，线程二持有 <code>lockB</code> 等待 <code>lockA</code>。统一锁顺序、缩小持锁范围或使用带超时的 <code>tryLock()</code> 可以降低风险。</p>
-<p>等待&#x2F;通知和线程池分别在 <a href="/wiki/java/java-note-37/">Java笔记37-wait与notify</a> 与 <a href="/wiki/java/java-note-38/">Java笔记38-Lock与线程池</a> 中继续展开。</p>
+<p>当两个线程以相反顺序嵌套获取同一组互斥锁时（线程 1 持有 <code>lockA</code> 等待 <code>lockB</code>，线程 2 持有 <code>lockB</code> 等待 <code>lockA</code>），就会满足循环等待条件并陷入永久死锁。工程上通常通过全局统一加锁顺序、缩小持锁粒度以及使用 <code>ReentrantLock.tryLock(timeout, unit)</code> 打破死锁环路。</p>
+<p>各专题的底层机制与生产实践分别在以下章节系统展开：</p>
+<ul>
+<li>线程创建模式与完整生命周期状态机：<a href="/wiki/java/java-note-35/">Java笔记35-线程创建方式</a></li>
+<li><code>synchronized</code> 锁升级、中断契约、死锁排查与 <code>ThreadLocal</code>：<a href="/wiki/java/java-note-36/">Java笔记36-线程常用方法与同步</a></li>
+<li>对象监视器与 <code>wait</code> &#x2F; <code>notifyAll</code> 协作：<a href="/wiki/java/java-note-37/">Java笔记37-wait与notify</a></li>
+<li><code>ReentrantLock</code> &#x2F; AQS 与 <code>ThreadPoolExecutor</code>：<a href="/wiki/java/java-note-38/">Java笔记38-Lock与线程池</a></li>
+<li>JMM 内存模型、<code>volatile</code> 与 CAS 原子类：<a href="/wiki/java/java-note-38-jmm-volatile/">Java笔记38补充-Java内存模型、volatile与原子类</a></li>
+</ul>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-30/">Java笔记30-枚举类型</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-31/">Java笔记31-File类基础</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-34/">Java笔记34-泛型入门</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-35/">Java笔记35-线程创建方式</a></div></section></div>
 
 
 
@@ -184,28 +233,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E7%A8%8B%E3%80%81%E7%BA%BF%E7%A8%8B%E4%B8%8E%E5%B9%B6%E5%8F%91"><span class="toc-text">进程、线程与并发</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%9B%E5%BB%BA%E7%BA%BF%E7%A8%8B"><span class="toc-text">创建线程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%AD%E6%96%AD%E4%B8%8E%E5%8D%8F%E4%BD%9C%E5%BC%8F%E5%81%9C%E6%AD%A2"><span class="toc-text">中断与协作式停止</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AD%89%E5%BE%85%E3%80%81%E8%AE%A9%E6%AD%A5%E4%B8%8E%E5%AE%88%E6%8A%A4%E7%BA%BF%E7%A8%8B"><span class="toc-text">等待、让步与守护线程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Java%E7%BA%BF%E7%A8%8B%E7%8A%B6%E6%80%81"><span class="toc-text">Java线程状态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B1%E4%BA%AB%E7%A5%A8%E6%BA%90%E4%B8%8E%E9%94%81%E9%87%8A%E6%94%BE"><span class="toc-text">共享票源与锁释放</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%BB%E9%94%81%E6%9D%A1%E4%BB%B6"><span class="toc-text">死锁条件</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%B8%80%EF%BC%9A%E8%BF%9B%E7%A8%8B%E3%80%81%E7%BA%BF%E7%A8%8B%E4%B8%8E-availableProcessors-%E6%8B%93%E6%89%91"><span class="toc-text">实验一：进程、线程与 availableProcessors() 拓扑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%BA%8C%EF%BC%9Astart-%E4%B8%8E-run-%E5%B7%AE%E5%BC%82%E5%8F%8A%E8%B0%83%E5%BA%A6%E9%9D%9E%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="toc-text">实验二：start() 与 run() 差异及调度非确定性</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BA%BF%E7%A8%8B%E8%B0%83%E5%BA%A6%E7%9A%84%E9%9D%9E%E7%A1%AE%E5%AE%9A%E6%80%A7"><span class="toc-text">线程调度的非确定性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%B8%89%EF%BC%9A%E7%AB%9E%E6%80%81%E6%9D%A1%E4%BB%B6%E4%B8%8E%E9%9D%9E%E5%8E%9F%E5%AD%90%E2%80%9C%E8%AF%BB%E2%80%94%E6%94%B9%E2%80%94%E5%86%99%E2%80%9D%E5%88%86%E6%9E%90"><span class="toc-text">实验三：竞态条件与非原子“读—改—写”分析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E9%9D%9E%E5%8E%9F%E5%AD%90%E2%80%9C%E8%AF%BB%E2%80%94%E6%94%B9%E2%80%94%E5%86%99%E2%80%9D%EF%BC%88Read-Modify-Write%EF%BC%89%E4%B8%A2%E5%A4%B1%E6%9B%B4%E6%96%B0"><span class="toc-text">1. 非原子“读—改—写”（Read-Modify-Write）丢失更新</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E2%80%9C%E5%85%88%E6%A3%80%E6%9F%A5%E5%90%8E%E6%89%A7%E8%A1%8C%E2%80%9D%EF%BC%88Check-Then-Act%EF%BC%89%E4%B8%8E%E8%B6%85%E5%8D%96"><span class="toc-text">2. “先检查后执行”（Check-Then-Act）与超卖</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8C%E6%AD%A5%E4%BF%AE%E5%A4%8D%E6%96%B9%E6%A1%88%E5%AF%B9%E6%AF%94"><span class="toc-text">同步修复方案对比</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E5%9B%9B%EF%BC%9A%E5%8D%8F%E4%BD%9C%E5%BC%8F%E4%B8%AD%E6%96%AD%E3%80%81%E5%8F%AF%E8%A7%81%E6%80%A7%E4%B8%8E%E5%AE%88%E6%8A%A4%E7%BA%BF%E7%A8%8B"><span class="toc-text">实验四：协作式中断、可见性与守护线程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C%E4%BA%94%EF%BC%9AThread-State-%E5%85%AD%E6%80%81%E4%B8%8E%E6%AD%BB%E9%94%81%E6%9D%A1%E4%BB%B6"><span class="toc-text">实验五：Thread.State 六态与死锁条件</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -827,144 +874,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

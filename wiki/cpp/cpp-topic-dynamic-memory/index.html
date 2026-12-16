@@ -20,19 +20,19 @@
   <title>C++/Cpp基础：栈、堆、动态内存与 RAII - Wxi's Blog</title>
 
   
-    <meta name="description" content="动态分配延长对象存储期，也把释放责任带入程序；RAII 用对象生命周期收束资源管理。">
+    <meta name="description" content="剖析调用栈帧与堆自由存储区的分配机制、new&#x2F;delete 配对契约与典型内存缺陷、二级指针与 void* 的 C 互操作边界，以及 RAII 所有权收敛模型。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="栈、堆、动态内存与 RAII">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/cpp/cpp-topic-dynamic-memory/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="动态分配延长对象存储期，也把释放责任带入程序；RAII 用对象生命周期收束资源管理。">
+<meta property="og:description" content="剖析调用栈帧与堆自由存储区的分配机制、new&#x2F;delete 配对契约与典型内存缺陷、二级指针与 void* 的 C 互操作边界，以及 RAII 所有权收敛模型。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2023-10-26T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-14T16:00:00.000Z">
+<meta property="article:modified_time" content="2023-10-26T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="C++">
-<meta property="article:tag" content="学习记录">
+<meta property="article:tag" content="内存与指针">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-topic-dynamic-memory/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"栈、堆、动态内存与 RAII","description":"动态分配延长对象存储期，也把释放责任带入程序；RAII 用对象生命周期收束资源管理。","url":"https://wxi7641.github.io/wiki/cpp/cpp-topic-dynamic-memory/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-topic-dynamic-memory/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"栈、堆、动态内存与 RAII","description":"剖析调用栈帧与堆自由存储区的分配机制、new/delete 配对契约与典型内存缺陷、二级指针与 void* 的 C 互操作边界，以及 RAII 所有权收敛模型。","url":"https://wxi7641.github.io/wiki/cpp/cpp-topic-dynamic-memory/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/cpp.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,15 +75,9 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link active" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link active" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-concurrency-basics/"><span class="toc-text">并发基础：std::thread、互斥锁与原子内存序</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
 
 
-
-<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
-  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
-  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
-</div>
-</div></widget>
 </div>
 <footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
 </div></aside><div class="l_main" id="main">
@@ -94,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/cpp/">C++/Cpp基础</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-10-27">2023-10-27</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-10-26T16:00:00.000Z">2023-10-27</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -107,73 +103,138 @@
     
   </div>
   </div>
-<article class="md-text content"><p>自动存储期对象随作用域退出而析构，动态分配对象则需要显式所有权决定释放时机。裸 <code>new</code>、<code>delete</code> 和二级指针能展示底层机制，也容易产生泄漏、重复释放和悬空地址；RAII 让资源由对象析构统一回收。</p>
-<h2 id="使用-new-与-delete-动态分配"><a href="#使用-new-与-delete-动态分配" class="headerlink" title="使用 new 与 delete 动态分配"></a>使用 new 与 delete 动态分配</h2><p>new 创建对象并返回指针，delete 销毁对应对象并释放存储，二者必须正确配对。</p>
-<p>现代 C++ 优先容器、make_unique 和其他 RAII 类型；裸 new&#x2F;delete 主要用于底层实现和旧接口。</p>
-<p>裸 <code>new</code> 同时要求调用方记住资源所有权、释放方式和异常路径，<code>delete</code> 配对错误还会造成未定义行为。实际业务对象通常直接按值保存，动态序列交给 <code>std::vector</code>，独占多态对象交给 <code>std::unique_ptr</code>；手写分配主要留在实现资源管理类型的底层边界。</p>
-<p><strong>用 unique_ptr 替代裸 new&#x2F;delete</strong></p>
+<article class="md-text content"><p>C++ 在语言标准层面通过“存储期（自动、静态、线程、动态）”定义对象生命周期，而在典型操作系统实现中，自动存储期对应线程调用栈帧，动态存储期对应由分配器管理的堆（自由存储区）。理解两者的底层成本、裸 <code>new</code>&#x2F;<code>delete</code> 引发的失效模式，以及 RAII 如何把资源释放绑定到确定性析构，是写出无泄漏、异常安全 C++ 代码的基础。</p>
+<h2 id="调用栈帧与堆自由存储区机制"><a href="#调用栈帧与堆自由存储区机制" class="headerlink" title="调用栈帧与堆自由存储区机制"></a>调用栈帧与堆自由存储区机制</h2><p>在常见 64 位进程虚拟地址空间布局中，调用栈与堆位于不同区域，由截然不同的机制管理：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">高地址</span><br><span class="line">+---------------------------------------+</span><br><span class="line">| 线程调用栈 (Call Stack)               |  &lt;-- 函数调用压入栈帧，返回直接回退栈指针 RSP</span><br><span class="line">|   [ main() 栈帧: 局部变量 / RAII句柄 ] |      (向下增长，单线程通常固定 1~8 MB)</span><br><span class="line">|   [ foo()  栈帧: 返回地址 / 参数     ] |</span><br><span class="line">+---------------------------------------+</span><br><span class="line">|               (未映射间隙)             |</span><br><span class="line">+---------------------------------------+</span><br><span class="line">| 堆 / 自由存储区 (Heap / Free Store)   |  &lt;-- 分配器按需管理空闲块链表 / 线程缓存</span><br><span class="line">|   [ 块A: vector缓冲区 ] [ 空闲碎片 ]  |      不足时向 OS 申请虚拟页 (VirtualAlloc / mmap)</span><br><span class="line">|   [ 块B: unique_ptr对象 ]             |</span><br><span class="line">+---------------------------------------+</span><br><span class="line">| 全局/静态数据区 (.data / .bss)        |</span><br><span class="line">+---------------------------------------+</span><br><span class="line">| 代码段 (.text)                        |</span><br><span class="line">低地址</span><br></pre></td></tr></table></figure>
+
+<p>两者在分配成本、碎片、容量上限与失败模式上存在显著差异：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>调用栈（自动存储期）</th>
+<th>堆 &#x2F; 自由存储区（动态存储期）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>分配与释放开销</td>
+<td>极低：调整栈指针寄存器 <code>RSP</code>（单条指令级别）</td>
+<td>较高：查找空闲块、维护块元数据、跨线程时可能涉及锁或系统调用</td>
+</tr>
+<tr>
+<td>内存碎片</td>
+<td>无：严格后进先出（LIFO）连续复用</td>
+<td>存在内部与外部碎片，长期高频小块分配需考虑内存池&#x2F;分配器优化</td>
+</tr>
+<tr>
+<td>容量限制与耗尽行为</td>
+<td>受线程栈大小限制（Windows 默认常为 1 MB，Linux 常为 8 MB）；超限触发 <strong>Stack Overflow</strong> 直接导致进程崩溃</td>
+<td>受系统虚拟内存与物理内存&#x2F;配额限制；失败时 <code>new</code> 抛出 <code>std::bad_alloc</code>（<code>std::nothrow</code> 返回 <code>nullptr</code>）</td>
+</tr>
+<tr>
+<td>生命周期控制</td>
+<td>严格绑定词法作用域，离开块即逆序析构</td>
+<td>独立于创建函数，可持续到显式释放或所有者销毁</td>
+</tr>
+<tr>
+<td>缓存局部性</td>
+<td>栈顶热区常驻 L1 Cache</td>
+<td>离散分配可能导致指针跳转与缓存未命中</td>
+</tr>
+</tbody></table>
+<p>需要注意：C++ 里的“栈上对象”常常内部持有堆内存。例如局部声明的 <code>std::vector&lt;int&gt;</code> 与 <code>std::unique_ptr&lt;T&gt;</code>，它们的句柄本身位于自动存储期（栈帧上），而实际元素缓冲区或目标对象位于动态存储期（堆上）——这正是借助栈帧的确定性析构来管理堆内存的机制。</p>
+<h2 id="new-delete-配对契约与典型内存缺陷"><a href="#new-delete-配对契约与典型内存缺陷" class="headerlink" title="new&#x2F;delete 配对契约与典型内存缺陷"></a><code>new</code>&#x2F;<code>delete</code> 配对契约与典型内存缺陷</h2><p>使用裸 <code>new</code> 与 <code>delete</code> 时，编译器会将其拆分为内存分配&#x2F;释放与对象构造&#x2F;析构两步执行：</p>
+<ul>
+<li><code>new T(args...)</code>：① 调用 <code>operator new(sizeof(T))</code> 申请对齐的原始字节；② 在该地址上调用 <code>T</code> 的构造函数（若构造函数抛出异常，运行时会自动调用对应的 <code>operator delete</code> 回收原始内存，避免分配泄漏）。</li>
+<li><code>delete ptr</code>：① 若 <code>ptr == nullptr</code> 则直接无操作返回；② 调用 <code>ptr-&gt;~T()</code> 析构对象；③ 调用 <code>operator delete(ptr)</code> 归还内存。</li>
+</ul>
+<p>数组形式的 <code>new T[N]</code> 与 <code>delete[] ptr</code> 使用<strong>独立的配对协议</strong>。对具有非平凡析构函数的类型 <code>T</code>，运行时通常会在 <code>new T[N]</code> 返回地址之前额外写入一段隐藏的“数组长度 Cookie”记录 <code>N</code>，以便 <code>delete[]</code> 知道要逆序调用多少次析构函数并还原真实的分配块起始地址。若把 <code>new[]</code> 得到的指针交给标量 <code>delete</code>，释放函数既会跳过后 <code>N - 1</code> 个元素的析构，还会把偏移后的错误地址交给堆管理器，立刻破坏堆结构；反之把标量 <code>new</code> 交给 <code>delete[]</code> 会把相邻内存当作元素个数读取，同样触发未定义行为（UB）。</p>
+<p>手工维护裸堆指针容易落入四类高危缺陷：</p>
+<table>
+<thead>
+<tr>
+<th>缺陷类型</th>
+<th>典型成因</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>内存泄漏（Memory Leak）</td>
+<td>遗忘 <code>delete</code>，或中间分支提前 <code>return</code> &#x2F; 抛出异常跳过清理语句</td>
+<td>进程常驻内存持续膨胀直至 OOM</td>
+</tr>
+<tr>
+<td>重复释放（Double-Free）</td>
+<td>两个裸指针指向同一堆块且分别调用 <code>delete</code></td>
+<td>破坏堆分配器空闲链表，引发崩溃或可利用的内存安全漏洞</td>
+</tr>
+<tr>
+<td>释放后使用（Use-After-Free）</td>
+<td>对已 <code>delete</code> 的悬空指针继续解引用；置空原指针 <code>p = nullptr</code> 无法清除其他别名指针</td>
+<td>读到脏数据或静默篡改已被其他对象复用的堆内存</td>
+</tr>
+<tr>
+<td>分配&#x2F;释放不匹配</td>
+<td><code>new</code> 配 <code>delete[]</code>、<code>new[]</code> 配 <code>delete</code>、<code>malloc</code> 配 <code>delete</code>、<code>new</code> 配 <code>free</code></td>
+<td>未定义行为、析构遗漏或立即崩溃</td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>裸 new&#x2F;delete 的异常路径漏洞</p>
+</strong></div><div class="body"><p>即便函数末尾写了成对的 <code>delete p;</code>，只要分配与释放之间任意一行代码抛出异常或提前 <code>return</code>，栈展开过程不会替裸指针执行 <code>delete</code>，资源立即泄漏。业务代码中不应直接书写裸 <code>new</code> 与 <code>delete</code>，它们仅应封闭在底层容器或分配器实现内部。</p></div></div>
+
+<h2 id="RAII-所有权模型与零规则"><a href="#RAII-所有权模型与零规则" class="headerlink" title="RAII 所有权模型与零规则"></a>RAII 所有权模型与零规则</h2><p>RAII（Resource Acquisition Is Initialization，资源获取即初始化）把动态内存、文件句柄、互斥锁等资源的获取放进对象构造函数，把配对释放放进析构函数。C++ 标准保证：只要对象已构造完成，无论是正常离开作用域、提前 <code>return</code> 还是异常触发栈展开，其析构函数都必然按构造的<strong>严格逆序</strong>执行。</p>
+<p>现代 C++ 应将所有裸动态分配收敛到标准 RAII 所有者类型中：</p>
+<table>
+<thead>
+<tr>
+<th>原裸分配写法</th>
+<th>现代 RAII 替代方案</th>
+<th>优势</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>T* p = new T(args); ... delete p;</code></td>
+<td><code>auto p = std::make_unique&lt;T&gt;(args);</code></td>
+<td>零额外空间开销，异常安全，独占所有权写入类型系统</td>
+</tr>
+<tr>
+<td><code>T* a = new T[n]; ... delete[] a;</code></td>
+<td><code>std::vector&lt;T&gt; a(n);</code></td>
+<td>同时保存长度与存储，自动按逆序析构元素，支持扩容与边界检查</td>
+</tr>
+<tr>
+<td>需多方共享同一动态对象生命周期</td>
+<td><code>auto p = std::make_shared&lt;T&gt;(args);</code></td>
+<td>单次分配同时建立对象与控制块，强引用归零自动销毁</td>
+</tr>
+</tbody></table>
+<p>进一步遵循<strong>零规则（Rule of Zero）</strong>：业务类尽量直接组合 <code>std::vector</code>、<code>std::string</code>、<code>std::unique_ptr</code> 等标准 RAII 成员，而不自行持有裸拥有指针。这样无需手写析构函数、拷贝操作或移动操作，编译器合成的默认成员函数会自动按声明逆序安全清理全部资源。</p>
 <!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">auto</span> value&#123;std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>&gt;(<span class="number">42</span>)&#125;;</span><br><span class="line">    std::cout &lt;&lt; *value &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">Tracked</span></span><br><span class="line">&#123;</span><br><span class="line">    std::string tag;</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">Tracked</span><span class="params">(std::string name)</span> : tag&#123;</span>std::<span class="built_in">move</span>(name)&#125; &#123; std::cout &lt;&lt; <span class="string">&quot;+ &quot;</span> &lt;&lt; tag &lt;&lt; <span class="string">&#x27;\n&#x27;</span>; &#125;</span><br><span class="line">    ~<span class="built_in">Tracked</span>() &#123; std::cout &lt;&lt; <span class="string">&quot;- &quot;</span> &lt;&lt; tag &lt;&lt; <span class="string">&#x27;\n&#x27;</span>; &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 遵循零规则：仅组合标准 RAII 成员，无需手写析构函数</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Session</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Session</span>(std::string name, std::<span class="type">size_t</span> capacity)</span><br><span class="line">        : m_head&#123;std::<span class="built_in">make_unique</span>&lt;Tracked&gt;(std::<span class="built_in">move</span>(name))&#125;,</span><br><span class="line">          m_tail&#123;<span class="string">&quot;tail&quot;</span>&#125;,</span><br><span class="line">          <span class="built_in">m_buffer</span>(capacity, <span class="number">0</span>)</span><br><span class="line">    &#123;&#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">buffer_size</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> m_buffer.<span class="built_in">size</span>(); &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::unique_ptr&lt;Tracked&gt; m_head;</span><br><span class="line">    Tracked m_tail;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; m_buffer;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">const</span> Session session&#123;<span class="string">&quot;head&quot;</span>, <span class="number">8</span>&#125;;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;buffer=&quot;</span> &lt;&lt; session.<span class="built_in">buffer_size</span>() &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">    <span class="comment">// 离开作用域按成员声明逆序销毁：m_buffer -&gt; m_tail -&gt; m_head</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>unique_ptr 在离开作用域时自动 delete；裸 new&#x2F;delete 只适合底层实现或受约束的旧接口。</p>
-<p><strong>用所有者类型绑定释放责任</strong></p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> value&#123;std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>&gt;(<span class="number">42</span>)&#125;;</span><br><span class="line"><span class="built_in">use</span>(*value);</span><br></pre></td></tr></table></figure>
-
-<p>unique_ptr 离开作用域时自动释放对象，异常和提前返回不会遗漏 delete。</p>
-<h2 id="动态分配数组"><a href="#动态分配数组" class="headerlink" title="动态分配数组"></a>动态分配数组</h2><p>new[] 创建元素数组并要求 delete[] 释放，但返回的裸指针不保存数组长度。</p>
-<p>运行期长度数组优先 vector，它能管理长度、异常清理和元素析构。</p>
-<p>动态数组需要 <code>new[]</code> 与 <code>delete[]</code> 精确配对，并额外保存长度；异常和提前返回很容易遗漏释放。<code>std::vector</code> 同时拥有存储与长度，<code>std::unique_ptr&lt;T[]&gt;</code> 只在确实不需要容器操作的底层边界才有价值。</p>
-<p><strong>运行期数组使用 vector</strong></p>
+<p>关于独占所有权、共享控制块及打破循环引用的完整细节，见 <a href="/wiki/cpp/cpp-topic-smart-pointers/">unique_ptr、shared_ptr 与 weak_ptr</a> 与 <a href="/wiki/cpp/cpp-topic-move-semantics/">右值引用、移动构造与 std::move</a>。</p>
+<h2 id="二级指针与动态二维数组对比"><a href="#二级指针与动态二维数组对比" class="headerlink" title="二级指针与动态二维数组对比"></a>二级指针与动态二维数组对比</h2><p>历史上常见用二级指针 <code>int**</code> 逐行分配动态二维数组：先 <code>new int*[rows]</code>，再循环对每一行执行 <code>new int[cols]</code>。这种做法在工程上同时具备四项缺陷：</p>
+<ol>
+<li><strong>多达 <code>rows + 1</code> 次堆分配与释放</strong>，分配器开销大；</li>
+<li><strong>各行在堆上离散分布</strong>，丧失连续空间局部性，每次访问 <code>m[r][c]</code> 需经过两次指针解引用；</li>
+<li><strong>极难保证异常安全</strong>：若第 <code>k</code> 行的 <code>new int[cols]</code> 抛出 <code>std::bad_alloc</code>，必须回滚释放前 <code>k</code> 行以及外层指针数组；</li>
+<li><strong>必须严格逆序释放</strong>：先逐行 <code>delete[] m[r]</code> 再 <code>delete[] m</code>，顺序写反即触发泄漏与悬空访问。</li>
+</ol>
+<p>运行期尺寸的二维数据应改用<strong>单块平坦 <code>std::vector&lt;T&gt;(rows * cols)</code></strong> 配合行主序索引封装（仅一次堆分配、单一 RAII 所有者、完全连续且缓存友好）。二级指针 <code>T**</code> 仅保留在 C ABI 输出参数（如 <code>int create_handle(Handle** out)</code>）或指针表场景中：</p>
 <!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">const</span> std::<span class="type">size_t</span> length&#123;<span class="number">5</span>&#125;;</span><br><span class="line">    <span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">values</span><span class="params">(length, <span class="number">0</span>)</span></span>;</span><br><span class="line">    values.<span class="built_in">at</span>(<span class="number">2</span>) = <span class="number">7</span>;</span><br><span class="line">    std::cout &lt;&lt; values.<span class="built_in">size</span>() &lt;&lt; <span class="string">&#x27; &#x27;</span> &lt;&lt; values[<span class="number">2</span>] &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Matrix2D</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">Matrix2D</span>(std::<span class="type">size_t</span> rows, std::<span class="type">size_t</span> cols)</span><br><span class="line">        : m_rows&#123;rows&#125;, m_cols&#123;cols&#125;, <span class="built_in">m_data</span>(rows * cols, <span class="number">0</span>) &#123;&#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span>&amp; <span class="title">at</span><span class="params">(std::<span class="type">size_t</span> row, std::<span class="type">size_t</span> col)</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> m_data.<span class="built_in">at</span>(row * m_cols + col);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">at</span><span class="params">(std::<span class="type">size_t</span> row, std::<span class="type">size_t</span> col)</span> <span class="type">const</span></span></span><br><span class="line"><span class="function">    </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> m_data.<span class="built_in">at</span>(row * m_cols + col);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">rows</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> m_rows; &#125;</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">cols</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> m_cols; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::<span class="type">size_t</span> m_rows&#123;&#125;;</span><br><span class="line">    std::<span class="type">size_t</span> m_cols&#123;&#125;;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; m_data;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    Matrix2D grid&#123;<span class="number">3</span>, <span class="number">4</span>&#125;;</span><br><span class="line">    grid.<span class="built_in">at</span>(<span class="number">1</span>, <span class="number">2</span>) = <span class="number">9</span>;</span><br><span class="line">    std::cout &lt;&lt; grid.<span class="built_in">rows</span>() &lt;&lt; <span class="string">&#x27;x&#x27;</span> &lt;&lt; grid.<span class="built_in">cols</span>() &lt;&lt; <span class="string">&quot; val=&quot;</span> &lt;&lt; grid.<span class="built_in">at</span>(<span class="number">1</span>, <span class="number">2</span>) &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>vector 保存长度并负责异常清理，避免 new[] 与 delete[] 配对以及长度另存。</p>
-<p><strong>动态序列优先使用 vector</strong></p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">values</span><span class="params">(count)</span></span>;</span><br><span class="line"><span class="keyword">for</span> (<span class="type">int</span>&amp; value : values)</span><br><span class="line">    value = <span class="built_in">read_value</span>();</span><br></pre></td></tr></table></figure>
-
-<p>vector 同时保存长度和所有权，不需要配对 new[] 与 delete[]。</p>
-<h2 id="析构函数"><a href="#析构函数" class="headerlink" title="析构函数"></a>析构函数</h2><p>析构函数在对象生命周期结束时运行，负责释放对象拥有的资源并维护配对操作。</p>
-<p>复制、移动和析构语义相互关联；直接组合标准 RAII 成员通常不需要自定义析构函数。</p>
-<p>RAII 把资源取得放进对象构造，把释放放进析构，使正常返回和异常展开共享同一清理路径。一个类的成员本身已经是 RAII 类型时，编译器生成的析构、复制和移动操作往往足够，这就是零规则比手写析构更稳妥的原因。</p>
-<p><strong>资源成员自动参与析构</strong></p>
+<h2 id="void-指针与类型擦除边界"><a href="#void-指针与类型擦除边界" class="headerlink" title="void* 指针与类型擦除边界"></a><code>void*</code> 指针与类型擦除边界</h2><p><code>void*</code> 可以保存任意非 <code>const</code> 对象指针的地址，但彻底剥离了类型、对象尺寸、对齐要求与析构方式：</p>
+<ul>
+<li>不能直接对 <code>void*</code> 解引用；</li>
+<li>标准 C++ 禁止对 <code>void*</code> 做指针算术（部分编译器将其作为非标准扩展，在严格模式下报错）；</li>
+<li>严禁对 <code>void*</code> 执行 <code>delete</code>（属于未定义行为，无法调用正确析构函数）；</li>
+<li>通过 <code>static_cast&lt;T*&gt;(ctx)</code> 恢复类型时，必须严格还原为<strong>原本存入的实际动态类型</strong>，否则违反严格别名规则并引发未定义行为。</li>
+</ul>
+<p>在现代 C++ 中，只有在与 C 风格回调函数（<code>void (*cb)(void* user_data)</code>）互操作时才需要使用 <code>void*</code> 传递上下文；纯 C++ 代码应优先使用函数模板、<code>std::variant</code>、<code>std::any</code>、虚基类或 <code>std::function</code> 来表达多态与类型擦除。</p>
 <!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;fstream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Session</span></span><br><span class="line">&#123;</span><br><span class="line"><span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">Session</span><span class="params">(<span class="type">const</span> <span class="type">char</span>* path)</span> : m_log&#123;</span>path&#125;, m_buffer&#123;std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>&gt;(<span class="number">0</span>)&#125; &#123;&#125;</span><br><span class="line"><span class="keyword">private</span>:</span><br><span class="line">    std::ofstream m_log;</span><br><span class="line">    std::unique_ptr&lt;<span class="type">int</span>&gt; m_buffer;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123; Session session&#123;<span class="string">&quot;session.log&quot;</span>&#125;; &#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">JobContext</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> job_id&#123;&#125;;</span><br><span class="line">    <span class="type">int</span> retries&#123;&#125;;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 模拟 C 风格回调接口：依赖调用双方严格约定 context 指向 JobContext</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">c_style_callback</span><span class="params">(<span class="type">void</span>* context)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (context == <span class="literal">nullptr</span>) <span class="keyword">return</span>;</span><br><span class="line">    <span class="type">const</span> <span class="keyword">auto</span>* job&#123;<span class="built_in">static_cast</span>&lt;<span class="type">const</span> JobContext*&gt;(context)&#125;;</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;job=&quot;</span> &lt;&lt; job-&gt;job_id &lt;&lt; <span class="string">&quot; retries=&quot;</span> &lt;&lt; job-&gt;retries &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    JobContext ctx&#123;<span class="number">42</span>, <span class="number">3</span>&#125;;</span><br><span class="line">    <span class="built_in">c_style_callback</span>(&amp;ctx);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>成员按声明逆序析构，文件和动态对象都由 RAII 类型负责释放，不需要自定义析构函数。</p>
-<h2 id="二级指针与动态多维数组"><a href="#二级指针与动态多维数组" class="headerlink" title="二级指针与动态多维数组"></a>二级指针与动态多维数组</h2><p>指针的指针可以表示分别分配的多行数组，但需要多次分配和严格的逆序清理。</p>
-<p>连续 vector 配合行列索引更简单且缓存友好，视图层可用 span 或 C++23 mdspan。</p>
-<p>二级指针可以指向一个指针对象，常见于 C API 修改调用方指针或表示指针表。逐行动态分配二维数组会产生多个所有者和非连续存储。连续 vector 加行列索引通常释放更简单，也更利于缓存访问。</p>
-<p><strong>连续 vector 表示二维动态数据</strong></p>
-<!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">const</span> std::<span class="type">size_t</span> rows&#123;<span class="number">3</span>&#125;, columns&#123;<span class="number">4</span>&#125;;</span><br><span class="line">    <span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">matrix</span><span class="params">(rows * columns)</span></span>;</span><br><span class="line">    matrix[<span class="number">1</span> * columns + <span class="number">2</span>] = <span class="number">9</span>;</span><br><span class="line">    std::cout &lt;&lt; matrix[<span class="number">6</span>] &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>连续存储只需一次分配和一个所有者；指针的指针方案需要逐行分配并逐行释放。</p>
-<p><strong>用连续存储表达二维数据</strong></p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">matrix</span><span class="params">(rows * columns)</span></span>;</span><br><span class="line"><span class="keyword">auto</span> at = [&amp;](std::<span class="type">size_t</span> row, std::<span class="type">size_t</span> column) -&gt; <span class="type">int</span>&amp;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">return</span> matrix.<span class="built_in">at</span>(row * columns + column);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
-
-<p>连续存储只需一个所有者，并能在访问函数中集中检查二维索引。</p>
-<p>二级指针常见于 C 接口的输出参数或指针表；普通二维数据优先用连续容器和集中索引，减少多个分配与释放点。</p>
-<h2 id="void-指针"><a href="#void-指针" class="headerlink" title="void 指针"></a>void 指针</h2><p>void* 可以保存对象地址但不能直接解引用，也不携带实际类型、长度和销毁方式。</p>
-<p>C 互操作之外优先模板、基类、variant、any 或带明确删除器的智能指针。</p>
-<p><code>void*</code> 能保存任意对象地址，却不能直接解引用或做标准对象指针算术。转换回错误类型、错误对齐或越过生命周期都会产生未定义行为。C 回调边界可用它传上下文，普通 C++ 接口优先模板、variant 或类型擦除类。</p>
-<p><em><em>C 回调中的 void</em> 上下文</em>*</p>
-<!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">print_context</span><span class="params">(<span class="type">void</span>* context)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">auto</span>* value&#123;<span class="built_in">static_cast</span>&lt;<span class="type">int</span>*&gt;(context)&#125;;</span><br><span class="line">    <span class="keyword">if</span> (value != <span class="literal">nullptr</span>) std::cout &lt;&lt; *value &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> value&#123;<span class="number">7</span>&#125;;</span><br><span class="line">    <span class="built_in">print_context</span>(&amp;value);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>void* 不携带实际类型，static_cast 的正确性完全依赖外部协议；普通 C++ 接口优先模板或类型安全包装。</p>
-<p><strong>在类型边界恢复静态类型</strong></p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">callback</span><span class="params">(<span class="type">void</span>* context)</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="keyword">auto</span>* state&#123;<span class="built_in">static_cast</span>&lt;State*&gt;(context)&#125;;</span><br><span class="line">    state-&gt;<span class="built_in">run</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>这种接口依赖调用方保证 context 实际指向 State；普通 C++ 接口更适合模板或类型擦除包装。</p>
-<h2 id="栈与堆"><a href="#栈与堆" class="headerlink" title="栈与堆"></a>栈与堆</h2><p>调用栈保存活动函数栈帧的实现数据，动态存储由分配器管理，两者不是 C++ 标准规定的唯一实现布局。</p>
-<p>对象存储期与变量作用域应使用语言术语描述，不能把所有局部对象简单等同于物理栈。</p>
-<p>“栈”和“堆”是常见实现术语，C++ 语言更精确地讨论自动、静态和动态存储期。局部对象可以内部拥有动态内存，动态对象也由栈上的智能指针管理。性能与大小限制应由具体平台测量，而非只按变量写在哪一行判断。</p>
-<p><strong>存储期比物理栈和堆更准确</strong></p>
-<!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="type">int</span> automatic&#123;<span class="number">1</span>&#125;;</span><br><span class="line">    <span class="keyword">auto</span> dynamic&#123;std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>&gt;(<span class="number">2</span>)&#125;;</span><br><span class="line">    std::cout &lt;&lt; automatic + *dynamic &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>automatic 随块退出销毁，动态对象由 unique_ptr 所有；标准不要求具体机器实现一定使用名为栈和堆的区域。</p>
-<p>理解裸分配有助于阅读旧接口，但新代码通常应把所有权交给容器或<a href="/wiki/cpp/cpp-topic-smart-pointers/">智能指针</a>。<code>void*</code> 只保留地址，类型、长度和析构方式仍要由协议另外约定。</p>
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/dynamic-memory-allocation-with-new-and-delete/">LearnCpp 19.1：使用 new 与 delete 动态分配</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/dynamically-allocating-arrays/">LearnCpp 19.2：动态分配数组</a></li>
@@ -181,8 +242,8 @@
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/pointers-to-pointers/">LearnCpp 19.4：二级指针与动态多维数组</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/void-pointers/">LearnCpp 19.5：void 指针</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/the-stack-and-the-heap/">LearnCpp 20.2：栈与堆</a></li>
-<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/memory">cppreference：动态内存分配相关条目</a></li>
-<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/utility/functional">cppreference：函数进阶相关条目</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/memory">cppreference：动态内存管理</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/language/new">cppreference：new 表达式</a></li>
 </ul>
 </article>
 <div class="article-footer">
@@ -199,28 +260,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-new-%E4%B8%8E-delete-%E5%8A%A8%E6%80%81%E5%88%86%E9%85%8D"><span class="toc-text">使用 new 与 delete 动态分配</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A8%E6%80%81%E5%88%86%E9%85%8D%E6%95%B0%E7%BB%84"><span class="toc-text">动态分配数组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%90%E6%9E%84%E5%87%BD%E6%95%B0"><span class="toc-text">析构函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E7%BA%A7%E6%8C%87%E9%92%88%E4%B8%8E%E5%8A%A8%E6%80%81%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84"><span class="toc-text">二级指针与动态多维数组</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#void-%E6%8C%87%E9%92%88"><span class="toc-text">void 指针</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%88%E4%B8%8E%E5%A0%86"><span class="toc-text">栈与堆</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E7%94%A8%E6%A0%88%E5%B8%A7%E4%B8%8E%E5%A0%86%E8%87%AA%E7%94%B1%E5%AD%98%E5%82%A8%E5%8C%BA%E6%9C%BA%E5%88%B6"><span class="toc-text">调用栈帧与堆自由存储区机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#new-delete-%E9%85%8D%E5%AF%B9%E5%A5%91%E7%BA%A6%E4%B8%8E%E5%85%B8%E5%9E%8B%E5%86%85%E5%AD%98%E7%BC%BA%E9%99%B7"><span class="toc-text">new&#x2F;delete 配对契约与典型内存缺陷</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#RAII-%E6%89%80%E6%9C%89%E6%9D%83%E6%A8%A1%E5%9E%8B%E4%B8%8E%E9%9B%B6%E8%A7%84%E5%88%99"><span class="toc-text">RAII 所有权模型与零规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E7%BA%A7%E6%8C%87%E9%92%88%E4%B8%8E%E5%8A%A8%E6%80%81%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E5%AF%B9%E6%AF%94"><span class="toc-text">二级指针与动态二维数组对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#void-%E6%8C%87%E9%92%88%E4%B8%8E%E7%B1%BB%E5%9E%8B%E6%93%A6%E9%99%A4%E8%BE%B9%E7%95%8C"><span class="toc-text">void* 指针与类型擦除边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -842,144 +901,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

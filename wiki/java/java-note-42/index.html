@@ -20,27 +20,30 @@
   <title>Java学习：Java笔记42-MyBatis动态SQL - Wxi's Blog</title>
 
   
-    <meta name="description" content="MyBatis 保留显式 SQL，并统一处理参数绑定、结果映射、动态 SQL 和会话管理。  MyBatis 的核心部件这一套写法跑起来，通常离不开三层：    组成 作用    mybatis.xml 全局配置：数据源、别名、设置、映射文件位置   Mapper.xml 写 SQL、结果映射、动态 SQL   SqlSession 执行 SQL 的会话对象   全局配置创建运行环境，Mapper">
+    <meta name="description" content="深入解析 MyBatis 运行时架构与线程安全边界、Mapper JDK 动态代理、#{} 与 ${} 预编译及防注入契约、动态 SQL 全标签及空集合陷阱、resultMap 映射策略，以及一二级缓存脏读风险。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记42-MyBatis动态SQL">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-42/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="MyBatis 保留显式 SQL，并统一处理参数绑定、结果映射、动态 SQL 和会话管理。  MyBatis 的核心部件这一套写法跑起来，通常离不开三层：    组成 作用    mybatis.xml 全局配置：数据源、别名、设置、映射文件位置   Mapper.xml 写 SQL、结果映射、动态 SQL   SqlSession 执行 SQL 的会话对象   全局配置创建运行环境，Mapper">
+<meta property="og:description" content="深入解析 MyBatis 运行时架构与线程安全边界、Mapper JDK 动态代理、#{} 与 ${} 预编译及防注入契约、动态 SQL 全标签及空集合陷阱、resultMap 映射策略，以及一二级缓存脏读风险。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-07-09T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-07-09T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="MyBatis">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="MyBatis">
+<meta property="article:tag" content="SQL">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",">
+  <meta name="keywords" content=",,">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +55,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-42/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记42-MyBatis动态SQL","description":"MyBatis 保留显式 SQL，并统一处理参数绑定、结果映射、动态 SQL 和会话管理。\n\nMyBatis 的核心部件这一套写法跑起来，通常离不开三层：\n\n\n\n组成\n作用\n\n\n\nmybatis.xml\n全局配置：数据源、别名、设置、映射文件位置\n\n\nMapper.xml\n写 SQL、结果映射、动态 SQL\n\n\nSqlSession\n执行 SQL 的会话对象\n\n\n全局配置创建运行环境，Map...","url":"https://wxi7641.github.io/wiki/java/java-note-42/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-42/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记42-MyBatis动态SQL","description":"深入解析 MyBatis 运行时架构与线程安全边界、Mapper JDK 动态代理、#{} 与 ${} 预编译及防注入契约、动态 SQL 全标签及空集合陷阱、resultMap 映射策略，以及一二级缓存脏读风险。","url":"https://wxi7641.github.io/wiki/java/java-note-42/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +65,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +76,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link active" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link active" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +91,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-09">2024-07-09</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-09T00:00:00.000Z">2024-07-09</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,313 +104,204 @@
     
   </div>
   </div>
-<article class="md-text content"><p>MyBatis 保留显式 SQL，并统一处理参数绑定、结果映射、动态 SQL 和会话管理。</p>
-<hr>
-<h2 id="MyBatis-的核心部件"><a href="#MyBatis-的核心部件" class="headerlink" title="MyBatis 的核心部件"></a>MyBatis 的核心部件</h2><p>这一套写法跑起来，通常离不开三层：</p>
-<table>
+<article class="md-text content"><p>MyBatis 是半自动化持久层框架：它将 SQL 语句的完整控制权保留给开发者，同时通过动态代理、类型处理器（<code>TypeHandler</code>）与动态 SQL 引擎接管连接调度、参数预编译绑定、结果集反射映射及事务集成，消除原生 JDBC 的大量样板代码。</p>
+<h2 id="MyBatis-运行时架构与线程安全契约"><a href="#MyBatis-运行时架构与线程安全契约" class="headerlink" title="MyBatis 运行时架构与线程安全契约"></a>MyBatis 运行时架构与线程安全契约</h2><p>MyBatis 启动时解析全局配置与 Mapper XML 生成不可变元数据 <code>Configuration</code>，再由工厂产出每次数据库会话：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">mybatis-config.xml + *Mapper.xml</span><br><span class="line">        │</span><br><span class="line">        ▼ (一次性构建，方法作用域用完即弃)</span><br><span class="line">SqlSessionFactoryBuilder</span><br><span class="line">        │</span><br><span class="line">        ▼ (应用级单例，线程安全，持有 Configuration 与 DataSource)</span><br><span class="line">SqlSessionFactory</span><br><span class="line">        │  openSession()</span><br><span class="line">        ▼ (请求/方法级实例，【非线程安全】，严禁多线程共享！)</span><br><span class="line">SqlSession</span><br><span class="line">   ├── getMapper(BrandMapper.class) ──► JDK Proxy (MapperProxy)</span><br><span class="line">   │                                       │ 解析接口全限定名 + 方法名 = MappedStatement ID</span><br><span class="line">   │                                       ▼</span><br><span class="line">   └── Executor (CachingExecutor / BaseExecutor)</span><br><span class="line">          ├── StatementHandler  (创建 JDBC PreparedStatement)</span><br><span class="line">          ├── ParameterHandler  (通过 TypeHandler 绑定 #&#123;&#125; 参数)</span><br><span class="line">          └── ResultSetHandler  (通过 resultType / resultMap 封装对象)</span><br><span class="line">                 │</span><br><span class="line">                 ▼</span><br><span class="line">            JDBC Driver ──► MySQL</span><br></pre></td></tr></table></figure>
+
+<h3 id="核心组件作用域与生命周期"><a href="#核心组件作用域与生命周期" class="headerlink" title="核心组件作用域与生命周期"></a>核心组件作用域与生命周期</h3><table>
 <thead>
 <tr>
-<th>组成</th>
-<th>作用</th>
+<th>对象</th>
+<th>推荐作用域</th>
+<th>线程安全</th>
+<th>生命周期要点</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>mybatis.xml</code></td>
-<td>全局配置：数据源、别名、设置、映射文件位置</td>
+<td><code>SqlSessionFactoryBuilder</code></td>
+<td>方法局部</td>
+<td>—</td>
+<td>读取配置构造完工厂后立即丢弃</td>
 </tr>
 <tr>
-<td><code>Mapper.xml</code></td>
-<td>写 SQL、结果映射、动态 SQL</td>
+<td><code>SqlSessionFactory</code></td>
+<td>应用级单例</td>
+<td><strong>是</strong></td>
+<td>全局只建一次，重复构建会反复解析 XML 并重建连接池</td>
 </tr>
 <tr>
 <td><code>SqlSession</code></td>
-<td>执行 SQL 的会话对象</td>
+<td>单次请求或方法局部</td>
+<td><strong>否</strong></td>
+<td>内含非线程安全的 <code>Executor</code> 与一级缓存，必须在 <code>try-with-resources</code> 中关闭</td>
+</tr>
+<tr>
+<td><code>Mapper</code> 代理实例</td>
+<td>方法局部（与 <code>SqlSession</code> 绑定）</td>
+<td><strong>否</strong>（脱离 Spring 时）</td>
+<td>底层持有创建它的 <code>SqlSession</code> 引用，不可存为静态字段</td>
 </tr>
 </tbody></table>
-<p>全局配置创建运行环境，Mapper 定义语句，<code>SqlSession</code> 提供执行与事务边界。</p>
-<h2 id="JDBC-模板代码的收拢"><a href="#JDBC-模板代码的收拢" class="headerlink" title="JDBC 模板代码的收拢"></a>JDBC 模板代码的收拢</h2><p>原生 JDBC 最重复的部分通常包括连接获取、参数绑定、结果集遍历和对象封装。MyBatis 并没有把 SQL 隐藏起来，而是把这些重复模板抽走，让 SQL 本身能更清楚地保留下来。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">JDBC: Java 代码里写 SQL + 手工绑定 + 手工映射</span><br><span class="line">MyBatis: XML/注解里写 SQL + 框架绑定 + 框架映射</span><br></pre></td></tr></table></figure>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p><code>SqlSession</code> 非线程安全与事务默认不自动提交</p>
+</strong></div><div class="body"><ol><li><strong>严禁将 <code>SqlSession</code> 设为静态变量或 Servlet 成员变量</strong>：多线程并发共用同一个 <code>SqlSession</code> 会导致事务边界错乱、底层 JDBC 连接竞争和一级缓存脏数据。</li><li>**默认 <code>autoCommit = false</code>**：调用 <code>sqlSessionFactory.openSession()</code> 开启的会话默认关闭自动提交。执行 <code>INSERT</code> &#x2F; <code>UPDATE</code> &#x2F; <code>DELETE</code> 后若未显式调用 <code>sqlSession.commit()</code>，关闭会话时数据库事务会被自动回滚，表现为“代码无报错但数据库未落盘”。</li><li>接入 Spring（<code>mybatis-spring</code>）后，注入的 Mapper 代理底层委托给 <code>SqlSessionTemplate</code>，其通过 <code>ThreadLocal</code> 按当前事务边界动态获取和归还线程专属 <code>SqlSession</code>，因此可以在单例 Service 中安全注入。</li></ol></div></div>
 
-<p>所以 MyBatis 很适合需要掌控 SQL 的系统。它不像完全自动化 ORM 那样试图屏蔽 SQL，而是让 SQL 有一个更稳定的管理位置。</p>
-<h2 id="SqlSessionFactory-与-SqlSession"><a href="#SqlSessionFactory-与-SqlSession" class="headerlink" title="SqlSessionFactory 与 SqlSession"></a><code>SqlSessionFactory</code> 与 <code>SqlSession</code></h2><p>工具类把创建过程统一封装了起来：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">MyBatisUtil</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> SqlSessionFactory sqlSessionFactory;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">static</span> &#123;</span><br><span class="line">        <span class="keyword">try</span> &#123;</span><br><span class="line">            <span class="type">String</span> <span class="variable">resource</span> <span class="operator">=</span> <span class="string">&quot;mybatis.xml&quot;</span>;</span><br><span class="line">            <span class="keyword">try</span> (<span class="type">InputStream</span> <span class="variable">inputStream</span> <span class="operator">=</span> Resources.getResourceAsStream(resource)) &#123;</span><br><span class="line">                sqlSessionFactory = <span class="keyword">new</span> <span class="title class_">SqlSessionFactoryBuilder</span>().build(inputStream);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125; <span class="keyword">catch</span> (IOException e) &#123;</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">RuntimeException</span>(e);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> SqlSession <span class="title function_">getSqlSession</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="type">SqlSession</span> <span class="variable">sqlSession</span> <span class="operator">=</span> sqlSessionFactory.openSession();</span><br><span class="line">        <span class="keyword">return</span> sqlSession;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>三个对象的职责分别是：</p>
-<ol>
-<li><code>SqlSessionFactory</code> 负责生产会话对象</li>
-<li><code>SqlSession</code> 负责执行增删改查</li>
-<li>工具类负责避免重复创建工厂</li>
-</ol>
-<p>静态初始化只创建一次 <code>SqlSessionFactory</code>。工厂可以在应用范围内复用，<code>SqlSession</code> 不是线程安全对象，应按操作或事务范围创建并关闭。</p>
-<p><code>SqlSessionFactory</code> 通常应该尽量复用，而 <code>SqlSession</code> 更接近一次数据库会话，不适合长期共享。后面接入 Spring 以后，<code>SqlSession</code> 的生命周期和事务边界会交给框架统一管理。</p>
-<h2 id="全局配置"><a href="#全局配置" class="headerlink" title="全局配置"></a>全局配置</h2><p><code>mybatis.xml</code> 里最常用的部分几乎都在这几段：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">settings</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">setting</span> <span class="attr">name</span>=<span class="string">&quot;mapUnderscoreToCamelCase&quot;</span> <span class="attr">value</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">settings</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">typeAliases</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">package</span> <span class="attr">name</span>=<span class="string">&quot;com.java.pojo&quot;</span>/&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">typeAliases</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">environments</span> <span class="attr">default</span>=<span class="string">&quot;development&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">environment</span> <span class="attr">id</span>=<span class="string">&quot;development&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">transactionManager</span> <span class="attr">type</span>=<span class="string">&quot;JDBC&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dataSource</span> <span class="attr">type</span>=<span class="string">&quot;POOLED&quot;</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;driver&quot;</span> <span class="attr">value</span>=<span class="string">&quot;$&#123;db.driver&#125;&quot;</span>/&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;url&quot;</span> <span class="attr">value</span>=<span class="string">&quot;jdbc:mysql://&lt;db-host&gt;:&lt;db-port&gt;/&lt;db-name&gt;?characterEncoding=UTF-8&quot;</span>/&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;username&quot;</span> <span class="attr">value</span>=<span class="string">&quot;$&#123;db.username&#125;&quot;</span>/&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;password&quot;</span> <span class="attr">value</span>=<span class="string">&quot;$&#123;db.password&#125;&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dataSource</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">environment</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">environments</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">mappers</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">mapper</span> <span class="attr">resource</span>=<span class="string">&quot;mapper/BrandMapper.xml&quot;</span>/&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">mappers</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这些配置各自负责的事情非常明确：</p>
-<table>
-<thead>
-<tr>
-<th>配置</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>mapUnderscoreToCamelCase</code></td>
-<td>数据库下划线字段自动映射到驼峰属性</td>
-</tr>
-<tr>
-<td><code>typeAliases</code></td>
-<td>给实体类起别名，XML 更简洁</td>
-</tr>
-<tr>
-<td><code>transactionManager</code></td>
-<td>事务管理方式</td>
-</tr>
-<tr>
-<td><code>dataSource</code></td>
-<td>数据源及连接池配置</td>
-</tr>
-<tr>
-<td><code>mappers</code></td>
-<td>告诉 MyBatis 去哪里找映射文件</td>
-</tr>
-</tbody></table>
-<p><code>mapUnderscoreToCamelCase</code> 直接影响 <code>brand_name -&gt; brandName</code> 这类字段与属性的自动映射。</p>
-<p>示例配置更适合保留这种占位写法，真实数据库地址、账号和密码应该放在独立配置或环境变量里，而不是直接写进项目文档或代码仓库。</p>
-<h2 id="Mapper-命名空间"><a href="#Mapper-命名空间" class="headerlink" title="Mapper 命名空间"></a>Mapper 命名空间</h2><p>这里正好可以比较两种写法。</p>
-<p>一种是：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">mapper</span> <span class="attr">namespace</span>=<span class="string">&quot;brand&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>另一种是：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">mapper</span> <span class="attr">namespace</span>=<span class="string">&quot;com.java.mapper.BrandMapper&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这两种写法本质都在给 SQL 语句划归属，但风格不完全一样：</p>
-<table>
-<thead>
-<tr>
-<th><code>namespace</code> 写法</th>
-<th>更像什么</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>brand</code></td>
-<td>字符串式命名空间</td>
-</tr>
-<tr>
-<td><code>com.java.mapper.BrandMapper</code></td>
-<td>面向 Mapper 接口的命名空间</td>
-</tr>
-</tbody></table>
-<p>因此在测试里会看到这种调用：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">Brand</span> <span class="variable">brand</span> <span class="operator">=</span> sqlSession.selectOne(<span class="string">&quot;brand.selectById&quot;</span>, <span class="number">1</span>);</span><br></pre></td></tr></table></figure>
-
-<p>接口代理模式使用 Mapper 接口方法代替字符串形式的语句调用。</p>
-<p>Mapper 接口代理模式的关键，是让 <code>namespace</code> 对应接口全限定名，让 SQL 的 <code>id</code> 对应接口方法名。这样 MyBatis 才能根据方法调用定位到具体 SQL。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">BrandMapper.selectById()</span><br><span class="line"> ↓</span><br><span class="line">namespace + id</span><br><span class="line"> ↓</span><br><span class="line">mapper XML 中的 selectById</span><br></pre></td></tr></table></figure>
-
-<h2 id="CRUD、参数绑定与结果映射"><a href="#CRUD、参数绑定与结果映射" class="headerlink" title="CRUD、参数绑定与结果映射"></a>CRUD、参数绑定与结果映射</h2><p>按主键查询：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectById&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;int&quot;</span> <span class="attr">resultType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  SELECT id,brand_name,company_name,ordered,description,status</span><br><span class="line">  FROM tb_brand WHERE id=#&#123;id&#125;</span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>插入：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">insert</span> <span class="attr">id</span>=<span class="string">&quot;insert&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  INSERT INTO tb_brand(</span><br><span class="line">  brand_name,company_name,ordered,description,status)</span><br><span class="line">  VALUES</span><br><span class="line">  (#&#123;brandName&#125;,#&#123;companyName&#125;,#&#123;ordered&#125;,#&#123;description&#125;,#&#123;status&#125;)</span><br><span class="line"><span class="tag">&lt;/<span class="name">insert</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>更新：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">update</span> <span class="attr">id</span>=<span class="string">&quot;update&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  UPDATE tb_brand</span><br><span class="line">  SET</span><br><span class="line">  brand_name = #&#123;brandName&#125;,</span><br><span class="line">  company_name= #&#123;companyName&#125;,</span><br><span class="line">  ordered = #&#123;ordered&#125;,</span><br><span class="line">  description = #&#123;description&#125;,</span><br><span class="line">  status = #&#123;status&#125;</span><br><span class="line">  WHERE id = #&#123;id&#125;</span><br><span class="line"><span class="tag">&lt;/<span class="name">update</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这几段 SQL 和原生 JDBC 最大的不同，不在 SQL 本身，而在于：</p>
+<h3 id="Mapper-JDK-动态代理原理"><a href="#Mapper-JDK-动态代理原理" class="headerlink" title="Mapper JDK 动态代理原理"></a>Mapper JDK 动态代理原理</h3><p>早期字符串调用 <code>sqlSession.selectOne(&quot;brand.selectById&quot;, 1)</code> 缺乏编译期类型与方法名校验。现代 MyBatis 统一采用<strong>接口代理模式</strong>：</p>
 <ul>
-<li>不再手写 <code>PreparedStatement</code></li>
-<li>不再手工 <code>rs.getString(...)</code> 映射每一列</li>
-<li>参数通过 <code>#&#123;&#125;</code> 自动绑定</li>
+<li>Mapper XML 的 <code>&lt;mapper namespace=&quot;com.example.mapper.BrandMapper&quot;&gt;</code> 精确对应 Java 接口全限定名。</li>
+<li>语句标签的 <code>id</code> 精确对应接口方法名（如 <code>selectById</code>），参数与返回值类型自动推导。</li>
+<li>调用 <code>sqlSession.getMapper(BrandMapper.class)</code> 时，MyBatis 通过 <code>Proxy.newProxyInstance(...)</code> 生成实现该接口的动态代理，代理处理器 <code>MapperProxy</code> 将方法调用拼接为 <code>com.example.mapper.BrandMapper.selectById</code>，在 <code>Configuration</code> 中查找对应的 <code>MappedStatement</code> 并转交 <code>SqlSession</code> 执行。</li>
 </ul>
-<p>这里要特别区分 <code>#&#123;&#125;</code> 和 <code>$&#123;&#125;</code>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">try</span> (<span class="type">SqlSession</span> <span class="variable">session</span> <span class="operator">=</span> MyBatisUtil.openSession()) &#123;</span><br><span class="line">    <span class="type">BrandMapper</span> <span class="variable">mapper</span> <span class="operator">=</span> session.getMapper(BrandMapper.class);</span><br><span class="line">    <span class="type">Brand</span> <span class="variable">brand</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Brand</span>(<span class="literal">null</span>, <span class="string">&quot;示例品牌&quot;</span>, <span class="string">&quot;示例企业&quot;</span>, <span class="number">10</span>, <span class="string">&quot;简介&quot;</span>, <span class="number">1</span>);</span><br><span class="line">    mapper.insert(brand);</span><br><span class="line">    session.commit(); <span class="comment">// 显式提交事务</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="与-底层机制及-SQL-注入边界"><a href="#与-底层机制及-SQL-注入边界" class="headerlink" title="#{} 与 ${} 底层机制及 SQL 注入边界"></a><code>#&#123;&#125;</code> 与 <code>$&#123;&#125;</code> 底层机制及 SQL 注入边界</h2><p>MyBatis 提供两种占位符语法，二者在 SQL 生成阶段的处理路径完全不同，混淆使用会直接引入严重 SQL 注入漏洞：</p>
 <table>
 <thead>
 <tr>
-<th>写法</th>
-<th>含义</th>
-<th>风险</th>
+<th>对比维度</th>
+<th><code>#&#123;param&#125;</code>（默认安全）</th>
+<th><code>$&#123;param&#125;</code>（高危直拼）</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>#&#123;&#125;</code></td>
-<td>参数预编译绑定</td>
-<td>更安全，常规参数优先使用</td>
+<td>解析阶段</td>
+<td>解析为 JDBC <code>PreparedStatement</code> 的 <code>?</code> 占位符</td>
+<td>在 <code>TextSqlNode</code> 阶段经由 OGNL 直接做<strong>原始字符串替换</strong></td>
 </tr>
 <tr>
-<td><code>$&#123;&#125;</code></td>
-<td>字符串直接拼接</td>
-<td>有 SQL 注入风险，只适合少数动态表名、排序字段等场景</td>
+<td>类型处理</td>
+<td>自动经由 <code>TypeHandler</code> 设置强类型并安全处理引号与转义</td>
+<td>原样拼接到 SQL 文本，不加引号也不转义</td>
+</tr>
+<tr>
+<td>SQL 注入风险</td>
+<td><strong>免疫常规值位置 SQL 注入</strong></td>
+<td><strong>直接暴露 SQL 注入漏洞</strong></td>
+</tr>
+<tr>
+<td>合法适用位置</td>
+<td>所有条件值、<code>INSERT</code>&#x2F;<code>UPDATE</code> 字段值、<code>LIMIT</code> 数值</td>
+<td>仅限 <code>?</code> 无法占位的 <strong>SQL 标识符</strong>（如动态表名、分表后缀、<code>ORDER BY</code> 列名及 <code>ASC</code>&#x2F;<code>DESC</code>）</td>
 </tr>
 </tbody></table>
-<p><code>#&#123;&#125;</code> 对应 JDBC 参数绑定；<code>$&#123;&#125;</code> 会把文本直接拼入 SQL。动态表名或排序字段必须来自服务端白名单，不能直接接受用户输入。</p>
-<h2 id="resultType-与-resultMap"><a href="#resultType-与-resultMap" class="headerlink" title="resultType 与 resultMap"></a><code>resultType</code> 与 <code>resultMap</code></h2><p>简单查询时，直接用 <code>resultType</code> 很方便：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectAll&quot;</span> <span class="attr">resultType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  SELECT * FROM tb_brand</span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<h3 id="的严格白名单防线"><a href="#的严格白名单防线" class="headerlink" title="${} 的严格白名单防线"></a><code>$&#123;&#125;</code> 的严格白名单防线</h3><p>当业务需要支持前端点击表头动态排序时，<strong>绝对禁止</strong>直接把用户传入的 <code>sortColumn</code> &#x2F; <code>sortDir</code> 喂给 <code>$&#123;&#125;</code>。必须在 Java Service 层通过静态白名单完成不可伪造的受控映射（完整注入原理见 <a href="/wiki/netsec/sql-injection/">SQL 注入原理与防御</a>）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="title class_">BrandSortPolicy</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> Map&lt;String, String&gt; ALLOWED_COLUMNS = Map.of(</span><br><span class="line">        <span class="string">&quot;id&quot;</span>, <span class="string">&quot;id&quot;</span>,</span><br><span class="line">        <span class="string">&quot;ordered&quot;</span>, <span class="string">&quot;ordered&quot;</span>,</span><br><span class="line">        <span class="string">&quot;brandName&quot;</span>, <span class="string">&quot;brand_name&quot;</span></span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> String <span class="title function_">resolveColumn</span><span class="params">(String clientKey)</span> &#123;</span><br><span class="line">        <span class="type">String</span> <span class="variable">column</span> <span class="operator">=</span> ALLOWED_COLUMNS.get(clientKey);</span><br><span class="line">        <span class="keyword">if</span> (column == <span class="literal">null</span>) &#123;</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IllegalArgumentException</span>(<span class="string">&quot;Unsupported sort field: &quot;</span> + clientKey);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> column;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> String <span class="title function_">resolveDirection</span><span class="params">(String clientDir)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;DESC&quot;</span>.equalsIgnoreCase(clientDir) ? <span class="string">&quot;DESC&quot;</span> : <span class="string">&quot;ASC&quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>但当字段映射更复杂时，<code>resultMap</code> 会更稳：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">resultMap</span> <span class="attr">id</span>=<span class="string">&quot;brandMap&quot;</span> <span class="attr">type</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">id</span> <span class="attr">column</span>=<span class="string">&quot;id&quot;</span> <span class="attr">property</span>=<span class="string">&quot;id&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;brand_name&quot;</span> <span class="attr">property</span>=<span class="string">&quot;brandName&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;company_name&quot;</span> <span class="attr">property</span>=<span class="string">&quot;companyName&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;ordered&quot;</span> <span class="attr">property</span>=<span class="string">&quot;ordered&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;description&quot;</span> <span class="attr">property</span>=<span class="string">&quot;description&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;status&quot;</span> <span class="attr">property</span>=<span class="string">&quot;status&quot;</span>/&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">resultMap</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<p>经过白名单转换后，传入 Mapper 的只可能是预定义常量，此时 XML 中写 <code>ORDER BY $&#123;safeColumn&#125; $&#123;safeDir&#125;</code> 才具备安全前提。</p>
+<p>对于模糊查询 <code>LIKE</code>，也切勿使用 <code>LIKE &#39;%$&#123;keyword&#125;%&#39;</code>，应改用数据库函数 <code>CONCAT(&#39;%&#39;, #&#123;keyword&#125;, &#39;%&#39;)</code> 或 <code>&lt;bind&gt;</code> 标签配合 <code>#&#123;&#125;</code>：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;searchByName&quot;</span> <span class="attr">resultType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  SELECT id, brand_name, company_name, ordered, description, status</span><br><span class="line">  FROM tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">where</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;keyword != null and keyword != &#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">bind</span> <span class="attr">name</span>=<span class="string">&quot;namePattern&quot;</span> <span class="attr">value</span>=<span class="string">&quot;&#x27;%&#x27; + keyword + &#x27;%&#x27;&quot;</span> /&gt;</span></span><br><span class="line">      AND brand_name LIKE #&#123;namePattern&#125;</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">where</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>再配合公共 SQL 片段：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">sql</span> <span class="attr">id</span>=<span class="string">&quot;brandColumns&quot;</span>&gt;</span></span><br><span class="line">  id,brand_name,company_name,ordered,description,status</span><br><span class="line"><span class="tag">&lt;/<span class="name">sql</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">SELECT <span class="tag">&lt;<span class="name">include</span> <span class="attr">refid</span>=<span class="string">&quot;brandColumns&quot;</span>/&gt;</span></span><br><span class="line">FROM tb_brand</span><br></pre></td></tr></table></figure>
-
-<p>这几段放在一起，刚好能理解三件事：</p>
-<ol>
-<li><code>resultType</code> 适合简单场景</li>
-<li><code>resultMap</code> 适合更明确、更可控的字段映射</li>
-<li><code>&lt;sql&gt;</code> 与 <code>&lt;include&gt;</code> 用来提取可复用 SQL 片段</li>
-</ol>
-<h2 id="动态-SQL"><a href="#动态-SQL" class="headerlink" title="动态 SQL"></a>动态 SQL</h2><p><strong><code>where</code> 与 <code>if</code>。</strong></p>
-<p>条件查询最经典的写法之一：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectByCondition1&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;map&quot;</span> <span class="attr">resultType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  SELECT * FROM tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">where</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;brandName != null and brandName != &#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">      AND brand_name LIKE CONCAT(&#x27;%&#x27;,#&#123;brandName&#125;,&#x27;%&#x27;)</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;companyName != null and companyName != &#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">      AND company_name LIKE CONCAT(&#x27;%&#x27;,#&#123;companyName&#125;,&#x27;%&#x27;)</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;ordered != null&quot;</span>&gt;</span></span><br><span class="line">      AND ordered = #&#123;ordered&#125;</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">where</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p><code>&lt;where&gt;</code> 仅在内部产生内容时生成 <code>WHERE</code>，并移除开头多余的 <code>AND</code> 或 <code>OR</code>。</p>
-<p><strong><code>set</code>。</strong></p>
-<p>更新时最怕把没传的字段也一起改掉：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">update</span> <span class="attr">id</span>=<span class="string">&quot;updateCondition&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  UPDATE tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">set</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;brandName != null&quot;</span>&gt;</span></span><br><span class="line">      brand_name = #&#123;brandName&#125;,</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;companyName != null&quot;</span>&gt;</span></span><br><span class="line">      company_name = #&#123;companyName&#125;,</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;ordered != null&quot;</span>&gt;</span></span><br><span class="line">      ordered = #&#123;ordered&#125;,</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">set</span>&gt;</span></span><br><span class="line">  WHERE id = #&#123;id&#125;</span><br><span class="line"><span class="tag">&lt;/<span class="name">update</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p><code>&lt;set&gt;</code> 会生成 <code>SET</code> 并去掉末尾逗号。若所有字段都为空，最终 SQL 仍会无效，因此 Service 层应拒绝没有更新字段的请求。</p>
-<p><strong><code>foreach</code>。</strong></p>
-<p>批量删除时，<code>foreach</code> 很有代表性：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">delete</span> <span class="attr">id</span>=<span class="string">&quot;deleteArray&quot;</span>&gt;</span></span><br><span class="line">  DELETE FROM tb_brand</span><br><span class="line">  WHERE id IN</span><br><span class="line">  <span class="tag">&lt;<span class="name">foreach</span> <span class="attr">collection</span>=<span class="string">&quot;array&quot;</span> <span class="attr">open</span>=<span class="string">&quot;(&quot;</span> <span class="attr">item</span>=<span class="string">&quot;id&quot;</span> <span class="attr">close</span>=<span class="string">&quot;)&quot;</span> <span class="attr">separator</span>=<span class="string">&quot;,&quot;</span>&gt;</span></span><br><span class="line">    #&#123;id&#125;</span><br><span class="line">  <span class="tag">&lt;/<span class="name">foreach</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">delete</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>调用前应处理空数组或空集合，避免生成 <code>WHERE id IN ()</code>。</p>
-<p><strong><code>choose</code>。</strong></p>
-<p>当多个条件只想命中其中一个时：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectByCondition2&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;Brand&quot;</span> <span class="attr">resultType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  SELECT * FROM tb_brand WHERE</span><br><span class="line">  <span class="tag">&lt;<span class="name">choose</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">when</span> <span class="attr">test</span>=<span class="string">&quot;brandName!=null and brandName!=&#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">      brand_name LIKE CONCAT(&#x27;%&#x27;,#&#123;brandName&#125;,&#x27;%&#x27;)</span><br><span class="line">    <span class="tag">&lt;/<span class="name">when</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">when</span> <span class="attr">test</span>=<span class="string">&quot;companyName!=null and companyName!=&#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">      company_name LIKE CONCAT(&#x27;%&#x27;,#&#123;companyName&#125;,&#x27;%&#x27;)</span><br><span class="line">    <span class="tag">&lt;/<span class="name">when</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">when</span> <span class="attr">test</span>=<span class="string">&quot;ordered!=null&quot;</span>&gt;</span></span><br><span class="line">      ordered = #&#123;ordered&#125;</span><br><span class="line">    <span class="tag">&lt;/<span class="name">when</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">otherwise</span>&gt;</span></span><br><span class="line">      1=1</span><br><span class="line">    <span class="tag">&lt;/<span class="name">otherwise</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">choose</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>它更像 SQL 里的“条件择一”。</p>
-<p><strong><code>trim</code>。</strong></p>
-<p><code>trim</code> 最像一个更通用的动态拼接工具：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">trim</span> <span class="attr">prefix</span>=<span class="string">&quot;(&quot;</span> <span class="attr">suffix</span>=<span class="string">&quot;)&quot;</span> <span class="attr">suffixOverrides</span>=<span class="string">&quot;,&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;brandName != null&quot;</span>&gt;</span>brand_name,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;companyName != null&quot;</span>&gt;</span>company_name,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;ordered != null&quot;</span>&gt;</span>ordered,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">trim</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p><code>trim</code> 最适合处理：</p>
-<ul>
-<li>前缀</li>
-<li>后缀</li>
-<li>多余逗号</li>
-<li>多余 <code>AND / OR</code></li>
-</ul>
-<p><strong><code>bind</code>。</strong></p>
-<p>模糊查询中，<code>bind</code> 很适合把变量先准备好：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectByName&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;string&quot;</span> <span class="attr">resultType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  SELECT * FROM tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">where</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">bind</span> <span class="attr">name</span>=<span class="string">&quot;pattern&quot;</span> <span class="attr">value</span>=<span class="string">&quot;&#x27;%&#x27;+_parameter+&#x27;%&#x27;&quot;</span>/&gt;</span></span><br><span class="line">    brand_name LIKE #&#123;pattern&#125;</span><br><span class="line">  <span class="tag">&lt;/<span class="name">where</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这样写的好处是，模糊查询拼接逻辑更集中，不必把 <code>%</code> 到处散着写。</p>
-<h2 id="动态-SQL-标签对照"><a href="#动态-SQL-标签对照" class="headerlink" title="动态 SQL 标签对照"></a>动态 SQL 标签对照</h2><table>
+<h2 id="动态-SQL-标签参考与工程边界"><a href="#动态-SQL-标签参考与工程边界" class="headerlink" title="动态 SQL 标签参考与工程边界"></a>动态 SQL 标签参考与工程边界</h2><p>MyBatis 动态 SQL 基于 OGNL 表达式在运行时按参数构造合法 SQL 抽象语法树（<code>SqlNode</code>）：</p>
+<table>
 <thead>
 <tr>
 <th>标签</th>
-<th>常见用途</th>
+<th>核心机制</th>
+<th>必须防范的边界问题</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>if</code></td>
-<td>条件成立时才拼接某段 SQL</td>
+<td><code>&lt;if&gt;</code></td>
+<td>条件为真时拼接子节点</td>
+<td>**数字类型勿写 <code>!= &#39;&#39;</code>**：OGNL 中 <code>0 == &#39;&#39;</code> 求值为 <code>true</code>，会导致 <code>status = 0</code> 被误判为空而跳过条件</td>
 </tr>
 <tr>
-<td><code>where</code></td>
-<td>自动处理 <code>WHERE</code> 与首个 <code>AND</code></td>
+<td><code>&lt;where&gt;</code></td>
+<td>子节点非空时自动插入 <code>WHERE</code>，并剔除开头多余的 <code>AND</code> &#x2F; <code>OR</code></td>
+<td>无条件命中时不生成 <code>WHERE</code>；若用于 <code>UPDATE</code>&#x2F;<code>DELETE</code> 需防止全表更新</td>
 </tr>
 <tr>
-<td><code>set</code></td>
-<td>动态更新字段，并去掉最后逗号</td>
+<td><code>&lt;set&gt;</code></td>
+<td>自动插入 <code>SET</code>，并剔除末尾多余逗号 <code>,</code></td>
+<td><strong>全部字段为空时会生成 <code>UPDATE t WHERE id = ?</code> 语法错</strong>，Service 层必须拦截空更新</td>
 </tr>
 <tr>
-<td><code>foreach</code></td>
-<td>处理数组、集合、批量操作</td>
+<td><code>&lt;choose&gt;</code> &#x2F; <code>&lt;when&gt;</code> &#x2F; <code>&lt;otherwise&gt;</code></td>
+<td>多分支择一命中（等价于 <code>if / else if / else</code>）</td>
+<td><code>&lt;otherwise&gt;</code> 应提供明确兜底条件，避免裸 <code>WHERE</code> 无条件</td>
 </tr>
 <tr>
-<td><code>choose</code></td>
-<td>多条件中择一命中</td>
+<td><code>&lt;trim&gt;</code></td>
+<td>通用前后缀增删（<code>prefix</code>、<code>suffix</code>、<code>prefixOverrides</code>、<code>suffixOverrides</code>）</td>
+<td><code>&lt;where&gt;</code> 与 <code>&lt;set&gt;</code> 内部均委托给 <code>TrimSqlNode</code> 实现</td>
 </tr>
 <tr>
-<td><code>trim</code></td>
-<td>更通用的前后缀与裁剪控制</td>
+<td><code>&lt;foreach&gt;</code></td>
+<td>遍历集合&#x2F;数组生成 <code>IN (...)</code> 或批量 <code>VALUES</code></td>
+<td><strong>空集合会生成 <code>IN ()</code> 语法错误</strong>；超大集合需分批避免超限与索引退化</td>
 </tr>
 <tr>
-<td><code>bind</code></td>
-<td>先定义变量，再参与 SQL</td>
+<td><code>&lt;sql&gt;</code> &#x2F; <code>&lt;include&gt;</code></td>
+<td>抽取可复用列清单或条件片段</td>
+<td>显式声明列清单替代 <code>SELECT *</code>，支持 <code>&lt;property&gt;</code> 传参</td>
+</tr>
+<tr>
+<td><code>&lt;bind&gt;</code></td>
+<td>用 OGNL 创建绑定变量供后续 <code>#&#123;&#125;</code> 引用</td>
+<td>适合跨库统一的 <code>LIKE</code> 拼接，避免 MySQL&#x2F;Oracle <code>CONCAT</code> 差异</td>
 </tr>
 </tbody></table>
-<p>这些标签负责生成 SQL 结构，参数值仍应通过 <code>#&#123;&#125;</code> 绑定。</p>
-<h2 id="测试中的会话生命周期"><a href="#测试中的会话生命周期" class="headerlink" title="测试中的会话生命周期"></a>测试中的会话生命周期</h2><p>例如按主键查询：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">SqlSession</span> <span class="variable">sqlSession</span> <span class="operator">=</span> MyBatisUtil.getSqlSession();</span><br><span class="line"><span class="type">Brand</span> <span class="variable">brand</span> <span class="operator">=</span> sqlSession.selectOne(<span class="string">&quot;brand.selectById&quot;</span>, <span class="number">1</span>);</span><br><span class="line">System.out.println(brand);</span><br></pre></td></tr></table></figure>
+<h3 id="条件查询与"><a href="#条件查询与" class="headerlink" title="条件查询与 &lt;where&gt; &#x2F; &lt;if&gt;"></a>条件查询与 <code>&lt;where&gt;</code> &#x2F; <code>&lt;if&gt;</code></h3><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">sql</span> <span class="attr">id</span>=<span class="string">&quot;brandColumns&quot;</span>&gt;</span></span><br><span class="line">  id, brand_name, company_name, ordered, description, status</span><br><span class="line"><span class="tag">&lt;/<span class="name">sql</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectByCondition&quot;</span> <span class="attr">resultMap</span>=<span class="string">&quot;brandResultMap&quot;</span>&gt;</span></span><br><span class="line">  SELECT <span class="tag">&lt;<span class="name">include</span> <span class="attr">refid</span>=<span class="string">&quot;brandColumns&quot;</span> /&gt;</span></span><br><span class="line">  FROM tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">where</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;brandName != null and brandName != &#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">      AND brand_name LIKE CONCAT(&#x27;%&#x27;, #&#123;brandName&#125;, &#x27;%&#x27;)</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;companyName != null and companyName != &#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">      AND company_name LIKE CONCAT(&#x27;%&#x27;, #&#123;companyName&#125;, &#x27;%&#x27;)</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!-- 数值类型只判 != null，切勿追加 and status != &#x27;&#x27; --&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;status != null&quot;</span>&gt;</span></span><br><span class="line">      AND status = #&#123;status&#125;</span><br><span class="line">    <span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">where</span>&gt;</span></span><br><span class="line">  ORDER BY id ASC</span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>分页查询：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="variable">pageNo</span> <span class="operator">=</span> <span class="number">2</span>;</span><br><span class="line"><span class="type">int</span> <span class="variable">pageSize</span> <span class="operator">=</span> <span class="number">3</span>;</span><br><span class="line"><span class="type">int</span> <span class="variable">offset</span> <span class="operator">=</span> (pageNo - <span class="number">1</span>) * pageSize;</span><br><span class="line">Map&lt;String, Integer&gt; map = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line">map.put(<span class="string">&quot;offset&quot;</span>, offset);</span><br><span class="line">map.put(<span class="string">&quot;pageSize&quot;</span>, pageSize);</span><br><span class="line">List&lt;Brand&gt; list = sqlSession.selectList(<span class="string">&quot;brand.selectPage&quot;</span>, map);</span><br></pre></td></tr></table></figure>
+<h3 id="动态局部更新与"><a href="#动态局部更新与" class="headerlink" title="动态局部更新与 &lt;set&gt;"></a>动态局部更新与 <code>&lt;set&gt;</code></h3><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">update</span> <span class="attr">id</span>=<span class="string">&quot;updateSelective&quot;</span> <span class="attr">parameterType</span>=<span class="string">&quot;Brand&quot;</span>&gt;</span></span><br><span class="line">  UPDATE tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">set</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;brandName != null&quot;</span>&gt;</span>brand_name = #&#123;brandName&#125;,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;companyName != null&quot;</span>&gt;</span>company_name = #&#123;companyName&#125;,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;ordered != null&quot;</span>&gt;</span>ordered = #&#123;ordered&#125;,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;description != null&quot;</span>&gt;</span>description = #&#123;description&#125;,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">if</span> <span class="attr">test</span>=<span class="string">&quot;status != null&quot;</span>&gt;</span>status = #&#123;status&#125;,<span class="tag">&lt;/<span class="name">if</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">set</span>&gt;</span></span><br><span class="line">  WHERE id = #&#123;id&#125;</span><br><span class="line"><span class="tag">&lt;/<span class="name">update</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>批量删除：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span>[] array = &#123;<span class="number">14</span>, <span class="number">15</span>&#125;;</span><br><span class="line">sqlSession.delete(<span class="string">&quot;brand.deleteArray&quot;</span>, array);</span><br><span class="line">sqlSession.commit();</span><br><span class="line">sqlSession.close();</span><br></pre></td></tr></table></figure>
+<p>调用 <code>updateSelective</code> 之前，Service 层必须校验至少存在一个非空更新字段（且 <code>id != null</code>），否则 <code>&lt;set&gt;</code> 输出空串后会向数据库发送非法 SQL <code>UPDATE tb_brand WHERE id = ?</code>。</p>
+<h3 id="与"><a href="#与" class="headerlink" title="&lt;choose&gt; 与 &lt;trim&gt;"></a><code>&lt;choose&gt;</code> 与 <code>&lt;trim&gt;</code></h3><p>当多个筛选条件需要按优先级择一命中时使用 <code>&lt;choose&gt;</code>：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectByPriority&quot;</span> <span class="attr">resultMap</span>=<span class="string">&quot;brandResultMap&quot;</span>&gt;</span></span><br><span class="line">  SELECT <span class="tag">&lt;<span class="name">include</span> <span class="attr">refid</span>=<span class="string">&quot;brandColumns&quot;</span> /&gt;</span></span><br><span class="line">  FROM tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">where</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">choose</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">when</span> <span class="attr">test</span>=<span class="string">&quot;brandName != null and brandName != &#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">        brand_name LIKE CONCAT(&#x27;%&#x27;, #&#123;brandName&#125;, &#x27;%&#x27;)</span><br><span class="line">      <span class="tag">&lt;/<span class="name">when</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">when</span> <span class="attr">test</span>=<span class="string">&quot;companyName != null and companyName != &#x27;&#x27;&quot;</span>&gt;</span></span><br><span class="line">        company_name LIKE CONCAT(&#x27;%&#x27;, #&#123;companyName&#125;, &#x27;%&#x27;)</span><br><span class="line">      <span class="tag">&lt;/<span class="name">when</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">otherwise</span>&gt;</span></span><br><span class="line">        status = 1</span><br><span class="line">      <span class="tag">&lt;/<span class="name">otherwise</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">choose</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">where</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>测试也应使用 <code>try-with-resources</code> 关闭 <code>SqlSession</code>，并在写操作成功后提交事务。</p>
-<h2 id="事务提交"><a href="#事务提交" class="headerlink" title="事务提交"></a>事务提交</h2><p>MyBatis 默认创建的 JDBC 事务会话通常不会自动提交写操作：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// JDBC默认的autocommit是true,但是MyBatis对此设置默认值为false,</span></span><br><span class="line"><span class="comment">// 当执行增删改操作时,MyBatis要求手动提交更新类操作</span></span><br><span class="line"><span class="type">SqlSession</span> <span class="variable">sqlSession</span> <span class="operator">=</span> MyBatisUtil.getSqlSession();</span><br><span class="line"><span class="type">Brand</span> <span class="variable">brand</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Brand</span>(<span class="literal">null</span>,<span class="string">&quot;小米&quot;</span>,<span class="string">&quot;米&quot;</span>,<span class="number">100</span>,<span class="literal">null</span>,<span class="number">0</span>);</span><br><span class="line"><span class="type">int</span> <span class="variable">count</span> <span class="operator">=</span> sqlSession.insert(<span class="string">&quot;brand.insert&quot;</span>, brand);</span><br><span class="line">sqlSession.commit();</span><br><span class="line">sqlSession.close();</span><br></pre></td></tr></table></figure>
+<p><code>&lt;trim&gt;</code> 是更底层的裁剪器。例如 <code>&lt;where&gt;</code> 完全等价于：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">trim</span> <span class="attr">prefix</span>=<span class="string">&quot;WHERE&quot;</span> <span class="attr">prefixOverrides</span>=<span class="string">&quot;AND |OR &quot;</span>&gt;</span></span><br><span class="line">  ...</span><br><span class="line"><span class="tag">&lt;/<span class="name">trim</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>会话的提交行为如下：</p>
+<p>注意 <code>prefixOverrides=&quot;AND |OR &quot;</code> 中关键字后的空格不可省略，用于防止误伤以 <code>order</code>、<code>android</code> 开头的列名。</p>
+<h3 id="空集合守卫、批量写入与-IN-长度上限"><a href="#空集合守卫、批量写入与-IN-长度上限" class="headerlink" title="&lt;foreach&gt; 空集合守卫、批量写入与 IN 长度上限"></a><code>&lt;foreach&gt;</code> 空集合守卫、批量写入与 <code>IN</code> 长度上限</h3><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 按 ID 批量查询（Mapper 接口须显式标注 @Param(&quot;ids&quot;)） --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">select</span> <span class="attr">id</span>=<span class="string">&quot;selectByIds&quot;</span> <span class="attr">resultMap</span>=<span class="string">&quot;brandResultMap&quot;</span>&gt;</span></span><br><span class="line">  SELECT <span class="tag">&lt;<span class="name">include</span> <span class="attr">refid</span>=<span class="string">&quot;brandColumns&quot;</span> /&gt;</span></span><br><span class="line">  FROM tb_brand</span><br><span class="line">  <span class="tag">&lt;<span class="name">where</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">choose</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">when</span> <span class="attr">test</span>=<span class="string">&quot;ids != null and !ids.isEmpty()&quot;</span>&gt;</span></span><br><span class="line">        id IN</span><br><span class="line">        <span class="tag">&lt;<span class="name">foreach</span> <span class="attr">collection</span>=<span class="string">&quot;ids&quot;</span> <span class="attr">item</span>=<span class="string">&quot;id&quot;</span> <span class="attr">open</span>=<span class="string">&quot;(&quot;</span> <span class="attr">separator</span>=<span class="string">&quot;,&quot;</span> <span class="attr">close</span>=<span class="string">&quot;)&quot;</span>&gt;</span></span><br><span class="line">          #&#123;id&#125;</span><br><span class="line">        <span class="tag">&lt;/<span class="name">foreach</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;/<span class="name">when</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">otherwise</span>&gt;</span></span><br><span class="line">        1 = 0</span><br><span class="line">      <span class="tag">&lt;/<span class="name">otherwise</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">choose</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">where</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">select</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!-- 批量插入并回填自增主键 --&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">insert</span> <span class="attr">id</span>=<span class="string">&quot;batchInsert&quot;</span> <span class="attr">useGeneratedKeys</span>=<span class="string">&quot;true&quot;</span> <span class="attr">keyProperty</span>=<span class="string">&quot;id&quot;</span>&gt;</span></span><br><span class="line">  INSERT INTO tb_brand (brand_name, company_name, ordered, description, status)</span><br><span class="line">  VALUES</span><br><span class="line">  <span class="tag">&lt;<span class="name">foreach</span> <span class="attr">collection</span>=<span class="string">&quot;brands&quot;</span> <span class="attr">item</span>=<span class="string">&quot;b&quot;</span> <span class="attr">separator</span>=<span class="string">&quot;,&quot;</span>&gt;</span></span><br><span class="line">    (#&#123;b.brandName&#125;, #&#123;b.companyName&#125;, #&#123;b.ordered&#125;, #&#123;b.description&#125;, #&#123;b.status&#125;)</span><br><span class="line">  <span class="tag">&lt;/<span class="name">foreach</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">insert</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>使用 <code>&lt;foreach&gt;</code> 时需守住三条工程规则：</p>
+<ol>
+<li><strong>空集合防线</strong>：未做判空直接执行 <code>WHERE id IN &lt;foreach .../&gt;</code> 会生成非法 SQL <code>WHERE id IN ()</code>；若用于 <code>DELETE</code> 且外部包裹了 <code>&lt;where&gt;</code> 却把 <code>&lt;if&gt;</code> 放进 <code>&lt;where&gt;</code> 里，空集合还会让整条语句变成<strong>无条件的 <code>DELETE FROM tb_brand</code> 删光整张表</strong>！因此 Service 层必须在调用 Mapper 前对空集合直接短路返回（返回空列表或 <code>0</code>），XML 中再辅以兜底保护。</li>
+<li><strong>显式使用 <code>@Param</code> 命名</strong>：单参数 <code>List</code> &#x2F; 数组在默认情况下 <code>collection</code> 需写死为 <code>list</code> &#x2F; <code>collection</code> &#x2F; <code>array</code>，极易出错；统一在接口方法参数上标注 <code>@Param(&quot;ids&quot;)</code> 后，XML 始终写 <code>collection=&quot;ids&quot;</code>，可读性与重构安全性显著更高。</li>
+<li><strong>控制 <code>IN</code> 列表规模</strong>：当 <code>ids</code> 达到数千甚至数万条时，不仅会触及 Oracle <code>IN</code> 子句 1000 项硬限制、MySQL <code>max_allowed_packet</code> 与 <code>range_optimizer_max_mem_size</code> 上限，还会导致优化器放弃索引退化为全表扫描。大批量查询或写入应在 Service 层按每批 500~1000 条切分循环执行。</li>
+</ol>
+<h2 id="resultType-与-resultMap-映射策略"><a href="#resultType-与-resultMap-映射策略" class="headerlink" title="resultType 与 resultMap 映射策略"></a><code>resultType</code> 与 <code>resultMap</code> 映射策略</h2><p>在全局配置 <code>mybatis-config.xml</code> 中开启下划线转驼峰映射后，简单单表查询可直接用 <code>resultType</code>：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">settings</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">setting</span> <span class="attr">name</span>=<span class="string">&quot;mapUnderscoreToCamelCase&quot;</span> <span class="attr">value</span>=<span class="string">&quot;true&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">settings</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>当字段名与属性名不一致、需要指定特定 <code>TypeHandler</code>，或涉及一对一 &#x2F; 一对多关联映射时，应使用显式 <code>&lt;resultMap&gt;</code>：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">resultMap</span> <span class="attr">id</span>=<span class="string">&quot;brandResultMap&quot;</span> <span class="attr">type</span>=<span class="string">&quot;com.example.pojo.Brand&quot;</span>&gt;</span></span><br><span class="line">  <span class="comment">&lt;!-- 主键列使用 &lt;id&gt; 而非 &lt;result&gt;，可显著提升关联查询去重与对象缓存匹配效率 --&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">id</span> <span class="attr">column</span>=<span class="string">&quot;id&quot;</span> <span class="attr">property</span>=<span class="string">&quot;id&quot;</span> /&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;brand_name&quot;</span> <span class="attr">property</span>=<span class="string">&quot;brandName&quot;</span> /&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;company_name&quot;</span> <span class="attr">property</span>=<span class="string">&quot;companyName&quot;</span> /&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;ordered&quot;</span> <span class="attr">property</span>=<span class="string">&quot;ordered&quot;</span> /&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;description&quot;</span> <span class="attr">property</span>=<span class="string">&quot;description&quot;</span> /&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">result</span> <span class="attr">column</span>=<span class="string">&quot;status&quot;</span> <span class="attr">property</span>=<span class="string">&quot;status&quot;</span> /&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">resultMap</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
 <table>
 <thead>
 <tr>
-<th>操作</th>
-<th>常见处理</th>
+<th>场景</th>
+<th>推荐方案</th>
+<th>注意事项</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>查询</td>
-<td>通常直接执行即可</td>
+<td>单表扁平 POJO，列名遵循 <code>snake_case</code></td>
+<td><code>resultType</code> + <code>mapUnderscoreToCamelCase=true</code></td>
+<td>减少 XML 样板配置</td>
 </tr>
 <tr>
-<td>增删改</td>
-<td>通常要显式 <code>commit()</code></td>
+<td>列名不规则、枚举&#x2F;JSON 自定义 <code>TypeHandler</code></td>
+<td><code>&lt;resultMap&gt;</code></td>
+<td>显式声明 <code>jdbcType</code> 与 <code>typeHandler</code></td>
+</tr>
+<tr>
+<td>一对一（<code>&lt;association&gt;</code>）或一对多（<code>&lt;collection&gt;</code>）</td>
+<td><code>&lt;resultMap&gt;</code> 联表映射或分步显式批量组装</td>
+<td>谨慎使用嵌套子查询 <code>select=&quot;...&quot;</code>，列表查询下容易触发严重的 <strong>N+1 SQL 查询问题</strong></td>
 </tr>
 </tbody></table>
-<p>如果忘记提交，会出现“代码看起来执行了，但数据库没变”的典型现象。</p>
-<h2 id="MyBatis-与-JDBC-的职责对照"><a href="#MyBatis-与-JDBC-的职责对照" class="headerlink" title="MyBatis 与 JDBC 的职责对照"></a>MyBatis 与 JDBC 的职责对照</h2><table>
-<thead>
-<tr>
-<th>对比项</th>
-<th>JDBC</th>
-<th>MyBatis</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>SQL 放在哪里</td>
-<td>Java 字符串里</td>
-<td>XML 或注解中</td>
-</tr>
-<tr>
-<td>参数绑定</td>
-<td>手工 <code>PreparedStatement</code></td>
-<td><code>#&#123;&#125;</code> 自动绑定</td>
-</tr>
-<tr>
-<td>结果映射</td>
-<td>手工遍历 <code>ResultSet</code></td>
-<td><code>resultType</code> &#x2F; <code>resultMap</code></td>
-</tr>
-<tr>
-<td>动态查询</td>
-<td>手工字符串拼接</td>
-<td>动态 SQL 标签</td>
-</tr>
-<tr>
-<td>会话管理</td>
-<td><code>Connection</code></td>
-<td><code>SqlSession</code></td>
-</tr>
-</tbody></table>
-<p>也正因为 MyBatis 仍然保留 SQL，所以它特别适合当作 JDBC 和更高层 ORM 之间的过渡层。</p>
-<h2 id="运行边界"><a href="#运行边界" class="headerlink" title="运行边界"></a>运行边界</h2><ol>
-<li>用 <code>mybatis.xml</code> 管全局配置</li>
-<li>用 <code>Mapper.xml</code> 管 SQL 和映射</li>
-<li>用 <code>SqlSession</code> 执行语句</li>
-<li>用动态 SQL 解决条件拼接和批量操作</li>
-</ol>
-<p>MyBatis 的配置、动态 SQL 标签和会话对象分别承担映射、SQL 生成与执行边界；它们减少原生 JDBC 的模板代码，但数据库事务和 SQL 语义仍然存在。</p>
+<h2 id="一级缓存与二级缓存的边界及脏读隐患"><a href="#一级缓存与二级缓存的边界及脏读隐患" class="headerlink" title="一级缓存与二级缓存的边界及脏读隐患"></a>一级缓存与二级缓存的边界及脏读隐患</h2><p>MyBatis 内置两级缓存，用于减少相同查询语句对数据库的重复访问，但二者作用域与一致性边界截然不同：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">查询进入 Executor</span><br><span class="line">  │</span><br><span class="line">  ├─► [二级缓存 L2：Mapper Namespace 级，需显式 &lt;cache/&gt; 开启]</span><br><span class="line">  │         │ 未命中</span><br><span class="line">  │         ▼</span><br><span class="line">  ├─► [一级缓存 L1：SqlSession 级，默认开启，存于 BaseExecutor.localCache]</span><br><span class="line">  │         │ 未命中</span><br><span class="line">  │         ▼</span><br><span class="line">  └──► 执行数据库 SQL ──► 写入 L1 ──► (仅当 SqlSession commit/close 后写入 L2)</span><br></pre></td></tr></table></figure>
+
+<h3 id="一级缓存（SqlSession-作用域）"><a href="#一级缓存（SqlSession-作用域）" class="headerlink" title="一级缓存（SqlSession 作用域）"></a>一级缓存（<code>SqlSession</code> 作用域）</h3><ul>
+<li>默认开启（<code>localCacheScope = SESSION</code>），仅在<strong>同一个 <code>SqlSession</code> 内部</strong>对完全相同的 <code>MappedStatement ID + 分页参数 + SQL + 实参</code> 命中。</li>
+<li>当前会话内任意一次 <code>INSERT</code> &#x2F; <code>UPDATE</code> &#x2F; <code>DELETE</code>、<code>commit()</code>、<code>rollback()</code>、<code>clearCache()</code> 或 <code>close()</code> 都会清空当前会话的一级缓存。</li>
+<li>在与 Spring 集成时，若方法**未开启 <code>@Transactional</code>**，每次 Mapper 调用都会新建并关闭一个独立 <code>SqlSession</code>，一级缓存不会跨调用生效；仅在同一事务方法内的多次重复查询才会命中一级缓存。</li>
+<li>如果长事务中存在跨节点或外部并发写库，不希望读到旧的一级缓存，可将全局设置调整为 <code>localCacheScope = STATEMENT</code>（每条语句结束后立即清理）。</li>
+</ul>
+<h3 id="二级缓存（Mapper-namespace-作用域）与脏读风险"><a href="#二级缓存（Mapper-namespace-作用域）与脏读风险" class="headerlink" title="二级缓存（Mapper namespace 作用域）与脏读风险"></a>二级缓存（Mapper <code>namespace</code> 作用域）与脏读风险</h3><p>二级缓存需要在全局配置保持 <code>cacheEnabled = true</code>（默认）且在目标 Mapper XML 中显式声明 <code>&lt;cache/&gt;</code>（实体类需实现 <code>Serializable</code>）才会启用。它跨 <code>SqlSession</code> 共享数据，且只有在前一个会话执行 <code>commit()</code> 后才会将结果刷入二级缓存，防止未提交的脏数据泄露给其他会话。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>生产环境谨慎启用 MyBatis 二级缓存：多表关联与分布式节点脏读隐患</p>
+</strong></div><div class="body"><p>MyBatis 二级缓存以<strong>单个 Mapper <code>namespace</code></strong> 为粒度做读写与失效管理，在真实业务中存在三类难以规避的一致性缺陷：</p><ol><li><strong>多表 JOIN 跨命名空间脏读</strong>：<code>OrderMapper</code> 执行联表查询 <code>orders JOIN users</code> 并将结果缓存在 <code>OrderMapper</code> 命名空间下；随后 <code>UserMapper</code> 更新了某用户的昵称或状态，只会清空 <code>UserMapper</code> 的缓存，而 <code>OrderMapper</code> 仍会持续返回过期的旧用户信息。</li><li><strong>多实例 &#x2F; 分布式集群缓存撕裂</strong>：默认二级缓存位于应用进程本地 JVM 堆内存中。节点 A 执行写库只清空了节点 A 的本地缓存，节点 B 的二级缓存毫不知情，继续对外返回陈旧数据。</li><li><strong>旁路写库无感知</strong>：其他微服务、定时任务或运维脚本直接修改数据库时，MyBatis 缓存完全无法感知并失效。</li></ol><p><strong>工程建议：</strong> 常规 OLTP 业务与多节点集群系统<strong>默认关闭 MyBatis 二级缓存</strong>，将缓存下沉至带有明确失效策略与 TTL 治理的 Redis 业务缓存层；仅在单机部署、纯单表、极少变更的静态字典表场景下才可考虑开启二级缓存。事务隔离与数据库快照机制可对照阅读 <a href="/wiki/database/mysql-note-05/">MySQL笔记05-事务、隔离级别与MVCC</a>。</p></div></div>
 </article>
 <div class="article-footer">
 
@@ -423,28 +317,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#MyBatis-%E7%9A%84%E6%A0%B8%E5%BF%83%E9%83%A8%E4%BB%B6"><span class="toc-text">MyBatis 的核心部件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#JDBC-%E6%A8%A1%E6%9D%BF%E4%BB%A3%E7%A0%81%E7%9A%84%E6%94%B6%E6%8B%A2"><span class="toc-text">JDBC 模板代码的收拢</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SqlSessionFactory-%E4%B8%8E-SqlSession"><span class="toc-text">SqlSessionFactory 与 SqlSession</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%A8%E5%B1%80%E9%85%8D%E7%BD%AE"><span class="toc-text">全局配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Mapper-%E5%91%BD%E5%90%8D%E7%A9%BA%E9%97%B4"><span class="toc-text">Mapper 命名空间</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#CRUD%E3%80%81%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A%E4%B8%8E%E7%BB%93%E6%9E%9C%E6%98%A0%E5%B0%84"><span class="toc-text">CRUD、参数绑定与结果映射</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#resultType-%E4%B8%8E-resultMap"><span class="toc-text">resultType 与 resultMap</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A8%E6%80%81-SQL"><span class="toc-text">动态 SQL</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A8%E6%80%81-SQL-%E6%A0%87%E7%AD%BE%E5%AF%B9%E7%85%A7"><span class="toc-text">动态 SQL 标签对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E4%B8%AD%E7%9A%84%E4%BC%9A%E8%AF%9D%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">测试中的会话生命周期</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8B%E5%8A%A1%E6%8F%90%E4%BA%A4"><span class="toc-text">事务提交</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MyBatis-%E4%B8%8E-JDBC-%E7%9A%84%E8%81%8C%E8%B4%A3%E5%AF%B9%E7%85%A7"><span class="toc-text">MyBatis 与 JDBC 的职责对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E8%BE%B9%E7%95%8C"><span class="toc-text">运行边界</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#MyBatis-%E8%BF%90%E8%A1%8C%E6%97%B6%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%BA%BF%E7%A8%8B%E5%AE%89%E5%85%A8%E5%A5%91%E7%BA%A6"><span class="toc-text">MyBatis 运行时架构与线程安全契约</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%BB%84%E4%BB%B6%E4%BD%9C%E7%94%A8%E5%9F%9F%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">核心组件作用域与生命周期</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Mapper-JDK-%E5%8A%A8%E6%80%81%E4%BB%A3%E7%90%86%E5%8E%9F%E7%90%86"><span class="toc-text">Mapper JDK 动态代理原理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8E-%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E5%8F%8A-SQL-%E6%B3%A8%E5%85%A5%E8%BE%B9%E7%95%8C"><span class="toc-text">#{} 与 ${} 底层机制及 SQL 注入边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%9A%84%E4%B8%A5%E6%A0%BC%E7%99%BD%E5%90%8D%E5%8D%95%E9%98%B2%E7%BA%BF"><span class="toc-text">${} 的严格白名单防线</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A8%E6%80%81-SQL-%E6%A0%87%E7%AD%BE%E5%8F%82%E8%80%83%E4%B8%8E%E5%B7%A5%E7%A8%8B%E8%BE%B9%E7%95%8C"><span class="toc-text">动态 SQL 标签参考与工程边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E6%9F%A5%E8%AF%A2%E4%B8%8E"><span class="toc-text">条件查询与 &lt;where&gt; &#x2F; &lt;if&gt;</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A8%E6%80%81%E5%B1%80%E9%83%A8%E6%9B%B4%E6%96%B0%E4%B8%8E"><span class="toc-text">动态局部更新与 &lt;set&gt;</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8E"><span class="toc-text">&lt;choose&gt; 与 &lt;trim&gt;</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A9%BA%E9%9B%86%E5%90%88%E5%AE%88%E5%8D%AB%E3%80%81%E6%89%B9%E9%87%8F%E5%86%99%E5%85%A5%E4%B8%8E-IN-%E9%95%BF%E5%BA%A6%E4%B8%8A%E9%99%90"><span class="toc-text">&lt;foreach&gt; 空集合守卫、批量写入与 IN 长度上限</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#resultType-%E4%B8%8E-resultMap-%E6%98%A0%E5%B0%84%E7%AD%96%E7%95%A5"><span class="toc-text">resultType 与 resultMap 映射策略</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E7%BA%A7%E7%BC%93%E5%AD%98%E4%B8%8E%E4%BA%8C%E7%BA%A7%E7%BC%93%E5%AD%98%E7%9A%84%E8%BE%B9%E7%95%8C%E5%8F%8A%E8%84%8F%E8%AF%BB%E9%9A%90%E6%82%A3"><span class="toc-text">一级缓存与二级缓存的边界及脏读隐患</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E7%BA%A7%E7%BC%93%E5%AD%98%EF%BC%88SqlSession-%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%89"><span class="toc-text">一级缓存（SqlSession 作用域）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%8C%E7%BA%A7%E7%BC%93%E5%AD%98%EF%BC%88Mapper-namespace-%E4%BD%9C%E7%94%A8%E5%9F%9F%EF%BC%89%E4%B8%8E%E8%84%8F%E8%AF%BB%E9%A3%8E%E9%99%A9"><span class="toc-text">二级缓存（Mapper namespace 作用域）与脏读风险</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -1066,144 +958,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

@@ -1,0 +1,1193 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  <link rel="canonical" href="https://wxi7641.github.io/wiki/database/mysql-note-05/">
+  
+  <meta name="generator" content="Hexo 7.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://basis-4317.oss-cn-beijing.aliyuncs.com" crossorigin><link rel="preconnect" href="https://api.iconify.design" crossorigin>
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>数据库：MySQL笔记05-事务、隔离级别与MVCC - Wxi's Blog</title>
+
+  
+    <meta name="description" content="深入解析 ACID 实现机制、并发读写异常、SQL 标准与 InnoDB 四大隔离级别差异、MVCC 隐藏列与 Read View 可见性算法，以及快照读与当前读的幻读边界。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MySQL笔记05-事务、隔离级别与MVCC">
+<meta property="og:url" content="https://wxi7641.github.io/wiki/database/mysql-note-05/">
+<meta property="og:site_name" content="Wxi&#39;s Blog">
+<meta property="og:description" content="深入解析 ACID 实现机制、并发读写异常、SQL 标准与 InnoDB 四大隔离级别差异、MVCC 隐藏列与 Read View 可见性算法，以及快照读与当前读的幻读边界。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+<meta property="article:published_time" content="2024-06-27T00:00:00.000Z">
+<meta property="article:modified_time" content="2024-06-27T00:00:00.000Z">
+<meta property="article:author" content="Wxi">
+<meta property="article:tag" content="MySQL">
+<meta property="article:tag" content="数据库内核">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+  
+  
+  <meta name="keywords" content=",">
+
+  <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/database/mysql-note-05/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"MySQL笔记05-事务、隔离级别与MVCC","description":"深入解析 ACID 实现机制、并发读写异常、SQL 标准与 InnoDB 四大隔离级别差异、MVCC 隐藏列与 Read View 可见性算法，以及快照读与当前读的幻读边界。","url":"https://wxi7641.github.io/wiki/database/mysql-note-05/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <link rel="stylesheet" href="/css/custom-effects.css">
+</head>
+<body><div class="sitebg"><div class="siteblur"></div></div>
+
+
+
+<div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/database.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/database/"><div class="main">数据库</div></a></div></header>
+
+
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"><a class="nav-item" title="主页" href="/" style="color:hsl(145, 45%, 48%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item active" title="探索" href="/wiki/" style="color:hsl(190, 42%, 42%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a></nav>
+</div>
+<div class="widgets">
+
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/database/#start"><span class="toc-text">数据库</span></a><a class="link" href="/wiki/database/mysql-overview/"><span class="toc-text">MySQL体系结构与SQL执行链路</span></a><a class="link" href="/wiki/database/mysql-note-01/"><span class="toc-text">MySQL笔记01</span></a><a class="link" href="/wiki/database/mysql-note-02/"><span class="toc-text">MySQL笔记02</span></a><a class="link" href="/wiki/database/mysql-note-03/"><span class="toc-text">MySQL笔记03</span></a><a class="link" href="/wiki/database/mysql-note-04/"><span class="toc-text">MySQL笔记04-索引与B+Tree存储结构</span></a><a class="link active" href="/wiki/database/mysql-note-05/"><span class="toc-text">MySQL笔记05-事务、隔离级别与MVCC</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/database/mysql-note-06/"><span class="toc-text">MySQL笔记06-锁机制、日志体系与死锁排查</span></a></div></widget>
+
+
+</div>
+<footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/database/">数据库</a></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-06-27T00:00:00.000Z">2024-06-27</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>MySQL笔记05-事务、隔离级别与MVCC</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+<article class="md-text content"><p>多用户并发访问数据库时，若缺乏事务边界与隔离控制，一条未提交的中间修改或一次交错更新就会破坏业务账目一致性。InnoDB 引擎依托 Undo Log、Redo Log、锁机制与 <strong>多版本并发控制（Multi-Version Concurrency Control, MVCC）</strong>，在保证 ACID 语义的同时让绝大多数读写请求无需互相阻塞。</p>
+<h2 id="事务控制与-ACID-实现映射"><a href="#事务控制与-ACID-实现映射" class="headerlink" title="事务控制与 ACID 实现映射"></a>事务控制与 ACID 实现映射</h2><p>MySQL 默认开启 <code>autocommit = 1</code>，单条 DML 语句会自动包装为一个独立事务并立即提交。多步原子操作需要显式声明事务边界：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 启动事务（默认延迟到首次快照读才生成 Read View，首次写才分配读写 trx_id）</span></span><br><span class="line"><span class="keyword">START</span> TRANSACTION;</span><br><span class="line"><span class="comment">-- 或：BEGIN;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">-- 立即建立一致性视图（mysqldump --single-transaction 使用此语法）</span></span><br><span class="line"><span class="keyword">START</span> TRANSACTION <span class="keyword">WITH</span> CONSISTENT SNAPSHOT;</span><br><span class="line"></span><br><span class="line"><span class="keyword">UPDATE</span> account <span class="keyword">SET</span> balance <span class="operator">=</span> balance <span class="operator">-</span> <span class="number">100</span> <span class="keyword">WHERE</span> id <span class="operator">=</span> <span class="number">1</span>;</span><br><span class="line"><span class="keyword">SAVEPOINT</span> sp1;</span><br><span class="line"><span class="keyword">UPDATE</span> account <span class="keyword">SET</span> balance <span class="operator">=</span> balance <span class="operator">+</span> <span class="number">100</span> <span class="keyword">WHERE</span> id <span class="operator">=</span> <span class="number">2</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 回滚到保存点或回滚整个事务</span></span><br><span class="line"><span class="comment">-- ROLLBACK TO SAVEPOINT sp1;</span></span><br><span class="line"><span class="keyword">COMMIT</span>;</span><br></pre></td></tr></table></figure>
+
+<p><code>BEGIN</code> &#x2F; <code>START TRANSACTION</code> 与 <code>START TRANSACTION WITH CONSISTENT SNAPSHOT</code> 存在关键时机差异：普通 <code>BEGIN</code> 不会在执行瞬间创建一致性快照（Read View），InnoDB 会将其推迟到事务内<strong>第一条快照读 <code>SELECT</code></strong> 执行时才生成；而在 <code>REPEATABLE READ</code> 级别下执行 <code>WITH CONSISTENT SNAPSHOT</code> 会立即创建 Read View，确保快照时间点严格对齐事务启动时刻。</p>
+<h3 id="ACID-与-InnoDB-底层机制对照"><a href="#ACID-与-InnoDB-底层机制对照" class="headerlink" title="ACID 与 InnoDB 底层机制对照"></a>ACID 与 InnoDB 底层机制对照</h3><p>ACID 四大特性分别由存储引擎与数据库层的不同子系统协同兑现：</p>
+<table>
+<thead>
+<tr>
+<th>事务特性</th>
+<th>语义契约</th>
+<th>InnoDB &#x2F; MySQL 支撑机制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A（Atomicity，原子性）</strong></td>
+<td>事务内操作要么全部生效，要么全部撤销</td>
+<td><strong>Undo Log（回滚日志）</strong>：记录修改前的数据镜像，执行 <code>ROLLBACK</code> 或崩溃恢复未提交事务时按逆序执行逻辑补偿</td>
+</tr>
+<tr>
+<td><strong>D（Durability，持久性）</strong></td>
+<td>一旦事务提交，即便发生宕机断电数据也不丢失</td>
+<td><strong>Redo Log（WAL 预写日志） + Doublewrite Buffer</strong>：提交前顺序写 Redo 并按策略刷盘，重启重放恢复已提交脏页；Doublewrite 防止 16KB 页部分写损毁</td>
+</tr>
+<tr>
+<td><strong>I（Isolation，隔离性）</strong></td>
+<td>并发事务彼此隔离，互不干扰中间状态</td>
+<td><strong>锁机制（处理写-写与当前读冲突） + MVCC（处理读-写无锁并发）</strong></td>
+</tr>
+<tr>
+<td><strong>C（Consistency，一致性）</strong></td>
+<td>数据库从一个合法业务状态迁移到另一个合法业务状态</td>
+<td><strong>最终目标</strong>：由 A&#x2F;D&#x2F;I 机制、主键&#x2F;唯一&#x2F;外键&#x2F;<code>CHECK</code> 约束，以及应用层业务不变量共同保障</td>
+</tr>
+</tbody></table>
+<h2 id="并发事务异常与四大隔离级别"><a href="#并发事务异常与四大隔离级别" class="headerlink" title="并发事务异常与四大隔离级别"></a>并发事务异常与四大隔离级别</h2><p>当两个事务 T1 与 T2 并发操作相同数据表时，隔离程度不足会引发四类典型异常：</p>
+<ul>
+<li><strong>脏写（Dirty Write）</strong>：T1 修改了某行但尚未提交，T2 覆盖修改了同一行并提交，随后 T1 执行回滚，把 T2 已提交的修改一并覆盖丢失。所有标准隔离级别都必须通过写行排他锁彻底禁止脏写。</li>
+<li><strong>脏读（Dirty Read）</strong>：T1 读取了 T2 尚未提交的修改结果；若 T2 随后回滚，T1 读到的是历史上从未生效的无效数据。</li>
+<li><strong>不可重复读（Non-Repeatable Read）</strong>：T1 在同一事务内两次读取同一行记录，期间 T2 对该行执行 <code>UPDATE</code> 或 <code>DELETE</code> 并提交，导致 T1 两次读取结果不一致。</li>
+<li><strong>幻读（Phantom Read）</strong>：T1 在同一事务内按同一范围条件执行两次查询，期间 T2 在该范围内 <code>INSERT</code> 并提交了符合条件的新行，导致 T1 第二次查询出现了此前不存在的“幻影行”。</li>
+</ul>
+<h3 id="SQL-92-标准与-InnoDB-隔离级别对比"><a href="#SQL-92-标准与-InnoDB-隔离级别对比" class="headerlink" title="SQL-92 标准与 InnoDB 隔离级别对比"></a>SQL-92 标准与 InnoDB 隔离级别对比</h3><p>SQL-92 标准定义了四个隔离级别，而 InnoDB 借助 MVCC 与 Next-Key Lock 在 <code>REPEATABLE READ</code> 上提供了比 SQL-92 最低要求更强的防幻读能力：</p>
+<table>
+<thead>
+<tr>
+<th>隔离级别</th>
+<th>脏读</th>
+<th>不可重复读</th>
+<th>SQL-92 幻读</th>
+<th>InnoDB 实际机制与幻读表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>READ UNCOMMITTED</code>（读未提交）</td>
+<td>可能</td>
+<td>可能</td>
+<td>可能</td>
+<td>不使用 Read View，直接读取记录最新版本（含未提交修改），生产环境严禁使用</td>
+</tr>
+<tr>
+<td><code>READ COMMITTED</code>（读已提交，RC）</td>
+<td>避免</td>
+<td>可能</td>
+<td>可能</td>
+<td>每条快照 <code>SELECT</code> 重新生成 Read View；仅加记录锁，普通场景不加间隙锁</td>
+</tr>
+<tr>
+<td><strong><code>REPEATABLE READ</code>（可重复读，RR，默认）</strong></td>
+<td>避免</td>
+<td>避免</td>
+<td>SQL-92 允许</td>
+<td>首次快照 <code>SELECT</code> 生成并复用同一 Read View；当前读加 Next-Key Lock，<strong>纯快照读与纯当前读均避免幻读，混合读写存在边界</strong></td>
+</tr>
+<tr>
+<td><code>SERIALIZABLE</code>（串行化）</td>
+<td>避免</td>
+<td>避免</td>
+<td>避免</td>
+<td>隐式将所有普通 <code>SELECT</code> 转为 <code>SELECT ... FOR SHARE</code>（加共享锁），读写严格互斥，并发吞吐最低</td>
+</tr>
+</tbody></table>
+<p>查看与调整当前会话或全局隔离级别的语句如下：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- MySQL 8.0 查看当前会话与全局隔离级别（5.7 为 @@tx_isolation）</span></span><br><span class="line"><span class="keyword">SELECT</span> @<span class="variable">@SESSION</span>.transaction_isolation, @<span class="variable">@GLOBAL</span>.transaction_isolation;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 调整当前会话隔离级别为 READ COMMITTED</span></span><br><span class="line"><span class="keyword">SET</span> SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;</span><br></pre></td></tr></table></figure>
+
+<h2 id="InnoDB-MVCC-底层架构：隐藏列、Undo-版本链与-Read-View"><a href="#InnoDB-MVCC-底层架构：隐藏列、Undo-版本链与-Read-View" class="headerlink" title="InnoDB MVCC 底层架构：隐藏列、Undo 版本链与 Read View"></a>InnoDB MVCC 底层架构：隐藏列、Undo 版本链与 Read View</h2><p>MVCC 的设计目标是在不加读锁的前提下，让并发读事务能够稳定读取某一时间点之前已提交的历史版本，从而实现<strong>读不阻塞写、写不阻塞读</strong>。其完整运行依赖三个核心组件：行隐藏列、Undo Log 版本链与 Read View。</p>
+<h3 id="聚簇索引行的三个隐藏列"><a href="#聚簇索引行的三个隐藏列" class="headerlink" title="聚簇索引行的三个隐藏列"></a>聚簇索引行的三个隐藏列</h3><p>InnoDB 聚簇索引叶子节点中的每一行物理记录，除用户定义列外还自动维护以下隐藏字段：</p>
+<table>
+<thead>
+<tr>
+<th>隐藏列</th>
+<th>字节长度</th>
+<th>作用与维护规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DB_TRX_ID</code></td>
+<td>6 字节</td>
+<td>最近一次插入或更新该行的事务 ID；执行 <code>DELETE</code> 在 InnoDB 内部视为一次特殊更新，仅置位行头的 <code>deleted_bit</code> 标记并改写 <code>DB_TRX_ID</code>，物理清理延后由后台 Purge 线程异步执行</td>
+</tr>
+<tr>
+<td><code>DB_ROLL_PTR</code></td>
+<td>7 字节</td>
+<td>回滚指针，指向 Undo Log 段中该行的上一个历史版本记录</td>
+</tr>
+<tr>
+<td><code>DB_ROW_ID</code></td>
+<td>6 字节（可选）</td>
+<td>当表未定义主键且无全 <code>NOT NULL</code> 唯一索引时，InnoDB 隐式生成的单调递增隐藏主键</td>
+</tr>
+</tbody></table>
+<h3 id="Undo-Log-版本链"><a href="#Undo-Log-版本链" class="headerlink" title="Undo Log 版本链"></a>Undo Log 版本链</h3><p>每次对同一行记录执行 <code>UPDATE</code> 时，InnoDB 会先把修改前的旧值写入 <strong>Update Undo Log</strong>，再原地更新聚簇索引中的最新行，并将新行的 <code>DB_ROLL_PTR</code> 指向刚才生成的旧版本 Undo 记录。多次更新自然串成一条由新到旧的单向链表：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">聚簇索引最新记录 (Clustered Index Leaf Page)</span><br><span class="line">+-------------------------------------------------------------------+</span><br><span class="line">| id = 1 | balance = 800 | DB_TRX_ID = 110 | DB_ROLL_PTR ---------+ |</span><br><span class="line">+-----------------------------------------------------------------|-+</span><br><span class="line">                                                                  |</span><br><span class="line">Undo Log 版本链 (由新到旧追溯)                                     v</span><br><span class="line">+-------------------------------------------------------------------+</span><br><span class="line">| 版本 v2 | id = 1 | balance = 900  | DB_TRX_ID = 105 | ROLL_PTR -+ |</span><br><span class="line">+-----------------------------------------------------------------|-+</span><br><span class="line">                                                                  v</span><br><span class="line">+-------------------------------------------------------------------+</span><br><span class="line">| 版本 v1 | id = 1 | balance = 1000 | DB_TRX_ID = 100 | ROLL_PTR=NULL|</span><br><span class="line">+-------------------------------------------------------------------+</span><br></pre></td></tr></table></figure>
+
+<p>Undo Log 按用途分为两类：<strong>Insert Undo Log</strong> 仅在回滚新插入行时需要，事务一提交即可立即回收；<strong>Update Undo Log</strong>（覆盖 <code>UPDATE</code> 与 <code>DELETE</code>）因同时服务于 MVCC 历史快照读取，必须保留到系统中<strong>不再有任何活跃 Read View 需要访问该版本</strong>时，才由后台 Purge 线程清理。这也解释了长事务的两大线上危害：不仅长期持有行锁与 MDL，还会阻止 Purge 推进，导致 Undo 表空间急剧膨胀，并使后续查询遍历冗长的版本链而显著变慢。</p>
+<h3 id="Read-View-结构与精确可见性算法"><a href="#Read-View-结构与精确可见性算法" class="headerlink" title="Read View 结构与精确可见性算法"></a>Read View 结构与精确可见性算法</h3><p>当事务在 <code>READ COMMITTED</code> 或 <code>REPEATABLE READ</code> 级别下执行快照读时，InnoDB 会构造一个 <strong>Read View（一致性视图）</strong>，记录当前系统活跃事务的快照状态，包含四个核心字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段名</th>
+<th>InnoDB 源码对应字段</th>
+<th>精确语义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>m_ids</code></td>
+<td><code>m_ids</code></td>
+<td>创建 Read View 瞬间，系统中<strong>已开启（分配了写事务 ID）但尚未提交</strong>的活跃事务 ID 列表</td>
+</tr>
+<tr>
+<td><code>min_trx_id</code></td>
+<td><code>m_up_limit_id</code></td>
+<td><code>m_ids</code> 中的最小值（若 <code>m_ids</code> 为空，则等于 <code>max_trx_id</code>）</td>
+</tr>
+<tr>
+<td><code>max_trx_id</code></td>
+<td><code>m_low_limit_id</code></td>
+<td>创建 Read View 瞬间，系统<strong>即将分配给下一个新事务的 ID</strong>（注意：它不是 <code>m_ids</code> 中的最大值，而是全局 <code>next_trx_id</code>）</td>
+</tr>
+<tr>
+<td><code>creator_trx_id</code></td>
+<td><code>m_creator_trx_id</code></td>
+<td>创建该 Read View 的当前事务 ID（若当前事务尚未执行写操作、仅做只读查询，则为 <code>0</code>）</td>
+</tr>
+</tbody></table>
+<p>查询读取到聚簇索引中的某条记录后，从最新版本开始取出 <code>trx_id = DB_TRX_ID</code>，按以下五步严格判定可见性：</p>
+<ol>
+<li><strong><code>trx_id == creator_trx_id</code><strong>：该版本由当前事务自身修改，</strong>可见</strong>。</li>
+<li><strong><code>trx_id &lt; min_trx_id</code><strong>：生成该版本的事务在当前 Read View 创建前早已提交，</strong>可见</strong>。</li>
+<li><strong><code>trx_id &gt;= max_trx_id</code><strong>：生成该版本的事务在当前 Read View 创建之后才启动，</strong>不可见</strong>；沿 <code>DB_ROLL_PTR</code> 读取上一版本并重复判断。</li>
+<li>**<code>min_trx_id &lt;= trx_id &lt; max_trx_id</code>**：<ul>
+<li>若 <code>trx_id</code> <strong>在 <code>m_ids</code> 列表中</strong>：说明创建 Read View 时该事务仍未提交，<strong>不可见</strong>；沿 <code>DB_ROLL_PTR</code> 追溯上一版本。</li>
+<li>若 <code>trx_id</code> <strong>不在 <code>m_ids</code> 列表中</strong>：说明创建 Read View 前该事务已经提交，<strong>可见</strong>。</li>
+</ul>
+</li>
+<li>若追溯至链表末尾仍无可见版本，或定位到的首个可见版本带有 <code>deleted_bit = 1</code> 删除标记，则该记录对当前查询<strong>不可见</strong>（不返回该行）。</li>
+</ol>
+<h3 id="可见性判定演算示例"><a href="#可见性判定演算示例" class="headerlink" title="可见性判定演算示例"></a>可见性判定演算示例</h3><p>沿用上文 <code>id = 1</code> 的版本链（<code>v3: trx=110, balance=800</code> -&gt; <code>v2: trx=105, balance=900</code> -&gt; <code>v1: trx=100, balance=1000</code>）。假设当前系统中：</p>
+<ul>
+<li>事务 <code>100</code> 已提交；</li>
+<li>事务 <code>105</code> 与 <code>110</code> 均已修改数据但尚未提交；</li>
+<li>系统下一个待分配事务 ID 为 <code>112</code>；</li>
+<li>此时一个只读事务（<code>creator_trx_id = 0</code>）建立 Read View：<code>m_ids = [105, 110]</code>，<code>min_trx_id = 105</code>，<code>max_trx_id = 112</code>。</li>
+</ul>
+<p>该只读事务查询 <code>id = 1</code> 时的版本回溯过程如下：</p>
+<ol>
+<li>检查聚簇索引最新行 <code>v3</code>（<code>DB_TRX_ID = 110</code>）：落入 <code>[105, 112)</code> 且 <code>110 ∈ m_ids</code> -&gt; <strong>不可见</strong>，沿 <code>DB_ROLL_PTR</code> 跳至 <code>v2</code>。</li>
+<li>检查 <code>v2</code>（<code>DB_TRX_ID = 105</code>）：落入 <code>[105, 112)</code> 且 <code>105 ∈ m_ids</code> -&gt; <strong>不可见</strong>，沿 <code>DB_ROLL_PTR</code> 跳至 <code>v1</code>。</li>
+<li>检查 <code>v1</code>（<code>DB_TRX_ID = 100</code>）：满足 <code>100 &lt; min_trx_id (105)</code> -&gt; <strong>可见</strong>，返回 <code>balance = 1000</code>。</li>
+</ol>
+<p>若是事务 <code>105</code> 自身（<code>creator_trx_id = 105</code>）使用相同活跃集合查询 <code>id = 1</code>：检查 <code>v3</code>（<code>110 ∈ m_ids</code>，不可见）后跳至 <code>v2</code>，命中 <code>DB_TRX_ID == creator_trx_id (105)</code> -&gt; <strong>可见</strong>，读到自己修改后的 <code>balance = 900</code>。</p>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>二级索引与 MVCC 的协作细节</p>
+</strong></div><div class="body"><p>二级索引叶子节点中并不存储 <code>DB_TRX_ID</code> 和 <code>DB_ROLL_PTR</code>，仅在索引页头维护一个页面级最大事务 ID <code>PAGE_MAX_TRX_ID</code>。当走二级索引覆盖查询时，若 <code>PAGE_MAX_TRX_ID &lt; ReadView.min_trx_id</code>，说明整页记录均在当前视图创建前提交，直接返回无需回表；反之则必须回表访问聚簇索引的 <code>DB_TRX_ID</code> 与 Undo 版本链完成可见性校验。</p></div></div>
+
+<h2 id="RC-与-RR-的机制差异：Read-View-生成时机"><a href="#RC-与-RR-的机制差异：Read-View-生成时机" class="headerlink" title="RC 与 RR 的机制差异：Read View 生成时机"></a>RC 与 RR 的机制差异：Read View 生成时机</h2><p><code>READ COMMITTED</code> 与 <code>REPEATABLE READ</code> 共用同一套 Undo 版本链和 Read View 可见性算法，二者在快照读行为上的分水岭完全取决于 <strong>Read View 的创建与复用时机</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th><code>READ COMMITTED</code>（RC）</th>
+<th><code>REPEATABLE READ</code>（RR）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Read View 生成时机</strong></td>
+<td>事务内<strong>每一条快照 <code>SELECT</code> 语句都重新生成</strong>新的 Read View</td>
+<td>事务内<strong>第一条快照 <code>SELECT</code> 时生成一次</strong>，后续快照读全程复用同一个 Read View</td>
+</tr>
+<tr>
+<td><strong>对其他事务已提交修改的感知</strong></td>
+<td>立即感知（只要对方在本次 <code>SELECT</code> 前提交）</td>
+<td>不感知（快照始终冻结在首次读的时间点）</td>
+</tr>
+<tr>
+<td><strong>不可重复读</strong></td>
+<td>存在</td>
+<td>避免</td>
+</tr>
+<tr>
+<td><strong>Undo 保留压力</strong></td>
+<td>相对较小（只依赖当前语句执行期）</td>
+<td>长事务期间持续锁定历史视图，Undo 版本链滞留时间更长</td>
+</tr>
+<tr>
+<td><strong>行锁与间隙锁策略</strong></td>
+<td>仅加记录锁（外键与唯一键冲突检查除外），死锁概率更低</td>
+<td>普遍启用 Gap Lock &#x2F; Next-Key Lock，并发写入冲突面更广</td>
+</tr>
+</tbody></table>
+<p>下面通过双会话时序对照观察两种级别的行为差异（初始 <code>id = 1</code> 的 <code>balance = 1000</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>时间点</th>
+<th>会话 A</th>
+<th>会话 B</th>
+<th>RC 下会话 A 读值</th>
+<th>RR 下会话 A 读值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T1</td>
+<td><code>BEGIN;</code></td>
+<td><code>BEGIN;</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T2</td>
+<td><code>SELECT balance FROM account WHERE id = 1;</code></td>
+<td>—</td>
+<td><code>1000</code>（建视图 RV1）</td>
+<td><code>1000</code>（建视图 RV1 并冻结）</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>—</td>
+<td><code>UPDATE account SET balance = 800 WHERE id = 1;</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T4</td>
+<td><code>SELECT balance FROM account WHERE id = 1;</code></td>
+<td>—</td>
+<td><code>1000</code>（B 未提交，RV2 中 B 仍在 <code>m_ids</code>）</td>
+<td><code>1000</code>（复用 RV1）</td>
+</tr>
+<tr>
+<td>T5</td>
+<td>—</td>
+<td><code>COMMIT;</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T6</td>
+<td><code>SELECT balance FROM account WHERE id = 1;</code></td>
+<td>—</td>
+<td>**<code>800</code>**（新建 RV3，B 已离开 <code>m_ids</code>）</td>
+<td>**<code>1000</code>**（仍复用 RV1，B 仍在 RV1 的 <code>m_ids</code> 中）</td>
+</tr>
+</tbody></table>
+<p>在工程选型上，MySQL 将 RR 设为历史默认级别的重要原因之一是早期 <code>STATEMENT</code> 格式 Binlog 在 RC 下容易出现主从数据不一致；随着 MySQL 5.7+ &#x2F; 8.0 默认采用 <code>ROW</code> 格式 Binlog，许多高并发互联网业务已选择使用 **<code>READ COMMITTED + binlog_format = ROW</code>**，在满足业务一致性的前提下显著减少间隙锁带来的死锁与写阻塞。</p>
+<h2 id="快照读、当前读与幻读边界"><a href="#快照读、当前读与幻读边界" class="headerlink" title="快照读、当前读与幻读边界"></a>快照读、当前读与幻读边界</h2><p>在 InnoDB 中，并非所有读写语句都走 MVCC 历史版本。根据是否读取最新已提交数据以及是否加锁，语句严格分为 <strong>快照读</strong> 与 <strong>当前读</strong> 两类：</p>
+<table>
+<thead>
+<tr>
+<th>读取模式</th>
+<th>典型 SQL 语句</th>
+<th>读取版本来源</th>
+<th>是否加锁</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>快照读（Snapshot Read）</strong></td>
+<td>普通 <code>SELECT ... FROM t WHERE ...</code>（RC &#x2F; RR 级别）</td>
+<td>依据 Read View 遍历 Undo 版本链</td>
+<td>不加行锁（仅加 Server 层 MDL 读锁）</td>
+</tr>
+<tr>
+<td><strong>当前读（Current Read）</strong></td>
+<td><code>SELECT ... FOR UPDATE</code>、<code>SELECT ... FOR SHARE</code>（旧版 <code>LOCK IN SHARE MODE</code>）、<code>INSERT</code>、<code>UPDATE</code>、<code>DELETE</code></td>
+<td>强制读取聚簇索引<strong>最新已提交版本</strong>（忽略旧 Read View）</td>
+<td>必须加排他锁（X）或共享锁（S）；RR 下按索引条件同时加 Next-Key Lock &#x2F; Gap Lock</td>
+</tr>
+</tbody></table>
+<p>写操作（<code>UPDATE</code> &#x2F; <code>DELETE</code>）必须采用当前读，否则若基于过期的历史快照计算更新（例如 <code>SET balance = balance - 100</code>），会直接把并发事务已经提交的扣款覆盖丢失（Lost Update）。</p>
+<h3 id="RR-级别下幻读防护机制与混合读写边界"><a href="#RR-级别下幻读防护机制与混合读写边界" class="headerlink" title="RR 级别下幻读防护机制与混合读写边界"></a>RR 级别下幻读防护机制与混合读写边界</h3><p>关于“InnoDB 的 <code>REPEATABLE READ</code> 能否彻底解决幻读”，需要区分三种场景精确界定：</p>
+<ol>
+<li><strong>纯快照读场景（已解决）</strong>：事务内反复执行普通 <code>SELECT</code>。由于全程复用首次创建的 Read View，其他事务在此期间新插入并提交的记录，其 <code>DB_TRX_ID</code> 要么在 <code>m_ids</code> 中、要么 <code>&gt;= max_trx_id</code>，在可见性判定中一律不可见，不会出现幻读。</li>
+<li><strong>纯当前读场景（已解决）</strong>：事务从一开始就执行 <code>SELECT * FROM account WHERE age = 20 FOR UPDATE</code>。InnoDB 会在二级索引 <code>age</code> 的匹配区间上施加 <strong>Next-Key Lock 与 Gap Lock</strong>（详见 <a href="/wiki/database/mysql-note-06/">MySQL笔记06-锁机制、日志体系与死锁排查</a>），阻塞其他事务向 <code>age = 20</code> 范围内插入新行，因此后续读取不会出现幻读。</li>
+<li><strong>快照读与当前读混用场景（存在幻读边界）</strong>：当事务先做快照读、随后又对同一范围执行当前读 <code>UPDATE</code> 或 <code>SELECT ... FOR UPDATE</code> 时，幻读仍会浮现。</li>
+</ol>
+<p>以下时序完整演示<strong>“当前读 <code>UPDATE</code> 将其他事务新插入的行拉入自身 Read View”</strong>这一经典边界现象（表 <code>account</code> 初始仅有一行 <code>(id=1, age=20, name=&#39;Alice&#39;)</code>，隔离级别 <code>REPEATABLE READ</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>时间点</th>
+<th>会话 A（<code>trx_id = 200</code>）</th>
+<th>会话 B（<code>trx_id = 201</code>）</th>
+<th>底层状态与可见性变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>T1</td>
+<td><code>BEGIN;</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>T2</td>
+<td><code>SELECT * FROM account WHERE age = 20;</code></td>
+<td>—</td>
+<td><strong>快照读</strong>：返回 1 行（<code>id=1</code>）；生成 Read View（<code>max_trx_id = 201</code>），未加行锁与间隙锁</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>—</td>
+<td><code>BEGIN; INSERT INTO account VALUES (10, 20, &#39;Bob&#39;); COMMIT;</code></td>
+<td>因会话 A 未加间隙锁，会话 B 成功插入 <code>id=10</code> 并提交，该行 <code>DB_TRX_ID = 201</code></td>
+</tr>
+<tr>
+<td>T4</td>
+<td><code>SELECT * FROM account WHERE age = 20;</code></td>
+<td>—</td>
+<td><strong>快照读</strong>：复用原 Read View，判定 <code>id=10</code> 的 <code>201 &gt;= max_trx_id (201)</code> 不可见，仍返回 1 行</td>
+</tr>
+<tr>
+<td>T5</td>
+<td><code>UPDATE account SET name = &#39;Checked&#39; WHERE age = 20;</code></td>
+<td>—</td>
+<td><strong>当前读</strong>：无视旧 Read View，扫描到最新已提交的 <code>id=1</code> 与 <code>id=10</code> 并全部更新；**<code>id=10</code> 的 <code>DB_TRX_ID</code> 被改写为 <code>200</code>（即会话 A 的 <code>creator_trx_id</code>）**</td>
+</tr>
+<tr>
+<td>T6</td>
+<td><code>SELECT * FROM account WHERE age = 20;</code></td>
+<td>—</td>
+<td><strong>快照读</strong>：虽然复用 T2 的同一 Read View，但 <code>id=10</code> 当前满足 <code>DB_TRX_ID == creator_trx_id (200)</code> -&gt; <strong>可见</strong>！查询突然返回 <code>id=1</code> 与 <code>id=10</code> 两行，发生幻读</td>
+</tr>
+</tbody></table>
+<p>同理，若会话 A 在 T2 先执行快照读（未加间隙锁），T3 会话 B 插入 <code>id=10</code> 并提交，T5 会话 A 再执行 <code>SELECT * FROM account WHERE age = 20 FOR UPDATE</code>（当前读），也会直接读出新提交的 <code>id=10</code>。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>工程规避策略</p>
+</strong></div><div class="body"><p>在 <code>REPEATABLE READ</code> 隔离级别下，如果业务逻辑要求“先按条件查询一批记录，再基于这批记录执行更新或防重插入”，且必须禁止并发事务在间隙中插入新数据，应在事务启动后的<strong>第一步就直接使用当前读（<code>SELECT ... FOR UPDATE</code>）提前锁定目标范围</strong>，避免先走无锁快照读再切入写操作。</p></div></div>
+
+<h2 id="进阶阅读衔接"><a href="#进阶阅读衔接" class="headerlink" title="进阶阅读衔接"></a>进阶阅读衔接</h2><p>关于当前读在不同索引类型下究竟会锁住哪些记录与间隙，以及支撑事务持久性与主从一致性的 Redo&#x2F;Undo&#x2F;Binlog 日志协作机制与死锁排查方法，继续见 <a href="/wiki/database/mysql-note-06/">MySQL笔记06-锁机制、日志体系与死锁排查</a>；索引底层 B+Tree 结构回顾见 <a href="/wiki/database/mysql-note-04/">MySQL笔记04-索引与B+Tree存储结构</a>。</p>
+</article>
+<div class="article-footer">
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/database/mysql-note-04/">MySQL笔记04-索引与B+Tree存储结构</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/database/mysql-note-06/">MySQL笔记06-锁机制、日志体系与死锁排查</a></div></section></div>
+
+
+
+
+<footer class="page-footer site-public-stats footnote">
+  <hr>
+  <div class="site-public-stats__inner">
+    <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
+    <p class="meta-line meta-line--accent">
+      运营 <strong>1,058</strong> 天
+      
+        <span class="sep">·</span>
+        始于 2024-01-24
+      
+    </p>
+    <p class="meta-line">
+      共收录 <strong>175</strong> 篇公开文章
+      <span class="sep">·</span>
+      累计 <strong>317,842</strong> 字
+    </p>
+  </div>
+</footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8B%E5%8A%A1%E6%8E%A7%E5%88%B6%E4%B8%8E-ACID-%E5%AE%9E%E7%8E%B0%E6%98%A0%E5%B0%84"><span class="toc-text">事务控制与 ACID 实现映射</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ACID-%E4%B8%8E-InnoDB-%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6%E5%AF%B9%E7%85%A7"><span class="toc-text">ACID 与 InnoDB 底层机制对照</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B9%B6%E5%8F%91%E4%BA%8B%E5%8A%A1%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%9B%9B%E5%A4%A7%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB"><span class="toc-text">并发事务异常与四大隔离级别</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#SQL-92-%E6%A0%87%E5%87%86%E4%B8%8E-InnoDB-%E9%9A%94%E7%A6%BB%E7%BA%A7%E5%88%AB%E5%AF%B9%E6%AF%94"><span class="toc-text">SQL-92 标准与 InnoDB 隔离级别对比</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#InnoDB-MVCC-%E5%BA%95%E5%B1%82%E6%9E%B6%E6%9E%84%EF%BC%9A%E9%9A%90%E8%97%8F%E5%88%97%E3%80%81Undo-%E7%89%88%E6%9C%AC%E9%93%BE%E4%B8%8E-Read-View"><span class="toc-text">InnoDB MVCC 底层架构：隐藏列、Undo 版本链与 Read View</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%81%9A%E7%B0%87%E7%B4%A2%E5%BC%95%E8%A1%8C%E7%9A%84%E4%B8%89%E4%B8%AA%E9%9A%90%E8%97%8F%E5%88%97"><span class="toc-text">聚簇索引行的三个隐藏列</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Undo-Log-%E7%89%88%E6%9C%AC%E9%93%BE"><span class="toc-text">Undo Log 版本链</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Read-View-%E7%BB%93%E6%9E%84%E4%B8%8E%E7%B2%BE%E7%A1%AE%E5%8F%AF%E8%A7%81%E6%80%A7%E7%AE%97%E6%B3%95"><span class="toc-text">Read View 结构与精确可见性算法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%AF%E8%A7%81%E6%80%A7%E5%88%A4%E5%AE%9A%E6%BC%94%E7%AE%97%E7%A4%BA%E4%BE%8B"><span class="toc-text">可见性判定演算示例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#RC-%E4%B8%8E-RR-%E7%9A%84%E6%9C%BA%E5%88%B6%E5%B7%AE%E5%BC%82%EF%BC%9ARead-View-%E7%94%9F%E6%88%90%E6%97%B6%E6%9C%BA"><span class="toc-text">RC 与 RR 的机制差异：Read View 生成时机</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%AB%E7%85%A7%E8%AF%BB%E3%80%81%E5%BD%93%E5%89%8D%E8%AF%BB%E4%B8%8E%E5%B9%BB%E8%AF%BB%E8%BE%B9%E7%95%8C"><span class="toc-text">快照读、当前读与幻读边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#RR-%E7%BA%A7%E5%88%AB%E4%B8%8B%E5%B9%BB%E8%AF%BB%E9%98%B2%E6%8A%A4%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%B7%B7%E5%90%88%E8%AF%BB%E5%86%99%E8%BE%B9%E7%95%8C"><span class="toc-text">RR 级别下幻读防护机制与混合读写边界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E9%98%B6%E9%98%85%E8%AF%BB%E8%A1%94%E6%8E%A5"><span class="toc-text">进阶阅读衔接</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only mobile-theme-toggle mobile' aria-label='切换浅色、深色或跟随系统主题' title='切换浅色、深色或跟随系统主题' onclick='switchTheme()'>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":"wxi7641.github.io","officialHosts":["localhost","wxi7641.github.io"],"encoded":"d3hpNzY0MS5naXRodWIuaW8="};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":["404.html"],"codeblock":false,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `https://gcore.jsdelivr.net/npm/jquery@3.7/dist/jquery.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+<script src="/js/site-experience.js" defer></script>
+</div></body></html>

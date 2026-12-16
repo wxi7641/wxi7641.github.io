@@ -20,28 +20,29 @@
   <title>数据结构：单向链表的节点结构 - Wxi's Blog</title>
 
   
-    <meta name="description" content="从节点、头尾指针和多语言定义入手，记录单向链表的存储结构。">
+    <meta name="description" content="剖析单向与双向链表的堆内存布局、64 位指针开销、迭代析构所有权设计及哨兵头节点模式。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="单向链表的节点结构">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/datastructure/datastructure-02/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="从节点、头尾指针和多语言定义入手，记录单向链表的存储结构。">
+<meta property="og:description" content="剖析单向与双向链表的堆内存布局、64 位指针开销、迭代析构所有权设计及哨兵头节点模式。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2025-01-22T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-07-15T16:00:00.000Z">
+<meta property="article:modified_time" content="2025-01-22T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="数据结构">
-<meta property="article:tag" content="链表">
-<meta property="article:tag" content="单向链表">
+<meta property="article:tag" content="线性结构">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-02/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"单向链表的节点结构","description":"从节点、头尾指针和多语言定义入手，记录单向链表的存储结构。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-02/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-02/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"单向链表的节点结构","description":"剖析单向与双向链表的堆内存布局、64 位指针开销、迭代析构所有权设计及哨兵头节点模式。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-02/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/datastructure.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -74,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link active" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link active" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a><a class="link" href="/wiki/datastructure/datastructure-07/"><span class="toc-text">哈希表、冲突解决与动态扩容</span></a><a class="link" href="/wiki/datastructure/datastructure-08/"><span class="toc-text">二叉树遍历、二叉搜索树与堆结构</span></a></div></widget>
 
 
 </div>
@@ -89,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/datastructure/">数据结构</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-01-23">2025-01-23</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-01-22T16:00:00.000Z">2025-01-23</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -102,36 +103,135 @@
     
   </div>
   </div>
-<article class="md-text content"><p>链表同样表示有序的线性数据，但它不要求元素位于连续内存。单向链表中的每个节点保存一个值，以及指向后继节点的指针或引用。</p>
-<h2 id="节点之间的关系"><a href="#节点之间的关系" class="headerlink" title="节点之间的关系"></a>节点之间的关系</h2><p>单向链表通常包含以下概念：</p>
-<ul>
-<li><strong>头节点</strong>：链表的第一个节点，也是遍历入口。</li>
-<li><strong>尾节点</strong>：链表的最后一个节点，其后继为空。</li>
-<li><strong>后继指针或引用</strong>：保存下一个节点的位置或对象引用。</li>
-</ul>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">head</span><br><span class="line"> |</span><br><span class="line"> v</span><br><span class="line">[value | next] -&gt; [value | next] -&gt; [value | null]</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>与数组要求所有元素紧邻存放不同，链表通过节点内部保存的指针或引用建立逻辑顺序，允许节点分散分布在堆内存的任意位置。这种按节点动态分配的结构消除了连续空间限制，但也引入了指针元数据开销、所有权管理和缓存局部性代价。</p>
+<h2 id="节点链接模型与-64-位内存布局"><a href="#节点链接模型与-64-位内存布局" class="headerlink" title="节点链接模型与 64 位内存布局"></a>节点链接模型与 64 位内存布局</h2><p>单向链表的每个节点由<strong>数据载荷（payload）</strong>和<strong>后继指针（<code>next</code>）</strong>组成。链表整体通过指向首元素的 <code>head</code> 入口访问，尾节点的后继为空（C 使用 <code>NULL</code>，现代 C++ 使用 <code>nullptr</code>，Java 使用 <code>null</code>，Python 使用 <code>None</code>）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">逻辑视图：</span><br><span class="line">head</span><br><span class="line"> |</span><br><span class="line"> v</span><br><span class="line">[ 10 | next ] ---&gt; [ 20 | next ] ---&gt; [ 30 | nullptr ]</span><br><span class="line"></span><br><span class="line">物理堆内存视图（节点地址非连续）：</span><br><span class="line">0x1040: [ 10 | 0x2080 ]  ...  0x1820: [ 30 | 0x0000 ]  ...  0x2080: [ 20 | 0x1820 ]</span><br></pre></td></tr></table></figure>
 
-<p>不同语言表示“空后继”的写法不同：C 使用 <code>NULL</code>，现代 C++ 使用 <code>nullptr</code>，Java 使用 <code>null</code>，Python 使用 <code>None</code>。</p>
-<p>链表节点可以分散在内存中。节点之间依靠指针或引用建立逻辑顺序，因此访问第 <code>i</code> 个节点时需要从头节点沿链接逐步移动。</p>
-<h2 id="不同语言的节点定义"><a href="#不同语言的节点定义" class="headerlink" title="不同语言的节点定义"></a>不同语言的节点定义</h2><p><strong>C++</strong></p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">ListNode</span> &#123;</span><br><span class="line">    <span class="type">int</span> value;</span><br><span class="line">    ListNode* next;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">ListNode</span><span class="params">(<span class="type">int</span> value)</span></span></span><br><span class="line"><span class="function">        : value(value), next(nullptr) &#123;</span>&#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>在 64 位系统上，单个节点的真实内存占用远不止“一个整数加一个指针”，还包含<strong>结构体对齐填充</strong>以及<strong>堆分配器元数据 &#x2F; JVM 对象头</strong>：</p>
+<ul>
+<li><strong>64 位 C++ 节点</strong>（<code>struct ListNode &#123; int value; ListNode* next; &#125;;</code>）：<code>int</code> 占 4 字节，<code>ListNode*</code> 要求 8 字节对齐，编译器在两者间插入 4 字节填充，结构体本身为 <code>16</code> 字节。通过 <code>new</code>&#x2F;<code>malloc</code> 单独申请时，通用堆分配器（如 glibc <code>ptmalloc2</code>）还需维护 chunk 头部并按 16 字节对齐，64 位下最小分配粒度通常为 <code>32</code> 字节。存储 4 字节 <code>int</code> 的有效载荷比仅为 <code>4 / 32 = 12.5%</code>。</li>
+<li><strong>64 位 HotSpot JVM 节点</strong>（<code>class ListNode &#123; int value; ListNode next; &#125;</code>）：开启压缩指针（CompressedOops，默认堆 <code>&lt; 32 GB</code>）时，对象头 12 字节 + <code>int</code> 4 字节 + 引用 4 字节 + 4 字节对齐填充 &#x3D; <code>24</code> 字节；关闭压缩指针时，对象头 16 字节 + <code>int</code> 4 字节 + 引用 8 字节 + 4 字节填充 &#x3D; <code>32</code> 字节。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>存储方式（存 <code>int</code>）</th>
+<th align="right">元素本体</th>
+<th>额外指针 &#x2F; 填充 &#x2F; 对象头</th>
+<th align="right">单元素实际内存（64 位估算）</th>
+<th align="right">载荷占比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连续数组 <code>int[]</code> &#x2F; <code>std::vector&lt;int&gt;</code></td>
+<td align="right">4 B</td>
+<td>0 B（不含预留 slack）</td>
+<td align="right">4 B</td>
+<td align="right">100%</td>
+</tr>
+<tr>
+<td>C++ <code>ListNode</code>（堆单独分配）</td>
+<td align="right">4 B</td>
+<td>4 B 填充 + 8 B 指针 + 分配器 chunk 头</td>
+<td align="right">约 32 B</td>
+<td align="right">~12.5%</td>
+</tr>
+<tr>
+<td>Java <code>ListNode</code>（CompressedOops 开启）</td>
+<td align="right">4 B</td>
+<td>12 B 对象头 + 4 B 引用 + 4 B 填充</td>
+<td align="right">24 B</td>
+<td align="right">~16.7%</td>
+</tr>
+<tr>
+<td>C++ 双向 <code>DListNode</code>（堆单独分配）</td>
+<td align="right">4 B</td>
+<td>4 B 填充 + 16 B 双指针 + 分配器 chunk 头</td>
+<td align="right">约 32~48 B</td>
+<td align="right"><del>8.3%</del>12.5%</td>
+</tr>
+</tbody></table>
+<p>当载荷本身很大（例如数百字节的对象）时，指针与分配器开销占比会显著下降；当载荷只是基础整型时，链表的内存放大效应非常明显。</p>
+<h2 id="多语言节点定义与建链方式"><a href="#多语言节点定义与建链方式" class="headerlink" title="多语言节点定义与建链方式"></a>多语言节点定义与建链方式</h2><p>不同语言表达同一拓扑结构，差异在于底层保存的是原始内存地址还是受托管的对象引用：</p>
+<p><strong>C++</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">ListNode</span> &#123;</span><br><span class="line">    <span class="type">int</span> value;</span><br><span class="line">    ListNode* next;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">ListNode</span><span class="params">(<span class="type">int</span> v, ListNode* n = <span class="literal">nullptr</span>)</span></span></span><br><span class="line"><span class="function">        : value(v), next(n) &#123;</span>&#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
 
 <p><strong>C</strong></p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdlib.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">typedef</span> <span class="class"><span class="keyword">struct</span> <span class="title">ListNode</span> &#123;</span></span><br><span class="line">    <span class="type">int</span> value;</span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">ListNode</span>* <span class="title">next</span>;</span></span><br><span class="line">&#125; ListNode;</span><br><span class="line"></span><br><span class="line">ListNode* <span class="title function_">create_node</span><span class="params">(<span class="type">int</span> value)</span> &#123;</span><br><span class="line">    ListNode* node = <span class="built_in">malloc</span>(<span class="keyword">sizeof</span>(*node));</span><br><span class="line">    <span class="keyword">if</span> (node == <span class="literal">NULL</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">NULL</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    node-&gt;value = value;</span><br><span class="line">    node-&gt;next = <span class="literal">NULL</span>;</span><br><span class="line">    <span class="keyword">return</span> node;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdlib.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">typedef</span> <span class="class"><span class="keyword">struct</span> <span class="title">ListNode</span> &#123;</span></span><br><span class="line">    <span class="type">int</span> value;</span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">ListNode</span>* <span class="title">next</span>;</span></span><br><span class="line">&#125; ListNode;</span><br><span class="line"></span><br><span class="line">ListNode* <span class="title function_">create_node</span><span class="params">(<span class="type">int</span> value)</span> &#123;</span><br><span class="line">    ListNode* node = (ListNode*)<span class="built_in">malloc</span>(<span class="keyword">sizeof</span>(*node));</span><br><span class="line">    <span class="keyword">if</span> (node == <span class="literal">NULL</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">NULL</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    node-&gt;value = value;</span><br><span class="line">    node-&gt;next = <span class="literal">NULL</span>;</span><br><span class="line">    <span class="keyword">return</span> node;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p><strong>Java</strong></p>
 <figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">ListNode</span> &#123;</span><br><span class="line">    <span class="type">int</span> value;</span><br><span class="line">    ListNode next;</span><br><span class="line"></span><br><span class="line">    ListNode(<span class="type">int</span> value) &#123;</span><br><span class="line">        <span class="built_in">this</span>.value = value;</span><br><span class="line">        <span class="built_in">this</span>.next = <span class="literal">null</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p><strong>Python 3.10+</strong></p>
-<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> __future__ <span class="keyword">import</span> annotations</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ListNode</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, value: <span class="built_in">int</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.value = value</span><br><span class="line">        self.<span class="built_in">next</span>: ListNode | <span class="literal">None</span> = <span class="literal">None</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> __future__ <span class="keyword">import</span> annotations</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ListNode</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, value: <span class="built_in">int</span>, next_node: ListNode | <span class="literal">None</span> = <span class="literal">None</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.value = value</span><br><span class="line">        self.<span class="built_in">next</span>: ListNode | <span class="literal">None</span> = next_node</span><br></pre></td></tr></table></figure>
 
-<p>这些定义表达的是同一结构。C 和 C++ 保存内存地址，Java 和 Python 保存对象引用；具体的内存管理方式由语言和实现决定。</p>
-<h2 id="建立一条链"><a href="#建立一条链" class="headerlink" title="建立一条链"></a>建立一条链</h2><p>下面的 C++ 代码把三个已经存在的节点连接成 <code>1 -&gt; 3 -&gt; 2</code>：</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">ListNode first&#123;<span class="number">1</span>&#125;;</span><br><span class="line">ListNode second&#123;<span class="number">3</span>&#125;;</span><br><span class="line">ListNode third&#123;<span class="number">2</span>&#125;;</span><br><span class="line"></span><br><span class="line">first.next = &amp;second;</span><br><span class="line">second.next = &amp;third;</span><br><span class="line"></span><br><span class="line">ListNode* head = &amp;first;</span><br></pre></td></tr></table></figure>
+<p>局部演示时可以直接把栈上节点串联成 <code>1 -&gt; 3 -&gt; 2</code>（生命周期随作用域自动结束）：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">ListNode third&#123;<span class="number">2</span>&#125;;</span><br><span class="line">ListNode second&#123;<span class="number">3</span>, &amp;third&#125;;</span><br><span class="line">ListNode first&#123;<span class="number">1</span>, &amp;second&#125;;</span><br><span class="line">ListNode* head = &amp;first;</span><br></pre></td></tr></table></figure>
 
-<p>初始化链表包含两件事：创建节点，以及建立节点之间的链接。动态分配节点时还需要定义所有权和释放方式，否则链表销毁时会泄漏内存。</p>
-<h2 id="链表的空间特征"><a href="#链表的空间特征" class="headerlink" title="链表的空间特征"></a>链表的空间特征</h2><p>数组只存放元素本身，单向链表还要为每个节点保存一个后继指针。链表因此带有额外空间开销，节点分散分配时也会受到分配器元数据和内存对齐影响。</p>
-<p>这项开销换来的是节点级扩展能力：新增节点不要求重新申请一整段连续空间。链表适合频繁调整链接关系的场景，但并不自动意味着所有插入、删除操作都是 <code>O(1)</code>；能否直接拿到目标位置的前驱节点，是复杂度判断的一部分。</p>
+<p>进入生产代码后，节点几乎总是动态分配在堆上，此时必须明确定义<strong>所有权（Ownership）</strong>与释放责任，防止内存泄漏、悬垂指针或二次释放（Double Free）。</p>
+<h2 id="所有权模型与迭代析构设计"><a href="#所有权模型与迭代析构设计" class="headerlink" title="所有权模型与迭代析构设计"></a>所有权模型与迭代析构设计</h2><p>在 C++ 等无垃圾回收语言中，链表析构极易踩中两个工程陷阱：一是浅拷贝导致两个链表对象重复释放同一批节点；二是<strong>递归析构引发调用栈溢出（Stack Overflow）</strong>。</p>
+<p>如果直接用 <code>std::unique_ptr&lt;ListNode&gt;</code> 串联节点而不自定义链表析构函数：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 风险示例：长链表析构会触发 O(n) 深度递归，导致栈溢出</span></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">NaiveNode</span> &#123;</span><br><span class="line">    <span class="type">int</span> value;</span><br><span class="line">    std::unique_ptr&lt;NaiveNode&gt; next;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>销毁头节点时，<code>~NaiveNode()</code> 调用 <code>~unique_ptr()</code>，后者继续销毁下一个节点，形成深度等于链表长度 <code>n</code> 的递归调用链。当 <code>n</code> 达到数十万甚至上百万时，默认的线程栈空间（Windows 通常 1 MB、Linux 通常 8 MB）会被耗尽并直接崩溃。</p>
+<p>安全方案是在链表容器的析构函数中采用<strong>迭代释放</strong>，以 <code>O(1)</code> 栈空间逐个断开所有权并释放节点，同时遵循 Rule of Five 禁止或正确实现拷贝语义：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;utility&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">SinglyLinkedList</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">Node</span> &#123;</span><br><span class="line">        <span class="type">int</span> value;</span><br><span class="line">        std::unique_ptr&lt;Node&gt; next;</span><br><span class="line"></span><br><span class="line">        <span class="built_in">Node</span>(<span class="type">int</span> v, std::unique_ptr&lt;Node&gt; n)</span><br><span class="line">            : <span class="built_in">value</span>(v), <span class="built_in">next</span>(std::<span class="built_in">move</span>(n)) &#123;&#125;</span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line">    std::unique_ptr&lt;Node&gt; head_;</span><br><span class="line">    std::<span class="type">size_t</span> size_ = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">SinglyLinkedList</span>() = <span class="keyword">default</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 迭代断开所有权：先移出 next，再覆盖 head_，保证每次销毁时子链为空</span></span><br><span class="line">    ~<span class="built_in">SinglyLinkedList</span>() &#123;</span><br><span class="line">        <span class="keyword">while</span> (head_) &#123;</span><br><span class="line">            <span class="keyword">auto</span> next = std::<span class="built_in">move</span>(head_-&gt;next);</span><br><span class="line">            head_ = std::<span class="built_in">move</span>(next);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">SinglyLinkedList</span>(<span class="type">const</span> SinglyLinkedList&amp;) = <span class="keyword">delete</span>;</span><br><span class="line">    SinglyLinkedList&amp; <span class="keyword">operator</span>=(<span class="type">const</span> SinglyLinkedList&amp;) = <span class="keyword">delete</span>;</span><br><span class="line">    <span class="built_in">SinglyLinkedList</span>(SinglyLinkedList&amp;&amp;) <span class="keyword">noexcept</span> = <span class="keyword">default</span>;</span><br><span class="line">    SinglyLinkedList&amp; <span class="keyword">operator</span>=(SinglyLinkedList&amp;&amp;) <span class="keyword">noexcept</span> = <span class="keyword">default</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push_front</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        head_ = std::<span class="built_in">make_unique</span>&lt;Node&gt;(value, std::<span class="built_in">move</span>(head_));</span><br><span class="line">        ++size_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> size_;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>注意析构循环中的两步顺序：<code>auto next = std::move(head_-&gt;next);</code> 先把后继节点所有权转移到局部变量，使当前 <code>head_-&gt;next</code> 变为 <code>nullptr</code>；随后 <code>head_ = std::move(next);</code> 销毁旧头节点时，因旧节点的 <code>next</code> 已为空，析构立即返回，完全消除递归调用。</p>
+<h2 id="哨兵头节点模式"><a href="#哨兵头节点模式" class="headerlink" title="哨兵头节点模式"></a>哨兵头节点模式</h2><p>操作裸头指针 <code>head</code> 时，头部插入、删除首节点以及空链表判断往往需要单独编写分支，因为首节点没有前驱节点，修改的是 <code>head</code> 指针本身，而其他节点修改的是 <code>prev-&gt;next</code>。</p>
+<p>引入<strong>哨兵头节点（Dummy &#x2F; Sentinel Head）</strong>后，所有真实数据节点都拥有合法前驱，空表与非空表统一为同一种结构：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">空链表：   dummy(不存业务值) ---&gt; nullptr</span><br><span class="line">非空链表： dummy(不存业务值) ---&gt; [ 10 ] ---&gt; [ 20 ] ---&gt; nullptr</span><br><span class="line">                                  ^</span><br><span class="line">                               真实首节点 dummy.next</span><br></pre></td></tr></table></figure>
+
+<p>在算法函数中，只需在栈上创建一个临时 <code>dummy</code> 节点（零堆分配），即可用完全统一的代码处理首节点删除与空链表场景：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">ListNode* <span class="title">remove_all_values</span><span class="params">(ListNode* head, <span class="type">int</span> target)</span> </span>&#123;</span><br><span class="line">    ListNode dummy&#123;<span class="number">0</span>, head&#125;;</span><br><span class="line">    ListNode* prev = &amp;dummy;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (prev-&gt;next != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (prev-&gt;next-&gt;value == target) &#123;</span><br><span class="line">            ListNode* victim = prev-&gt;next;</span><br><span class="line">            prev-&gt;next = victim-&gt;next;</span><br><span class="line">            <span class="keyword">delete</span> victim;</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            prev = prev-&gt;next;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> dummy.next;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>哨兵节点的设计权衡</p>
+</strong></div><div class="body"><ul><li><strong>算法函数内使用栈上临时哨兵</strong>：零堆内存开销，显著降低头节点空指针错误与漏更新 <code>head</code> 的风险。</li><li><strong>容器类内常驻哨兵节点</strong>：可消除所有成员函数中的空链表特判，但会增加一个空节点的常驻空间，且在自定义移动构造&#x2F;移动赋值时需正确重定向哨兵指针（不能简单按位拷贝）。</li></ul></div></div>
+
+<h2 id="双向链表与节点句柄权衡"><a href="#双向链表与节点句柄权衡" class="headerlink" title="双向链表与节点句柄权衡"></a>双向链表与节点句柄权衡</h2><p>单向链表只保存 <code>next</code> 指针，即便调用者已经拿到目标节点 <code>node</code> 的指针，也无法在 <code>O(1)</code> 内删除 <code>node</code> 本身，因为无法反查其前驱节点来改写 <code>prev-&gt;next</code>（除非重新从 <code>head</code> 遍历）。</p>
+<p><strong>双向链表（Doubly Linked List）</strong>为每个节点增加一个前驱指针 <code>prev</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nullptr &lt;--- [ prev | 10 | next ] &lt;---&gt; [ prev | 20 | next ] &lt;---&gt; [ prev | 30 | next ] ---&gt; nullptr</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">DListNode</span> &#123;</span><br><span class="line">    <span class="type">int</span> value;</span><br><span class="line">    DListNode* prev = <span class="literal">nullptr</span>;</span><br><span class="line">    DListNode* next = <span class="literal">nullptr</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">DListNode</span><span class="params">(<span class="type">int</span> v)</span> : value(v) &#123;</span>&#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 已知节点句柄且采用循环哨兵时，删除节点本身严格为 O(1)</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">unlink</span><span class="params">(DListNode* node)</span> </span>&#123;</span><br><span class="line">    node-&gt;prev-&gt;next = node-&gt;next;</span><br><span class="line">    node-&gt;next-&gt;prev = node-&gt;prev;</span><br><span class="line">    node-&gt;prev = <span class="literal">nullptr</span>;</span><br><span class="line">    node-&gt;next = <span class="literal">nullptr</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>将双向链表进一步首尾相连并配一个哨兵节点（空表时 <code>sentinel.prev = &amp;sentinel; sentinel.next = &amp;sentinel;</code>），即可得到<strong>带哨兵的循环双向链表</strong>——C++ <code>std::list</code> 与 Linux 内核 <code>struct list_head</code> 均基于该结构，所有头尾增删与任意已知节点摘除全部无需判空分支。</p>
+<table>
+<thead>
+<tr>
+<th>变体</th>
+<th align="right">节点指针数</th>
+<th align="right">已知节点句柄删除自身</th>
+<th align="right">尾部删除（维护尾指针）</th>
+<th>反向遍历</th>
+<th>典型工程实现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单向链表</td>
+<td align="right">1 (<code>next</code>)</td>
+<td align="right"><code>O(n)</code>（需找前驱）</td>
+<td align="right"><code>O(n)</code>（需找倒数第二节点）</td>
+<td>不支持</td>
+<td>C++ <code>std::forward_list</code>、哈希表拉链桶</td>
+</tr>
+<tr>
+<td>双向链表</td>
+<td align="right">2 (<code>prev</code>, <code>next</code>)</td>
+<td align="right"><code>O(1)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td>支持</td>
+<td>Java <code>LinkedList</code></td>
+</tr>
+<tr>
+<td>循环哨兵双向链表</td>
+<td align="right">2 (<code>prev</code>, <code>next</code>)</td>
+<td align="right"><code>O(1)</code>（无空分支）</td>
+<td align="right"><code>O(1)</code>（无空分支）</td>
+<td>支持</td>
+<td>C++ <code>std::list</code>、Linux <code>list_head</code>、LRU 淘汰链</td>
+</tr>
+</tbody></table>
+<p>节点链接结构确定了操作能力的上限，而具体增删、原地反转与双指针算法的正确性则依赖严格的指针更新顺序与不变量，详见<a href="/wiki/datastructure/datastructure-03/">单向链表的插入、删除与访问</a>。</p>
 </article>
 <div class="article-footer">
 
@@ -147,28 +247,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8A%82%E7%82%B9%E4%B9%8B%E9%97%B4%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="toc-text">节点之间的关系</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E5%90%8C%E8%AF%AD%E8%A8%80%E7%9A%84%E8%8A%82%E7%82%B9%E5%AE%9A%E4%B9%89"><span class="toc-text">不同语言的节点定义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BB%BA%E7%AB%8B%E4%B8%80%E6%9D%A1%E9%93%BE"><span class="toc-text">建立一条链</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%93%BE%E8%A1%A8%E7%9A%84%E7%A9%BA%E9%97%B4%E7%89%B9%E5%BE%81"><span class="toc-text">链表的空间特征</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%8A%82%E7%82%B9%E9%93%BE%E6%8E%A5%E6%A8%A1%E5%9E%8B%E4%B8%8E-64-%E4%BD%8D%E5%86%85%E5%AD%98%E5%B8%83%E5%B1%80"><span class="toc-text">节点链接模型与 64 位内存布局</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E8%AF%AD%E8%A8%80%E8%8A%82%E7%82%B9%E5%AE%9A%E4%B9%89%E4%B8%8E%E5%BB%BA%E9%93%BE%E6%96%B9%E5%BC%8F"><span class="toc-text">多语言节点定义与建链方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%80%E6%9C%89%E6%9D%83%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%BF%AD%E4%BB%A3%E6%9E%90%E6%9E%84%E8%AE%BE%E8%AE%A1"><span class="toc-text">所有权模型与迭代析构设计</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%A8%E5%85%B5%E5%A4%B4%E8%8A%82%E7%82%B9%E6%A8%A1%E5%BC%8F"><span class="toc-text">哨兵头节点模式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E4%B8%8E%E8%8A%82%E7%82%B9%E5%8F%A5%E6%9F%84%E6%9D%83%E8%A1%A1"><span class="toc-text">双向链表与节点句柄权衡</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -790,144 +888,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

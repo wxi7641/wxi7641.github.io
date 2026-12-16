@@ -1,0 +1,1101 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  <link rel="canonical" href="https://wxi7641.github.io/wiki/java/java-note-38-jmm-volatile/">
+  
+  <meta name="generator" content="Hexo 7.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://basis-4317.oss-cn-beijing.aliyuncs.com" crossorigin><link rel="preconnect" href="https://api.iconify.design" crossorigin>
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>Java学习：Java笔记38补充-Java内存模型、volatile与原子类 - Wxi's Blog</title>
+
+  
+    <meta name="description" content="Java 内存模型（JMM）抽象与 happens-before 偏序规则、volatile 内存屏障与 DCL 单例、CAS 底层机制与 LongAdder 分段累加设计。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Java笔记38补充-Java内存模型、volatile与原子类">
+<meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-38-jmm-volatile/">
+<meta property="og:site_name" content="Wxi&#39;s Blog">
+<meta property="og:description" content="Java 内存模型（JMM）抽象与 happens-before 偏序规则、volatile 内存屏障与 DCL 单例、CAS 底层机制与 LongAdder 分段累加设计。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+<meta property="article:published_time" content="2024-06-20T00:00:00.000Z">
+<meta property="article:modified_time" content="2024-06-20T00:00:00.000Z">
+<meta property="article:author" content="Wxi">
+<meta property="article:tag" content="Java">
+<meta property="article:tag" content="Java并发">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+  
+  
+  <meta name="keywords" content=",">
+
+  <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-38-jmm-volatile/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记38补充-Java内存模型、volatile与原子类","description":"Java 内存模型（JMM）抽象与 happens-before 偏序规则、volatile 内存屏障与 DCL 单例、CAS 底层机制与 LongAdder 分段累加设计。","url":"https://wxi7641.github.io/wiki/java/java-note-38-jmm-volatile/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <link rel="stylesheet" href="/css/custom-effects.css">
+</head>
+<body><div class="sitebg"><div class="siteblur"></div></div>
+
+
+
+<div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+
+
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"><a class="nav-item" title="主页" href="/" style="color:hsl(145, 45%, 48%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item active" title="探索" href="/wiki/" style="color:hsl(190, 42%, 42%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a></nav>
+</div>
+<div class="widgets">
+
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link active" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
+
+
+</div>
+<footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-06-20T00:00:00.000Z">2024-06-20</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>Java笔记38补充-Java内存模型、volatile与原子类</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+<article class="md-text content"><p>在多核处理器与激进编译优化的共同作用下，多线程程序并不总是按照源码书写的先后顺序观测到共享变量的写入结果。Java 内存模型（Java Memory Model，JMM，定义于 JLS §17.4）屏蔽了 x86、ARM 等不同硬件内存架构的差异，以 <code>happens-before</code> 偏序关系为契约，支撑起 <code>synchronized</code>、<code>volatile</code>、AQS 与 CAS 原子类的并发正确性。</p>
+<h2 id="硬件优化与-Java-内存模型（JMM）抽象"><a href="#硬件优化与-Java-内存模型（JMM）抽象" class="headerlink" title="硬件优化与 Java 内存模型（JMM）抽象"></a>硬件优化与 Java 内存模型（JMM）抽象</h2><p>现代 CPU 的计算速度比主内存（DRAM）读写快出两个数量级。为了填补这道性能鸿沟，计算机体系结构与编译器引入了三层优化，也随之埋下了并发语义的三类故障：</p>
+<h3 id="并发三大根源问题：可见性、有序性与原子性"><a href="#并发三大根源问题：可见性、有序性与原子性" class="headerlink" title="并发三大根源问题：可见性、有序性与原子性"></a>并发三大根源问题：可见性、有序性与原子性</h3><ol>
+<li><strong>可见性（Visibility）——多级缓存、Store Buffer 与 Invalidate Queue</strong>：<ul>
+<li>每个 CPU 核心拥有私有的 L1&#x2F;L2 缓存以及异步写缓冲（Store Buffer）与失效队列（Invalidate Queue）。</li>
+<li>虽然硬件通过 MESI 等缓存一致性协议维持各核心缓存行最终一致，但写操作往往先落入本核 Store Buffer 而不等待其他核回复 Invalidate ACK，读操作也可能暂读尚未消费完失效队列的旧缓存值，导致核心 A 写入的变量对核心 B 延迟不可见。</li>
+</ul>
+</li>
+<li><strong>有序性（Ordering）——编译器与处理器指令重排序</strong>：<ul>
+<li>只要不改变<strong>单线程</strong>执行结果（as-if-serial 语义），<code>javac</code>、HotSpot JIT 编译器（C1&#x2F;C2）以及 CPU 乱序执行引擎（Out-of-Order Execution）都可以重排无数据依赖的读写指令。</li>
+<li>在多线程共享变量交错执行时，这种合法的单线程重排序会暴露出违反源码顺序的观察结果。</li>
+</ul>
+</li>
+<li><strong>原子性（Atomicity）——线程切换与非原子复合操作</strong>：<ul>
+<li>除部分对齐的单次基本类型读写外，源码中的复合操作（如 <code>count++</code>、<code>if (flag) doAction()</code>）会被拆分为多条字节码与机器指令，多核并发执行或时间片切换会打断中间状态，产生更新丢失或状态撕裂。</li>
+</ul>
+</li>
+</ol>
+<h3 id="主内存与工作内存抽象模型"><a href="#主内存与工作内存抽象模型" class="headerlink" title="主内存与工作内存抽象模型"></a>主内存与工作内存抽象模型</h3><p>JMM 并不直接要求程序员去操作各架构 CPU 的寄存器或缓存行，而是定义了一套跨平台的抽象交互视图：所有共享变量（实例字段、静态字段与数组元素）逻辑上存储在<strong>主内存（Main Memory）</strong>中，每条线程持有逻辑上的<strong>工作内存（Working Memory）</strong>副本，线程对共享变量的所有读写都经由工作内存进行，线程间无法直接访问彼此的工作内存，必须通过主内存完成同步。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">┌──────────────────────────┐                 ┌──────────────────────────┐</span><br><span class="line">│          线程 A          │                 │          线程 B          │</span><br><span class="line">│  ┌────────────────────┐  │                 │  ┌────────────────────┐  │</span><br><span class="line">│  │      工作内存 A    │  │                 │  │      工作内存 B    │  │</span><br><span class="line">│  │ (抽象：寄存器 /    │  │                 │  │ (抽象：寄存器 /    │  │</span><br><span class="line">│  │  Store Buffer /    │  │                 │  │  Store Buffer /    │  │</span><br><span class="line">│  │  L1-L2 私有缓存)   │  │                 │  │  L1-L2 私有缓存)   │  │</span><br><span class="line">│  └─────────┬──────────┘  │                 │  └─────────┬──────────┘  │</span><br><span class="line">└────────────┼─────────────┘                 └────────────┼─────────────┘</span><br><span class="line">             │  读 / 写同步 (受 JMM 内存屏障与锁规则约束)  │</span><br><span class="line">             ▼                                            ▼</span><br><span class="line">┌───────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│                        主内存 (Main Memory)                           │</span><br><span class="line">│          共享实例字段 / 静态字段 / 数组元素 (抽象：共享堆内存)         │</span><br><span class="line">└───────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>区分 JMM 抽象模型与 JVM 运行时数据区</p>
+</strong></div><div class="body"><p>JMM 中的“主内存 &#x2F; 工作内存”与 JVM 运行时内存结构（堆、虚拟机栈、方法区）<strong>不是同一层面的划分</strong>。主内存大致对应堆中的对象实例数据部分，而工作内存既涵盖虚拟机栈帧内的局部变量槽，也抽象地对应底层硬件的 CPU 寄存器、Store Buffer 与 L1&#x2F;L2 高速缓存。</p></div></div>
+
+<h2 id="happens-before-偏序规则与可见性传递"><a href="#happens-before-偏序规则与可见性传递" class="headerlink" title="happens-before 偏序规则与可见性传递"></a><code>happens-before</code> 偏序规则与可见性传递</h2><p>JMM 面向开发者的最高层契约不是繁琐的底层屏障指令，而是 <strong><code>happens-before</code> 偏序关系</strong>。准确理解其定义十分重要：</p>
+<blockquote>
+<p><strong>动作 A <code>happens-before</code> 动作 B，并不强制要求 A 在物理时钟上严格早于 B 执行，而是保证 A 的执行结果对 B 可见，且从 B 的观察视角来看 A 排在 B 之前。</strong></p>
+</blockquote>
+<p>只要符合 <code>happens-before</code> 约束，编译器与 CPU 仍可自由做任何不影响可观测结果的指令重排优化；反之，若两个线程对同一共享变量存在至少一个写操作，且读写之间不存在 <code>happens-before</code> 链路，则程序存在<strong>数据竞争（Data Race）</strong>，其运行结果未定义。</p>
+<h3 id="六条核心-happens-before-规则"><a href="#六条核心-happens-before-规则" class="headerlink" title="六条核心 happens-before 规则"></a>六条核心 <code>happens-before</code> 规则</h3><table>
+<thead>
+<tr>
+<th>规则名称</th>
+<th>精确语义（JLS §17.4.5）</th>
+<th>典型工程体现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>程序次序规则（Program Order）</td>
+<td>在<strong>同一个线程</strong>内，按照控制流顺序，前面的操作 <code>happens-before</code> 后续的任意操作</td>
+<td>单线程内满足 as-if-serial，感知不到重排序</td>
+</tr>
+<tr>
+<td>监视器锁规则（Monitor Lock）</td>
+<td>对同一把锁的<strong>解锁（unlock）</strong> <code>happens-before</code> 后续对这把锁的<strong>加锁（lock）</strong></td>
+<td>退出 <code>synchronized</code> 临界区前的所有写入对下一个抢到锁的线程全部可见</td>
+</tr>
+<tr>
+<td><code>volatile</code> 变量规则</td>
+<td>对一个 <code>volatile</code> 字段的<strong>写操作</strong> <code>happens-before</code> 后续对同一字段的<strong>读操作</strong></td>
+<td>写 <code>volatile</code> 刷新前序写入，读 <code>volatile</code> 获取最新值</td>
+</tr>
+<tr>
+<td>线程启动规则（Thread Start）</td>
+<td>主线程调用 <code>t.start()</code> <code>happens-before</code> 新线程 <code>t</code> 中的每一个动作</td>
+<td>启动线程前初始化的参数在 <code>run()</code> 中立即可见</td>
+</tr>
+<tr>
+<td>线程终止规则（Thread Join）</td>
+<td>线程 <code>t</code> 中的所有操作 <code>happens-before</code> 其他线程从 <code>t.join()</code> 成功返回（或观测到 <code>t.isAlive() == false</code>）</td>
+<td>子线程汇总计算结果在主线程 <code>join()</code> 返回后安全读取</td>
+</tr>
+<tr>
+<td>传递性规则（Transitivity）</td>
+<td>若 <code>A happens-before B</code> 且 <code>B happens-before C</code>，则 <code>A happens-before C</code></td>
+<td>串联普通变量写入与同步动作，构建跨线程安全发布</td>
+</tr>
+</tbody></table>
+<p>此外，线程中断调用 <code>t.interrupt()</code> <code>happens-before</code> 被中断线程检测到中断事件（<code>InterruptedException</code> 或 <code>isInterrupted()</code>）；对象构造器结束 <code>happens-before</code> 其 <code>finalize()</code> 方法开始。</p>
+<h3 id="利用传递性建立无锁安全发布"><a href="#利用传递性建立无锁安全发布" class="headerlink" title="利用传递性建立无锁安全发布"></a>利用传递性建立无锁安全发布</h3><p>注意 <code>volatile</code> 规则配合<strong>程序次序规则 + 传递性</strong>产生的连锁效应：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SafePublishDemo</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> <span class="variable">payload</span> <span class="operator">=</span> <span class="number">0</span>;           <span class="comment">// 普通非 volatile 字段</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">volatile</span> <span class="type">boolean</span> <span class="variable">ready</span> <span class="operator">=</span> <span class="literal">false</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 线程 A 调用</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">writer</span><span class="params">()</span> &#123;</span><br><span class="line">        payload = <span class="number">42</span>;                  <span class="comment">// 动作 1</span></span><br><span class="line">        ready = <span class="literal">true</span>;                  <span class="comment">// 动作 2：volatile 写</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 线程 B 调用</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">reader</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">if</span> (ready) &#123;                   <span class="comment">// 动作 3：volatile 读，若观测到 true</span></span><br><span class="line">            <span class="type">int</span> <span class="variable">value</span> <span class="operator">=</span> payload;       <span class="comment">// 动作 4：必然读到 42！</span></span><br><span class="line">            System.out.println(value);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>推导链条清晰且严格：</p>
+<ol>
+<li>由程序次序规则：<code>动作 1 happens-before 动作 2</code>。</li>
+<li>当线程 B 在动作 3 读到 <code>ready == true</code> 时，由 <code>volatile</code> 规则：<code>动作 2 happens-before 动作 3</code>。</li>
+<li>由程序次序规则：<code>动作 3 happens-before 动作 4</code>。</li>
+<li>由传递性规则：**<code>动作 1 happens-before 动作 4</code>**，因此即便 <code>payload</code> 本身不是 <code>volatile</code>，线程 B 也必然看到 <code>42</code>。</li>
+</ol>
+<p>这也是 <code>java.util.concurrent</code>（例如 AQS 中的 <code>volatile int state</code>）无需把所有受保护字段都声明为 <code>volatile</code> 却能保证全量数据可见的理论基础。</p>
+<h2 id="volatile-的内存语义：可见性、内存屏障与非原子边界"><a href="#volatile-的内存语义：可见性、内存屏障与非原子边界" class="headerlink" title="volatile 的内存语义：可见性、内存屏障与非原子边界"></a><code>volatile</code> 的内存语义：可见性、内存屏障与非原子边界</h2><p><code>volatile</code> 是 JVM 提供的最轻量级同步原语，它精确提供<strong>两项保证</strong>，同时明确<strong>不提供复合操作原子性</strong>：</p>
+<ol>
+<li><strong>保证跨线程可见性</strong>：写 <code>volatile</code> 变量时，将本核缓存&#x2F;Store Buffer 中的修改强制刷出至主内存并使其他核心对应缓存行失效；读 <code>volatile</code> 变量时，跳过过期本地副本直接从一致性总线&#x2F;主内存读取最新值。</li>
+<li><strong>禁止特定类型的指令重排序</strong>：通过向字节码编译后的机器指令流中插入<strong>内存屏障（Memory Barrier &#x2F; Fence）</strong>实现。</li>
+</ol>
+<h3 id="JMM-内存屏障插入策略"><a href="#JMM-内存屏障插入策略" class="headerlink" title="JMM 内存屏障插入策略"></a>JMM 内存屏障插入策略</h3><p>JMM 定义了四类抽象内存屏障：</p>
+<table>
+<thead>
+<tr>
+<th>屏障类型</th>
+<th>指令序列示例</th>
+<th>禁止的重排序行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>LoadLoad</code></td>
+<td><code>Load1; LoadLoad; Load2</code></td>
+<td>禁止 <code>Load2</code> 重排到 <code>Load1</code> 之前，确保 <code>Load1</code> 数据先加载完成</td>
+</tr>
+<tr>
+<td><code>StoreStore</code></td>
+<td><code>Store1; StoreStore; Store2</code></td>
+<td>禁止 <code>Store2</code> 重排到 <code>Store1</code> 之前，确保 <code>Store1</code> 写入对其他处理器先可见</td>
+</tr>
+<tr>
+<td><code>LoadStore</code></td>
+<td><code>Load1; LoadStore; Store2</code></td>
+<td>禁止 <code>Store2</code> 重排到 <code>Load1</code> 之前</td>
+</tr>
+<tr>
+<td><code>StoreLoad</code></td>
+<td><code>Store1; StoreLoad; Load2</code></td>
+<td><strong>全能屏障</strong>：确保 <code>Store1</code> 刷新对所有核可见后才执行 <code>Load2</code>，同时具备前三种屏障效果，开销最大</td>
+</tr>
+</tbody></table>
+<p>为了在任意处理器平台上实现 <code>volatile</code> 内存语义，JMM 规定了如下保守屏障插入策略：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">volatile 写操作：                        volatile 读操作：</span><br><span class="line">┌─────────────────────────┐              ┌─────────────────────────┐</span><br><span class="line">│   普通读 / 普通写        │              │      volatile 读        │</span><br><span class="line">├─────────────────────────┤              ├─────────────────────────┤</span><br><span class="line">│    [ StoreStore 屏障 ]   │ ◀ 禁止前序写 │     [ LoadLoad 屏障 ]    │ ◀ 禁止后续读</span><br><span class="line">├─────────────────────────┤   重排到后面  ├─────────────────────────┤   提前到前面</span><br><span class="line">│      volatile 写        │              │     [ LoadStore 屏障 ]   │ ◀ 禁止后续写</span><br><span class="line">├─────────────────────────┤              ├─────────────────────────┤   提前到前面</span><br><span class="line">│    [ StoreLoad 屏障 ]    │ ◀ 禁止后续   │   普通读 / 普通写        │</span><br><span class="line">└─────────────────────────┘   volatile 读 └─────────────────────────┘</span><br><span class="line">                              /写提前</span><br></pre></td></tr></table></figure>
+
+<p>落到具体硬件指令上，不同 CPU 架构的内存强弱程度差异极大：</p>
+<ul>
+<li><strong>x86-64（TSO 强内存模型）</strong>：硬件天然保证 Load-Load、Load-Store、Store-Store 不会乱序，因此 HotSpot 在 x86 上对 <code>volatile</code> 读几乎不插额外硬件屏障，仅在 <code>volatile</code> 写之后发射一条带 <code>lock</code> 前缀的原子空操作（如 <code>lock addl $0x0, (%rsp)</code>）实现 <code>StoreLoad</code> 语义并刷新 Store Buffer。</li>
+<li><strong>ARM64（弱内存模型）</strong>：允许更激进的硬件乱序，HotSpot 会利用 ARMv8 的 Acquire&#x2F;Release 语义指令（如 <code>ldar</code> &#x2F; <code>stlr</code>）或 <code>dmb ish</code> 屏障来强制约束可见性与顺序。</li>
+</ul>
+<h3 id="双重检查锁定（DCL）单例与部分构造对象逃逸"><a href="#双重检查锁定（DCL）单例与部分构造对象逃逸" class="headerlink" title="双重检查锁定（DCL）单例与部分构造对象逃逸"></a>双重检查锁定（DCL）单例与部分构造对象逃逸</h3><p>双重检查锁定（Double-Checked Locking）单例模式是验证 <code>volatile</code> 有序性保证的经典案例：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="title class_">ConfigManager</span> &#123;</span><br><span class="line">    <span class="comment">// 必须声明为 volatile，防止指令重排导致半初始化对象逃逸</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">volatile</span> ConfigManager instance;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> String endpoint;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">ConfigManager</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.endpoint = <span class="string">&quot;https://api.example.com&quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> ConfigManager <span class="title function_">getInstance</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="type">ConfigManager</span> <span class="variable">local</span> <span class="operator">=</span> instance;          <span class="comment">// 减少一次重复 volatile 读</span></span><br><span class="line">        <span class="keyword">if</span> (local == <span class="literal">null</span>) &#123;                     <span class="comment">// 第一次检查（无锁快速路径）</span></span><br><span class="line">            <span class="keyword">synchronized</span> (ConfigManager.class) &#123;</span><br><span class="line">                local = instance;</span><br><span class="line">                <span class="keyword">if</span> (local == <span class="literal">null</span>) &#123;             <span class="comment">// 第二次检查（持锁确认）</span></span><br><span class="line">                    local = <span class="keyword">new</span> <span class="title class_">ConfigManager</span>();</span><br><span class="line">                    instance = local;</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> local;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>instance = new ConfigManager()</code> 在底层并非单条指令，而是拆解为 3 步：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">步骤 1：memory = allocate();         // 在堆中分配对象内存空间（字段此时全是零值/null）</span><br><span class="line">步骤 2：ctorInstance(memory);        // 执行构造器，初始化 endpoint = &quot;https://api.example.com&quot;</span><br><span class="line">步骤 3：instance = memory;           // 将引用地址写入静态字段 instance（此时 instance != null）</span><br></pre></td></tr></table></figure>
+
+<p>在单线程视角下，步骤 2 与步骤 3 之间没有数据依赖（只要在使用 <code>instance</code> 访问字段前完成初始化即可），JIT 或 CPU 允许将其重排为 **<code>1 -&gt; 3 -&gt; 2</code>**：</p>
+<ul>
+<li>线程 A 执行完步骤 1 和步骤 3（<code>instance</code> 已非 <code>null</code>，但步骤 2 尚未完成，<code>endpoint</code> 仍是 <code>null</code>）。</li>
+<li>此时线程 B 执行外层无锁判断 <code>if (local == null)</code>，观测到 <code>instance != null</code>，直接跳过 <code>synchronized</code> 返回了这个<strong>部分构造（半初始化）对象</strong>，随后读取 <code>endpoint</code> 触发空指针或读到错误默认值！</li>
+</ul>
+<p>给 <code>instance</code> 加上 <code>volatile</code> 后，<code>volatile</code> 写之前的 <code>StoreStore</code> 屏障严禁步骤 2 与步骤 3 重排序，保证引用发布给其他线程时对象构造器已彻底执行完毕。若无需延迟传参构造，也可以直接使用静态内部类（Initialization-on-Demand Holder）模式，借助 JVM 类初始化锁天然实现线程安全与懒加载。</p>
+<h3 id="volatile-无法保证复合操作原子性"><a href="#volatile-无法保证复合操作原子性" class="headerlink" title="volatile 无法保证复合操作原子性"></a><code>volatile</code> 无法保证复合操作原子性</h3><p><code>volatile</code> 只保证单次读或单次写具备原子性与可见性（包括 64 位 <code>long</code> 与 <code>double</code> 在 32 位 JVM 上不出现高低 32 位撕裂），<strong>绝不能保证 <code>count++</code> 这类“读—改—写”复合操作的原子性</strong>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">volatile</span> <span class="type">int</span> <span class="variable">count</span> <span class="operator">=</span> <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">increment</span><span class="params">()</span> &#123;</span><br><span class="line">    count++; <span class="comment">// 等效于 temp = count (volatile 读); temp = temp + 1; count = temp (volatile 写);</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果线程 A 与线程 B 同时执行到第一步，两者各自通过 <code>volatile</code> 读拿到最新值 <code>10</code>，随后各自在私有工作内存中加 1 得到 <code>11</code>，再先后执行 <code>volatile</code> 写将 <code>11</code> 刷回主内存——尽管每次读写都严格遵循了可见性与屏障规则，一次自增依然永久丢失。</p>
+<p>因此，<code>volatile</code> 仅适用于满足以下两项前提的场景：</p>
+<ol>
+<li>对变量的写入不依赖其当前值（如单向状态开关 <code>volatile boolean stopped = true</code>、定时刷新不可变配置引用）；</li>
+<li>该变量不与其他状态变量共同构成需要原子维护的复合不变式。</li>
+</ol>
+<p>需要无锁复合更新时，必须引入基于 CAS 的原子类。</p>
+<h2 id="CAS-无锁并发与原子类体系"><a href="#CAS-无锁并发与原子类体系" class="headerlink" title="CAS 无锁并发与原子类体系"></a>CAS 无锁并发与原子类体系</h2><p>互斥锁属于<strong>悲观并发控制</strong>：假定冲突高频发生，先阻塞其他线程再操作数据，代价是高竞争下的内核态挂起、上下文切换与死锁风险。CAS（Compare-And-Swap，比较并交换）属于<strong>乐观无锁并发控制（Lock-Free）</strong>：假设冲突较少，直接读取当前值计算新值，提交时原子校验内存值是否被修改，失败则自旋重试。</p>
+<h3 id="CAS-底层指令与常用原子类"><a href="#CAS-底层指令与常用原子类" class="headerlink" title="CAS 底层指令与常用原子类"></a>CAS 底层指令与常用原子类</h3><p>CAS 包含三个操作数：目标内存地址 <code>V</code>、预期旧值 <code>E</code> 与待更新新值 <code>N</code>。硬件原子地判断“若地址 <code>V</code> 的当前值等于 <code>E</code>，则将 <code>V</code> 更新为 <code>N</code> 并返回成功；否则不做任何修改并返回失败”。</p>
+<p>在 Java 中，CAS 的调用链路如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">AtomicInteger.getAndIncrement()</span><br><span class="line">   │</span><br><span class="line">   ▼</span><br><span class="line">VarHandle (JDK 9+ 标准公开句柄) / jdk.internal.misc.Unsafe (内部底层类)</span><br><span class="line">   │  HotSpot C2 Intrinsic 替换</span><br><span class="line">   ▼</span><br><span class="line">x86-64: LOCK CMPXCHG (总线/缓存行锁 + 比较交换)</span><br><span class="line">ARM64:  LDXR / STXR (LL/SC 循环) 或 ARMv8.1 LSE CASAL 指令</span><br></pre></td></tr></table></figure>
+
+<p>以 <code>AtomicInteger</code> 的自旋更新为例（JDK 底层 <code>getAndAddInt</code> 的等价逻辑）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.util.concurrent.atomic.AtomicInteger;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">CasSpinDemo</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">AtomicInteger</span> <span class="variable">counter</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">AtomicInteger</span>(<span class="number">0</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="type">int</span> <span class="title function_">incrementWithCasLoop</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">            <span class="type">int</span> <span class="variable">expected</span> <span class="operator">=</span> counter.get();</span><br><span class="line">            <span class="type">int</span> <span class="variable">next</span> <span class="operator">=</span> expected + <span class="number">1</span>;</span><br><span class="line">            <span class="keyword">if</span> (counter.compareAndSet(expected, next)) &#123;</span><br><span class="line">                <span class="keyword">return</span> next;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="comment">// CAS 失败说明有其他线程刚改过值，重新读取最新值再次尝试</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>java.util.concurrent.atomic</code> 按目标类型划分为四大类：</p>
+<table>
+<thead>
+<tr>
+<th>分类</th>
+<th>代表类</th>
+<th>适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基本类型原子类</td>
+<td><code>AtomicInteger</code>、<code>AtomicLong</code>、<code>AtomicBoolean</code></td>
+<td>标量计数器、单状态标记位无锁切换</td>
+</tr>
+<tr>
+<td>引用类型原子类</td>
+<td><code>AtomicReference&lt;V&gt;</code>、<code>AtomicStampedReference&lt;V&gt;</code>、<code>AtomicMarkableReference&lt;V&gt;</code></td>
+<td>不可变对象快照原子替换、无锁栈&#x2F;队列节点指针切换</td>
+</tr>
+<tr>
+<td>数组元素原子类</td>
+<td><code>AtomicIntegerArray</code>、<code>AtomicLongArray</code>、<code>AtomicReferenceArray&lt;E&gt;</code></td>
+<td>针对数组中单个下标槽位的原子更新</td>
+</tr>
+<tr>
+<td>字段更新器</td>
+<td><code>AtomicIntegerFieldUpdater</code>、<code>AtomicReferenceFieldUpdater</code>（JDK 9+ 推荐直接用 <code>VarHandle</code>）</td>
+<td>存在海量对象实例时避免为每个对象额外包装 <code>Atomic*</code> 对象头内存开销</td>
+</tr>
+</tbody></table>
+<h3 id="ABA-问题与-AtomicStampedReference-版本戳方案"><a href="#ABA-问题与-AtomicStampedReference-版本戳方案" class="headerlink" title="ABA 问题与 AtomicStampedReference 版本戳方案"></a>ABA 问题与 <code>AtomicStampedReference</code> 版本戳方案</h3><p>CAS 只校验“当前值是否等于预期值 <code>E</code>”，无法感知期间该值是否经历过 <strong><code>A -&gt; B -&gt; A</code></strong> 的往返修改：</p>
+<ul>
+<li>对纯粹的数值计数器，从 <code>10 -&gt; 11 -&gt; 10</code> 通常没有业务影响；</li>
+<li>但对<strong>无锁链表、无锁栈</strong>或状态流转敏感的业务对象，ABA 会引发严重结构破坏：线程 1 读取栈顶节点 <code>A</code>（其 <code>next</code> 为 <code>B</code>）后被挂起；期间线程 2 弹出 <code>A</code> 和 <code>B</code>，复用内存地址将 <code>A</code> 重新压入栈顶并指向新节点 <code>C</code>；线程 1 恢复后执行 <code>CAS(top, A, B)</code> 居然成功，直接把已被释放&#x2F;失效的节点 <code>B</code> 错误接回栈顶！</li>
+</ul>
+<p>解决 ABA 的标准手段是给值附加一个<strong>单调递增的版本号（Stamp）</strong>，使用 <code>AtomicStampedReference&lt;V&gt;</code> 同时原子比对“对象引用 + 整型版本戳”（只需布尔标记变化时可用 <code>AtomicMarkableReference&lt;V&gt;</code>）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.util.concurrent.atomic.AtomicStampedReference;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">AbaDefenseDemo</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> AtomicStampedReference&lt;String&gt; ref =</span><br><span class="line">            <span class="keyword">new</span> <span class="title class_">AtomicStampedReference</span>&lt;&gt;(<span class="string">&quot;A&quot;</span>, <span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">updateSafely</span><span class="params">(String expectedVal, <span class="type">int</span> expectedStamp, String newVal)</span> &#123;</span><br><span class="line">        <span class="comment">// 只有引用值与版本号同时匹配时，才原子切换为 (newVal, expectedStamp + 1)</span></span><br><span class="line">        <span class="keyword">return</span> ref.compareAndSet(expectedVal, newVal, expectedStamp, expectedStamp + <span class="number">1</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="type">AbaDefenseDemo</span> <span class="variable">demo</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">AbaDefenseDemo</span>();</span><br><span class="line">        <span class="type">int</span> <span class="variable">initialStamp</span> <span class="operator">=</span> demo.ref.getStamp(); <span class="comment">// 1</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 另一线程完成 A -&gt; B -&gt; A 变更，版本号推进到 3</span></span><br><span class="line">        demo.updateSafely(<span class="string">&quot;A&quot;</span>, <span class="number">1</span>, <span class="string">&quot;B&quot;</span>);</span><br><span class="line">        demo.updateSafely(<span class="string">&quot;B&quot;</span>, <span class="number">2</span>, <span class="string">&quot;A&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 原线程携带旧版本号 1 发起更新：虽然当前值仍为 &quot;A&quot;，但版本号已变为 3，CAS 安全失败</span></span><br><span class="line">        <span class="type">boolean</span> <span class="variable">success</span> <span class="operator">=</span> demo.updateSafely(<span class="string">&quot;A&quot;</span>, initialStamp, <span class="string">&quot;C&quot;</span>);</span><br><span class="line">        System.out.println(<span class="string">&quot;CAS with stale stamp succeeded? &quot;</span> + success); <span class="comment">// false</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="高并发自旋开销与多变量原子性局限"><a href="#高并发自旋开销与多变量原子性局限" class="headerlink" title="高并发自旋开销与多变量原子性局限"></a>高并发自旋开销与多变量原子性局限</h3><p>除 ABA 外，传统单变量 CAS 还存在两项工程边界：</p>
+<ol>
+<li><strong>只能保证单个共享变量的原子性</strong>：需要同时原子更新两个以上关联字段时，可将多个字段封装为一个<strong>不可变对象</strong>（如 Java <code>record</code>），通过单个 <code>AtomicReference&lt;ImmutableState&gt;</code> 整体 CAS 替换；若涉及复杂跨对象不变式，仍应使用互斥锁。</li>
+<li><strong>高竞争下的自旋风暴与缓存行乒乓（Cache Line Bouncing）</strong>：在数十核高并发写入同一 <code>AtomicLong</code> 的场景下，所有 CPU 核心反复对<strong>同一条 64 字节缓存行</strong>执行 <code>LOCK CMPXCHG</code>。每次某一核 CAS 成功，都会通过 MESI 协议使其他所有核心的该缓存行全部失效；其余线程 CAS 失败后立即原地循环重试，造成大量 CPU 周期空转消耗在缓存一致性总线上，吞吐量反而随着核心数增加而急剧下滑。</li>
+</ol>
+<h2 id="高竞争计数架构：LongAdder-分段累加与伪共享消除"><a href="#高竞争计数架构：LongAdder-分段累加与伪共享消除" class="headerlink" title="高竞争计数架构：LongAdder 分段累加与伪共享消除"></a>高竞争计数架构：<code>LongAdder</code> 分段累加与伪共享消除</h2><p>为了解决 <code>AtomicLong</code> 在高写竞争下的单点热点瓶颈，JDK 8 引入了 <code>LongAdder</code>（以及更通用的 <code>LongAccumulator</code>、<code>DoubleAdder</code>），其核心思想是<strong>空间换时间 + 热点分散（Striped Accumulation）</strong>。</p>
+<h3 id="Striped64-分槽设计与-Contended-缓存行填充"><a href="#Striped64-分槽设计与-Contended-缓存行填充" class="headerlink" title="Striped64 分槽设计与 @Contended 缓存行填充"></a><code>Striped64</code> 分槽设计与 <code>@Contended</code> 缓存行填充</h3><p><code>LongAdder</code> 继承自包私有基类 <code>Striped64</code>，内部维护一个基础计数变量 <code>volatile long base</code> 与一个按需延迟初始化、长度为 2 的幂的槽位数组 <code>Cell[] cells</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">AtomicLong (单点热点竞争)：</span><br><span class="line">  Core 1 ──┐</span><br><span class="line">  Core 2 ──┼──(反复 CAS 争抢同一缓存行，MESI 频繁失效)──▶ [ volatile long value ]</span><br><span class="line">  Core N ──┘</span><br><span class="line"></span><br><span class="line">LongAdder (分段槽位分散热点 + 缓存行填充)：</span><br><span class="line">  无竞争快速路径 ───────────────────────────────────────▶ [ volatile long base ]</span><br><span class="line">                                                                    +</span><br><span class="line">  高竞争分流路径 (按线程 probe 哈希映射到独立 Cell)：</span><br><span class="line">    Core 1 ──▶ Cell[0] &#123; @Contended volatile long value &#125; (独占独立 64B/128B 缓存行)</span><br><span class="line">    Core 2 ──▶ Cell[1] &#123; @Contended volatile long value &#125; (独占独立 64B/128B 缓存行)</span><br><span class="line">    Core N ──▶ Cell[k] &#123; @Contended volatile long value &#125; (独占独立 64B/128B 缓存行)</span><br><span class="line">                                                                    │</span><br><span class="line">  聚合读取 sum() = base + Σ Cell[i].value (无全局锁，最终一致) ◀──────┘</span><br></pre></td></tr></table></figure>
+
+<p>其运行时自适应演化遵循三步：</p>
+<ol>
+<li><strong>零&#x2F;低竞争阶段</strong>：<code>cells</code> 数组保持为 <code>null</code>，所有增量直接 CAS 更新 <code>base</code>，性能与内存占用等同于 <code>AtomicLong</code>。</li>
+<li><strong>竞争触发扩容与分槽</strong>：一旦对 <code>base</code> 的 CAS 发生失败，<code>Striped64</code> 延迟创建初始长度为 2 的 <code>Cell[]</code> 数组，利用每个线程自带的探针哈希值（<code>Thread.threadLocalRandomProbe</code>）将不同线程散列到不同 <code>Cell</code> 槽位各自独立 CAS 累加；若某槽位仍持续发生冲突，数组按 2 倍扩容（上限受当前 CPU 核数 <code>NCPU</code> 约束）并重新哈希线程探针，直至热点充分打散。</li>
+<li><strong>消除伪共享（False Sharing）</strong>：即便两个线程更新的是 <code>Cell[0]</code> 和 <code>Cell[1]</code> 两个不同对象，如果它们在堆内存中恰好紧挨着落在<strong>同一条 CPU 缓存行</strong>（通常 64 字节）内，核心 1 修改 <code>Cell[0]</code> 仍会导致核心 2 缓存的 <code>Cell[1]</code> 被迫失效——这就是伪共享。<code>Striped64.Cell</code> 类上标注了 JDK 内部注解 **<code>@jdk.internal.vm.annotation.Contended</code>**，JVM 会自动在对象字段前后插入字节填充（Padding），强制让每个 <code>Cell.value</code> 独占独立缓存行，彻底阻断相邻槽位间的缓存行抖动。</li>
+</ol>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p><code>LongAdder.sum()</code> 的一致性边界</p>
+</strong></div><div class="body"><p>调用 <code>longAdder.sum()</code> 时，实现仅仅依次累加 <code>base</code> 与所有非空 <code>Cell[i].value</code>，<strong>全程不加全局锁</strong>。因此如果在调用 <code>sum()</code> 的同时仍有其他线程并发调用 <code>increment()</code>，<code>sum()</code> 返回的是弱一致性近似快照（并非某个全局精确瞬间值）；在所有写入停止后的静止点，<code>sum()</code> 保证返回精确总和。需要严格原子递增并立即拿到唯一序号（如全局发号器、库存精确扣减）时，必须使用 <code>AtomicLong</code> 而非 <code>LongAdder</code>。</p></div></div>
+
+<h3 id="同步原语与原子计数器选型矩阵"><a href="#同步原语与原子计数器选型矩阵" class="headerlink" title="同步原语与原子计数器选型矩阵"></a>同步原语与原子计数器选型矩阵</h3><table>
+<thead>
+<tr>
+<th>工具 &#x2F; 原语</th>
+<th>可见性</th>
+<th>有序性</th>
+<th>复合原子性</th>
+<th>高写竞争扩展性</th>
+<th>典型适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>volatile</code></td>
+<td>是</td>
+<td>禁特定重排</td>
+<td><strong>否</strong></td>
+<td>无锁（写触发屏障）</td>
+<td>单写多读状态标志、不可变配置引用发布、DCL 单例</td>
+</tr>
+<tr>
+<td><code>AtomicLong</code> &#x2F; <code>AtomicInteger</code></td>
+<td>是</td>
+<td>是</td>
+<td>单变量 CAS 原子</td>
+<td>中（极高并发写时自旋抖动）</td>
+<td>全局唯一 ID 发号器、精确额度扣减、低中并发状态机</td>
+</tr>
+<tr>
+<td><code>LongAdder</code> &#x2F; <code>LongAccumulator</code></td>
+<td>是</td>
+<td>最终一致聚合</td>
+<td>单调累加&#x2F;归约</td>
+<td><strong>极高</strong>（分槽 + 消除伪共享）</td>
+<td>QPS&#x2F;RT 指标打点、监控统计计数器、高频写少读聚合</td>
+</tr>
+<tr>
+<td><code>synchronized</code> &#x2F; <code>ReentrantLock</code></td>
+<td>是</td>
+<td>临界区内串行化</td>
+<td><strong>任意多变量复合逻辑</strong></td>
+<td>取决于锁粒度与临界区耗时</td>
+<td>跨多字段强一致不变式、条件等待协作（<code>wait</code>&#x2F;<code>Condition</code>）</td>
+</tr>
+</tbody></table>
+<p>结合前文对内置监视器锁升级（<a href="/wiki/java/java-note-36/">Java笔记36-线程常用方法与同步</a>）、等待唤醒队列（<a href="/wiki/java/java-note-37/">Java笔记37-wait与notify</a>）与 AQS &#x2F; 线程池（<a href="/wiki/java/java-note-38/">Java笔记38-Lock与线程池</a>）的拆解，Java 并发的核心拼图即从硬件缓存一致性一路贯通至应用层并发容器与任务调度。</p>
+</article>
+<div class="article-footer">
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-38/">Java笔记38-Lock与线程池</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-39/">Java笔记39-Bootstrap前端资源准备</a></div></section></div>
+
+
+
+
+<footer class="page-footer site-public-stats footnote">
+  <hr>
+  <div class="site-public-stats__inner">
+    <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
+    <p class="meta-line meta-line--accent">
+      运营 <strong>1,058</strong> 天
+      
+        <span class="sep">·</span>
+        始于 2024-01-24
+      
+    </p>
+    <p class="meta-line">
+      共收录 <strong>175</strong> 篇公开文章
+      <span class="sep">·</span>
+      累计 <strong>317,842</strong> 字
+    </p>
+  </div>
+</footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A1%AC%E4%BB%B6%E4%BC%98%E5%8C%96%E4%B8%8E-Java-%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B%EF%BC%88JMM%EF%BC%89%E6%8A%BD%E8%B1%A1"><span class="toc-text">硬件优化与 Java 内存模型（JMM）抽象</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B9%B6%E5%8F%91%E4%B8%89%E5%A4%A7%E6%A0%B9%E6%BA%90%E9%97%AE%E9%A2%98%EF%BC%9A%E5%8F%AF%E8%A7%81%E6%80%A7%E3%80%81%E6%9C%89%E5%BA%8F%E6%80%A7%E4%B8%8E%E5%8E%9F%E5%AD%90%E6%80%A7"><span class="toc-text">并发三大根源问题：可见性、有序性与原子性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%BB%E5%86%85%E5%AD%98%E4%B8%8E%E5%B7%A5%E4%BD%9C%E5%86%85%E5%AD%98%E6%8A%BD%E8%B1%A1%E6%A8%A1%E5%9E%8B"><span class="toc-text">主内存与工作内存抽象模型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#happens-before-%E5%81%8F%E5%BA%8F%E8%A7%84%E5%88%99%E4%B8%8E%E5%8F%AF%E8%A7%81%E6%80%A7%E4%BC%A0%E9%80%92"><span class="toc-text">happens-before 偏序规则与可见性传递</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%AD%E6%9D%A1%E6%A0%B8%E5%BF%83-happens-before-%E8%A7%84%E5%88%99"><span class="toc-text">六条核心 happens-before 规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%A9%E7%94%A8%E4%BC%A0%E9%80%92%E6%80%A7%E5%BB%BA%E7%AB%8B%E6%97%A0%E9%94%81%E5%AE%89%E5%85%A8%E5%8F%91%E5%B8%83"><span class="toc-text">利用传递性建立无锁安全发布</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#volatile-%E7%9A%84%E5%86%85%E5%AD%98%E8%AF%AD%E4%B9%89%EF%BC%9A%E5%8F%AF%E8%A7%81%E6%80%A7%E3%80%81%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C%E4%B8%8E%E9%9D%9E%E5%8E%9F%E5%AD%90%E8%BE%B9%E7%95%8C"><span class="toc-text">volatile 的内存语义：可见性、内存屏障与非原子边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#JMM-%E5%86%85%E5%AD%98%E5%B1%8F%E9%9A%9C%E6%8F%92%E5%85%A5%E7%AD%96%E7%95%A5"><span class="toc-text">JMM 内存屏障插入策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8C%E9%87%8D%E6%A3%80%E6%9F%A5%E9%94%81%E5%AE%9A%EF%BC%88DCL%EF%BC%89%E5%8D%95%E4%BE%8B%E4%B8%8E%E9%83%A8%E5%88%86%E6%9E%84%E9%80%A0%E5%AF%B9%E8%B1%A1%E9%80%83%E9%80%B8"><span class="toc-text">双重检查锁定（DCL）单例与部分构造对象逃逸</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#volatile-%E6%97%A0%E6%B3%95%E4%BF%9D%E8%AF%81%E5%A4%8D%E5%90%88%E6%93%8D%E4%BD%9C%E5%8E%9F%E5%AD%90%E6%80%A7"><span class="toc-text">volatile 无法保证复合操作原子性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#CAS-%E6%97%A0%E9%94%81%E5%B9%B6%E5%8F%91%E4%B8%8E%E5%8E%9F%E5%AD%90%E7%B1%BB%E4%BD%93%E7%B3%BB"><span class="toc-text">CAS 无锁并发与原子类体系</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#CAS-%E5%BA%95%E5%B1%82%E6%8C%87%E4%BB%A4%E4%B8%8E%E5%B8%B8%E7%94%A8%E5%8E%9F%E5%AD%90%E7%B1%BB"><span class="toc-text">CAS 底层指令与常用原子类</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ABA-%E9%97%AE%E9%A2%98%E4%B8%8E-AtomicStampedReference-%E7%89%88%E6%9C%AC%E6%88%B3%E6%96%B9%E6%A1%88"><span class="toc-text">ABA 问题与 AtomicStampedReference 版本戳方案</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E5%B9%B6%E5%8F%91%E8%87%AA%E6%97%8B%E5%BC%80%E9%94%80%E4%B8%8E%E5%A4%9A%E5%8F%98%E9%87%8F%E5%8E%9F%E5%AD%90%E6%80%A7%E5%B1%80%E9%99%90"><span class="toc-text">高并发自旋开销与多变量原子性局限</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AB%98%E7%AB%9E%E4%BA%89%E8%AE%A1%E6%95%B0%E6%9E%B6%E6%9E%84%EF%BC%9ALongAdder-%E5%88%86%E6%AE%B5%E7%B4%AF%E5%8A%A0%E4%B8%8E%E4%BC%AA%E5%85%B1%E4%BA%AB%E6%B6%88%E9%99%A4"><span class="toc-text">高竞争计数架构：LongAdder 分段累加与伪共享消除</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Striped64-%E5%88%86%E6%A7%BD%E8%AE%BE%E8%AE%A1%E4%B8%8E-Contended-%E7%BC%93%E5%AD%98%E8%A1%8C%E5%A1%AB%E5%85%85"><span class="toc-text">Striped64 分槽设计与 @Contended 缓存行填充</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%8C%E6%AD%A5%E5%8E%9F%E8%AF%AD%E4%B8%8E%E5%8E%9F%E5%AD%90%E8%AE%A1%E6%95%B0%E5%99%A8%E9%80%89%E5%9E%8B%E7%9F%A9%E9%98%B5"><span class="toc-text">同步原语与原子计数器选型矩阵</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only mobile-theme-toggle mobile' aria-label='切换浅色、深色或跟随系统主题' title='切换浅色、深色或跟随系统主题' onclick='switchTheme()'>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":"wxi7641.github.io","officialHosts":["localhost","wxi7641.github.io"],"encoded":"d3hpNzY0MS5naXRodWIuaW8="};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":["404.html"],"codeblock":false,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `https://gcore.jsdelivr.net/npm/jquery@3.7/dist/jquery.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+<script src="/js/site-experience.js" defer></script>
+</div></body></html>

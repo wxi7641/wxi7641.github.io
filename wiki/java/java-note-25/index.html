@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记25-LinkedList与Vector - Wxi's Blog</title>
 
   
-    <meta name="description" content="LinkedList 和 Vector 都实现 List，但前者采用双向链表，后者是早期的同步动态数组。选择实现时应看访问方式和并发模型，而不是只看接口名称。 LinkedList 的链式结构链表节点保存元素以及前后节点引用。按下标定位需要从链表一端逐个移动，因此 get(index) 是 O(n)；已知节点位置后的插入和删除可以更新相邻引用完成。 1234Deque&lt;String&gt;">
+    <meta name="description" content="LinkedList 双向链表节点内存开销与折半寻址、同时实现 List 与 Deque 时为何栈和队列优先选用 ArrayDeque，以及 Vector 与 Stack 的遗留锁陷阱。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记25-LinkedList与Vector">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-25/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="LinkedList 和 Vector 都实现 List，但前者采用双向链表，后者是早期的同步动态数组。选择实现时应看访问方式和并发模型，而不是只看接口名称。 LinkedList 的链式结构链表节点保存元素以及前后节点引用。按下标定位需要从链表一端逐个移动，因此 get(index) 是 O(n)；已知节点位置后的插入和删除可以更新相邻引用完成。 1234Deque&lt;String&gt;">
+<meta property="og:description" content="LinkedList 双向链表节点内存开销与折半寻址、同时实现 List 与 Deque 时为何栈和队列优先选用 ArrayDeque，以及 Vector 与 Stack 的遗留锁陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-05-08T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-05-08T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="集合">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Java集合">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-25/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记25-LinkedList与Vector","description":"LinkedList 和 Vector 都实现 List，但前者采用双向链表，后者是早期的同步动态数组。选择实现时应看访问方式和并发模型，而不是只看接口名称。\nLinkedList 的链式结构链表节点保存元素以及前后节点引用。按下标定位需要从链表一端逐个移动，因此 get(index) 是 O(n)；已知节点位置后的插入和删除可以更新相邻引用完成。\n1234Deque&lt;String&g...","url":"https://wxi7641.github.io/wiki/java/java-note-25/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-25/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记25-LinkedList与Vector","description":"LinkedList 双向链表节点内存开销与折半寻址、同时实现 List 与 Deque 时为何栈和队列优先选用 ArrayDeque，以及 Vector 与 Stack 的遗留锁陷阱。","url":"https://wxi7641.github.io/wiki/java/java-note-25/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link active" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link active" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-08">2024-05-08</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-08T00:00:00.000Z">2024-05-08</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,21 +103,116 @@
     
   </div>
   </div>
-<article class="md-text content"><p><code>LinkedList</code> 和 <code>Vector</code> 都实现 <code>List</code>，但前者采用双向链表，后者是早期的同步动态数组。选择实现时应看访问方式和并发模型，而不是只看接口名称。</p>
-<h2 id="LinkedList-的链式结构"><a href="#LinkedList-的链式结构" class="headerlink" title="LinkedList 的链式结构"></a><code>LinkedList</code> 的链式结构</h2><p>链表节点保存元素以及前后节点引用。按下标定位需要从链表一端逐个移动，因此 <code>get(index)</code> 是 <code>O(n)</code>；已知节点位置后的插入和删除可以更新相邻引用完成。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Deque&lt;String&gt; queue = <span class="keyword">new</span> <span class="title class_">LinkedList</span>&lt;&gt;();</span><br><span class="line">queue.addLast(<span class="string">&quot;A&quot;</span>);</span><br><span class="line">queue.addLast(<span class="string">&quot;B&quot;</span>);</span><br><span class="line"><span class="type">String</span> <span class="variable">first</span> <span class="operator">=</span> queue.removeFirst();</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p><code>LinkedList</code> 与 <code>Vector</code> 均实现 <code>List</code> 接口，但底层结构与历史定位截然不同：<code>LinkedList</code> 是非线程安全的双向链表，同时承担 <code>Deque</code> 契约；<code>Vector</code> 是 JDK 1.0 遗留的粗粒度同步动态数组。理解两者的节点内存模型、缓存访问特征与锁粒度局限，才能在现代 Java 代码中准确划定它们的使用边界。</p>
+<h2 id="LinkedList-的双向链表布局与堆内存开销"><a href="#LinkedList-的双向链表布局与堆内存开销" class="headerlink" title="LinkedList 的双向链表布局与堆内存开销"></a><code>LinkedList</code> 的双向链表布局与堆内存开销</h2><p>OpenJDK 中的 <code>LinkedList&lt;E&gt;</code> 不维护连续数组，而是仅持有三个实例字段：<code>transient int size</code>、<code>transient Node&lt;E&gt; first</code> 与 <code>transient Node&lt;E&gt; last</code>。每个存入的元素都被包裹在一个静态内部节点对象 <code>Node&lt;E&gt;</code> 中，通过 <code>prev</code> 与 <code>next</code> 指针串联成双向链表：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">LinkedList 实例</span><br><span class="line">├─ size  = 3</span><br><span class="line">├─ first ──┐                                              ┌── last</span><br><span class="line">└──────────┼──────────────────────────────────────────────┼─────────────┐</span><br><span class="line">           ▼                                              │             ▼</span><br><span class="line">┌─────────────────────┐      ┌─────────────────────┐      │  ┌─────────────────────┐</span><br><span class="line">│ Node #0             │      │ Node #1             │      │  │ Node #2             │</span><br><span class="line">│ prev = null         │◄─────│ prev                │◄─────┼──│ prev                │</span><br><span class="line">│ item ──▶ &quot;Alice&quot;    │      │ item ──▶ &quot;Bob&quot;      │      │  │ item ──▶ &quot;Carol&quot;    │</span><br><span class="line">│ next ───────────────┼─────▶│ next ───────────────┼──────┴─▶│ next = null         │</span><br><span class="line">└─────────────────────┘      └─────────────────────┘         └─────────────────────┘</span><br></pre></td></tr></table></figure>
 
-<p><code>LinkedList</code> 同时实现 <code>Deque</code>，作为队列或双端队列使用时，首尾操作比反复按下标访问更符合其结构。</p>
-<h2 id="Vector-的历史位置"><a href="#Vector-的历史位置" class="headerlink" title="Vector 的历史位置"></a><code>Vector</code> 的历史位置</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">List&lt;String&gt; values = <span class="keyword">new</span> <span class="title class_">Vector</span>&lt;&gt;();</span><br><span class="line">values.add(<span class="string">&quot;A&quot;</span>);</span><br><span class="line">values.add(<span class="string">&quot;B&quot;</span>);</span><br></pre></td></tr></table></figure>
+<h3 id="节点结构与单元素内存占用"><a href="#节点结构与单元素内存占用" class="headerlink" title="节点结构与单元素内存占用"></a>节点结构与单元素内存占用</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">Node</span>&lt;E&gt; &#123;</span><br><span class="line">    E item;</span><br><span class="line">    Node&lt;E&gt; next;</span><br><span class="line">    Node&lt;E&gt; prev;</span><br><span class="line"></span><br><span class="line">    Node(Node&lt;E&gt; prev, E element, Node&lt;E&gt; next) &#123;</span><br><span class="line">        <span class="built_in">this</span>.item = element;</span><br><span class="line">        <span class="built_in">this</span>.next = next;</span><br><span class="line">        <span class="built_in">this</span>.prev = prev;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p><code>Vector</code> 与 <code>ArrayList</code> 都使用可扩容数组，但 <code>Vector</code> 的多数公开方法使用同步。单个方法同步不能自动保证“先检查再修改”等复合操作的原子性。</p>
-<p>新代码通常使用：</p>
+<p>单看容器自身带来的额外堆开销（不含业务元素对象本身），在 64 位 HotSpot JVM 上每个 <code>Node&lt;E&gt;</code> 都是一次独立对象分配：</p>
 <ul>
-<li>单线程或外部同步场景：<code>ArrayList</code></li>
-<li>读多写少的并发快照：<code>CopyOnWriteArrayList</code></li>
-<li>需要队列语义的并发场景：<code>BlockingQueue</code> 等并发容器</li>
+<li><strong>默认开启指针压缩（Compressed OOPs，堆 <code>&lt; 32 GB</code>）</strong>：12 字节对象头（8 字节 Mark Word + 4 字节 Klass 指针）+ 3 个对象引用字段（<code>item</code>&#x2F;<code>next</code>&#x2F;<code>prev</code> 各 4 字节）&#x3D; <strong>24 字节</strong>（恰好 8 字节对齐）。</li>
+<li><strong>关闭类指针压缩但保留对象指针压缩</strong>：16 字节对象头 + 12 字节引用字段 &#x3D; 28 字节，按 8 字节对齐填充后占 <strong>32 字节</strong>。</li>
+<li><strong>关闭指针压缩（大堆 <code>&gt;= 32 GB</code>）</strong>：16 字节对象头 + 3 × 8 字节引用字段 &#x3D; <strong>40 字节</strong>。</li>
 </ul>
-<p>具体容器应根据读写比例、元素数量和一致性要求选择，不能把 <code>Vector</code> 简化为通用线程安全替代品。</p>
+<p>相比之下，<code>ArrayList</code> 的连续数组每保存一个元素仅消耗 4 字节（开启压缩指针）或 8 字节的引用槽位。<code>LinkedList</code> 的单元素容器内存开销高出 5 至 6 倍，且在高频插入与删除场景下会持续产生大量短命 <code>Node</code> 包装对象，加大年轻代 GC 的分配与扫描压力。</p>
+<h3 id="折半定位-node-int-index-与-O-n-复杂度"><a href="#折半定位-node-int-index-与-O-n-复杂度" class="headerlink" title="折半定位 node(int index) 与 O(n) 复杂度"></a>折半定位 <code>node(int index)</code> 与 <code>O(n)</code> 复杂度</h3><p><code>LinkedList</code> 未实现 <code>RandomAccess</code>，所有按下标访问的操作（<code>get(index)</code>、<code>set(index, e)</code>、<code>add(index, e)</code>、<code>remove(index)</code>）都必须先调用内部方法 <code>node(int index)</code> 寻找目标节点：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">Node&lt;E&gt; <span class="title function_">node</span><span class="params">(<span class="type">int</span> index)</span> &#123;</span><br><span class="line">    <span class="keyword">if</span> (index &lt; (size &gt;&gt; <span class="number">1</span>)) &#123;</span><br><span class="line">        Node&lt;E&gt; x = first;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; index; i++) &#123;</span><br><span class="line">            x = x.next;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> x;</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        Node&lt;E&gt; x = last;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> size - <span class="number">1</span>; i &gt; index; i--) &#123;</span><br><span class="line">            x = x.prev;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> x;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>源码通过 <code>index &lt; (size &gt;&gt; 1)</code> 判断下标位于前半段还是后半段，分别从 <code>first</code> 向后或从 <code>last</code> 向前遍历。这种折半策略把最坏步数从 <code>n</code> 缩减到 <code>n / 2</code>，但渐近复杂度依然是 **<code>O(n)</code>**。由此带来两项直接推论：</p>
+<ol>
+<li>**按下标循环遍历退化为 <code>O(n^2)</code>**：对 <code>LinkedList</code> 执行 <code>for (int i = 0; i &lt; list.size(); i++) list.get(i)</code>，每轮都从端点重新走链表，总步数约 <code>n^2 / 4</code>。遍历 <code>LinkedList</code> 必须使用迭代器（<code>for-each</code> &#x2F; <code>Iterator</code> &#x2F; <code>ListIterator</code>）。</li>
+<li><strong>中间插入并不免费</strong>：<code>add(index, e)</code> 虽然修改前后指针只需 <code>O(1)</code>，但定位到 <code>index</code> 节点本身已是 <code>O(n)</code>。只有在<strong>已经持有指向目标位置的 <code>ListIterator</code></strong> 并就地调用 <code>iterator.add()</code> &#x2F; <code>iterator.remove()</code>，或者仅做首尾操作时，才满足 <code>O(1)</code> 复杂度。</li>
+</ol>
+<h2 id="List-与-Deque-双重角色及-ArrayDeque-优势"><a href="#List-与-Deque-双重角色及-ArrayDeque-优势" class="headerlink" title="List 与 Deque 双重角色及 ArrayDeque 优势"></a><code>List</code> 与 <code>Deque</code> 双重角色及 <code>ArrayDeque</code> 优势</h2><p><code>LinkedList</code> 同时实现了 <code>List&lt;E&gt;</code> 与 <code>Deque&lt;E&gt;</code>（双端队列，继承自 <code>Queue&lt;E&gt;</code>），因此既能当列表用，也能作为 FIFO 队列或 LIFO 栈使用：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// Deque 推荐以队列/栈契约声明，避免暴露无关的 List 下标方法</span></span><br><span class="line">Deque&lt;String&gt; queue = <span class="keyword">new</span> <span class="title class_">ArrayDeque</span>&lt;&gt;();</span><br><span class="line">queue.offerLast(<span class="string">&quot;task-1&quot;</span>);      <span class="comment">// 队尾入队，容量受限时返回 false（无界队列返回 true）</span></span><br><span class="line">queue.offerLast(<span class="string">&quot;task-2&quot;</span>);</span><br><span class="line"><span class="type">String</span> <span class="variable">next</span> <span class="operator">=</span> queue.pollFirst(); <span class="comment">// 队头出队，空队列返回 null</span></span><br><span class="line"></span><br><span class="line">Deque&lt;String&gt; stack = <span class="keyword">new</span> <span class="title class_">ArrayDeque</span>&lt;&gt;();</span><br><span class="line">stack.push(<span class="string">&quot;frame-1&quot;</span>);          <span class="comment">// 等价于 addFirst</span></span><br><span class="line">stack.push(<span class="string">&quot;frame-2&quot;</span>);</span><br><span class="line"><span class="type">String</span> <span class="variable">top</span> <span class="operator">=</span> stack.pop();       <span class="comment">// 等价于 removeFirst，空栈抛出 NoSuchElementException</span></span><br></pre></td></tr></table></figure>
+
+<p>在仅需<strong>栈（LIFO）或队列（FIFO）</strong>语义的单线程场景中，自 Java 6 起引入的 <code>ArrayDeque</code> 全面优于 <code>LinkedList</code>（也是 OpenJDK Javadoc 明确推荐的栈&#x2F;队列默认实现）。</p>
+<h3 id="ArrayDeque-在缓存局部性与-GC-压力上的结构优势"><a href="#ArrayDeque-在缓存局部性与-GC-压力上的结构优势" class="headerlink" title="ArrayDeque 在缓存局部性与 GC 压力上的结构优势"></a><code>ArrayDeque</code> 在缓存局部性与 GC 压力上的结构优势</h3><p><code>ArrayDeque</code> 底层使用<strong>循环数组（circular array）</strong>搭配 <code>head</code>、<code>tail</code> 双下标指针（JDK 8 中数组长度恒为 2 的幂并用 <code>(head - 1) &amp; (elements.length - 1)</code> 按位取模，JDK 11+ 通过 <code>dec</code>&#x2F;<code>inc</code> 环绕下标，扩容时批量复制并拉直数组）。与 <code>LinkedList</code> 对比，其工程优势来自硬件与内存分配两个层面：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th><code>ArrayDeque</code>（循环数组）</th>
+<th><code>LinkedList</code>（双向链表）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU 缓存局部性</td>
+<td>相邻元素紧邻排布，单条 64 字节缓存行可一次载入多达 16 个压缩引用，顺序出队几乎零缓存未命中</td>
+<td><code>Node</code> 分散在堆内存各处，每次 <code>x = x.next</code> 都触发指针追踪（pointer chasing）与频繁 L1&#x2F;L2 缓存缺失</td>
+</tr>
+<tr>
+<td>每次入队&#x2F;出队内存分配</td>
+<td>直接复用数组槽位，稳态下<strong>零对象分配</strong>，几乎无 GC 负担</td>
+<td>每次入队新建 <code>Node</code>、每次出队丢弃 <code>Node</code>，高频队列下持续制造年轻代垃圾</td>
+</tr>
+<tr>
+<td>单元素额外空间</td>
+<td>4–8 字节槽位 + 扩容预留槽位</td>
+<td>24–40 字节独立节点对象</td>
+</tr>
+<tr>
+<td><code>null</code> 元素约束</td>
+<td>**禁止 <code>null</code>**（<code>poll()</code>&#x2F;<code>peek()</code> 用 <code>null</code> 明确表示队列为空，避免歧义）</td>
+<td>允许 <code>null</code>（在队列场景中反而导致 <code>poll()</code> 返回 <code>null</code> 含义模糊）</td>
+</tr>
+<tr>
+<td>扩容停顿</td>
+<td>均摊 <code>O(1)</code>，满容时偶尔触发一次数组复制</td>
+<td>单次首尾增删严格 <code>O(1)</code>，无数组扩容毛刺</td>
+</tr>
+</tbody></table>
+<p>因此，除非业务极罕见地同时需要“队列操作 + <code>List</code> 视图 + 允许 <code>null</code> 元素”或需要严格规避扩容复制毛刺，否则栈与普通队列一律首选 <code>ArrayDeque</code>。</p>
+<h2 id="Vector-与-Stack-的遗留同步模型与竞态边界"><a href="#Vector-与-Stack-的遗留同步模型与竞态边界" class="headerlink" title="Vector 与 Stack 的遗留同步模型与竞态边界"></a><code>Vector</code> 与 <code>Stack</code> 的遗留同步模型与竞态边界</h2><p><code>Vector</code> 与其子类 <code>Stack</code> 诞生于 JDK 1.0（早于 JDK 1.2 集合框架与 JDK 5 的 <code>java.util.concurrent</code>），保留至今仅用于向后兼容遗留代码。</p>
+<h3 id="粗粒度方法锁与-2-倍扩容策略"><a href="#粗粒度方法锁与-2-倍扩容策略" class="headerlink" title="粗粒度方法锁与 2 倍扩容策略"></a>粗粒度方法锁与 <code>2</code> 倍扩容策略</h3><p><code>Vector</code> 底层与 <code>ArrayList</code> 一样是 <code>Object[] elementData</code>，默认初始容量为 <code>10</code>，但存在两项标志性差异：</p>
+<ol>
+<li><strong>默认 <code>2</code> 倍扩容</strong>：若构造时未指定正数 <code>capacityIncrement</code>，扩容新容量为 <code>oldCapacity * 2</code>（<code>ArrayList</code> 为 <code>1.5</code> 倍），大列表场景下浪费更多未用堆空间。</li>
+<li><strong>所有公开方法加 <code>synchronized</code> 锁</strong>：<code>get()</code>、<code>set()</code>、<code>add()</code>、<code>remove()</code>、<code>size()</code>、<code>contains()</code> 全部修饰了 <code>synchronized</code>，锁对象统一为当前实例 <code>this</code>。不仅单线程场景白白付出同步开销，多线程只读并发也会在 <code>this</code> 监视器上完全串行化，吞吐量急剧下降。</li>
+</ol>
+<h3 id="复合操作非原子性与-Stack-的继承缺陷"><a href="#复合操作非原子性与-Stack-的继承缺陷" class="headerlink" title="复合操作非原子性与 Stack 的继承缺陷"></a>复合操作非原子性与 <code>Stack</code> 的继承缺陷</h3><p>方法级 <code>synchronized</code> 仅保证单次调用不破坏 <code>elementData</code> 与 <code>elementCount</code> 的内部一致性，<strong>无法保证由多步调用组成的复合逻辑（check-then-act）线程安全</strong>：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例 1：先检查长度再读取 —— 两次调用之间锁已释放，其他线程可能已删除末尾元素</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> &lt;E&gt; E <span class="title function_">getLastUnsafe</span><span class="params">(Vector&lt;E&gt; vector)</span> &#123;</span><br><span class="line">    <span class="type">int</span> <span class="variable">lastIndex</span> <span class="operator">=</span> vector.size() - <span class="number">1</span>;       <span class="comment">// 获取锁 -&gt; 读 size -&gt; 释放锁</span></span><br><span class="line">    <span class="keyword">return</span> vector.get(lastIndex);            <span class="comment">// 若此时被其他线程 remove，抛出 ArrayIndexOutOfBoundsException</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 反例 2：先判存在再写入 —— 两个线程同时看到 contains == false，写入重复元素</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> &lt;E&gt; <span class="keyword">void</span> <span class="title function_">putIfAbsentUnsafe</span><span class="params">(Vector&lt;E&gt; vector, E item)</span> &#123;</span><br><span class="line">    <span class="keyword">if</span> (!vector.contains(item)) &#123;            <span class="comment">// 获取锁并释放</span></span><br><span class="line">        vector.add(item);                    <span class="comment">// 竞态窗口，可能重复插入</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>此外，遍历 <code>Vector</code> 时若不手动在外层加 <code>synchronized (vector)</code>，并发写入依然会触发 fail-fast 的 <code>ConcurrentModificationException</code>。一旦调用方为了复合安全与迭代安全不得不自行加外层锁，<code>Vector</code> 内部每一处方法锁就变成了彻底冗余的性能包袱。</p>
+<p><code>Stack&lt;E&gt;</code> 的问题更为突出：它直接 <code>extends Vector&lt;E&gt;</code>，不仅继承了全部粗粒度同步锁，还把 <code>Vector</code> 的随机下标插入与删除方法（<code>add(index, e)</code>、<code>remove(index)</code>、<code>get(index)</code>）全部暴露给调用方，直接破坏了“后进先出（LIFO）”的栈抽象契约。OpenJDK 官方文档明确建议用 <code>Deque&lt;E&gt; stack = new ArrayDeque&lt;&gt;()</code> 替代 <code>Stack&lt;E&gt;</code>。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p><code>Vector</code> 与 <code>Stack</code> 的工程禁用原则</p>
+</strong></div><div class="body"><p>在新编写的业务代码与基础组件中，不应再引入 <code>Vector</code>、<code>Stack</code> 或旧式 <code>Enumeration</code> 接口。单线程直接采用 <code>ArrayList</code> &#x2F; <code>ArrayDeque</code>；多线程场景应根据读写比例与阻塞语义，显式选择 <code>java.util.concurrent</code> 下的并发容器或受控的显式锁边界。</p></div></div>
+
+<h2 id="现代替代容器选型速查"><a href="#现代替代容器选型速查" class="headerlink" title="现代替代容器选型速查"></a>现代替代容器选型速查</h2><table>
+<thead>
+<tr>
+<th>遗留或误用写法</th>
+<th>推荐现代替代</th>
+<th>替换收益</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>new Vector&lt;&gt;()</code>（单线程）</td>
+<td><code>new ArrayList&lt;&gt;()</code></td>
+<td>消除无意义的监视器锁开销，<code>1.5</code> 倍扩容更省内存</td>
+</tr>
+<tr>
+<td><code>new Vector&lt;&gt;()</code>（读极多写极少的并发列表）</td>
+<td><code>new CopyOnWriteArrayList&lt;&gt;()</code></td>
+<td>读操作完全无锁、快照迭代不抛 <code>ConcurrentModificationException</code></td>
+</tr>
+<tr>
+<td><code>new Stack&lt;&gt;()</code></td>
+<td><code>Deque&lt;E&gt; s = new ArrayDeque&lt;&gt;()</code></td>
+<td>严格约束栈接口契约、无方法锁开销、连续数组缓存友好</td>
+</tr>
+<tr>
+<td><code>new LinkedList&lt;&gt;()</code>（单线程 FIFO 队列）</td>
+<td><code>Deque&lt;E&gt; q = new ArrayDeque&lt;&gt;()</code></td>
+<td>零节点包装分配、L1&#x2F;L2 缓存局部性优异、内存占用低 5 倍以上</td>
+</tr>
+<tr>
+<td><code>new LinkedList&lt;&gt;()</code>（多线程生产者-消费者）</td>
+<td><code>ArrayBlockingQueue</code> &#x2F; <code>LinkedBlockingQueue</code> &#x2F; <code>ConcurrentLinkedQueue</code></td>
+<td>原生并发安全，支持有界背压、阻塞等待与无锁 CAS 队列</td>
+</tr>
+</tbody></table>
+<p>关于 <code>ArrayList</code>、<code>LinkedList</code>、<code>Vector</code>、<code>ArrayDeque</code> 与 <code>CopyOnWriteArrayList</code> 在硬件缓存行为、内存开销与并发权衡上的系统横评，见 <a href="/wiki/java/java-note-26/">Java笔记26-ArrayList、LinkedList与Vector对比</a>。</p>
 </article>
 <div class="article-footer">
 
@@ -131,28 +228,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#LinkedList-%E7%9A%84%E9%93%BE%E5%BC%8F%E7%BB%93%E6%9E%84"><span class="toc-text">LinkedList 的链式结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Vector-%E7%9A%84%E5%8E%86%E5%8F%B2%E4%BD%8D%E7%BD%AE"><span class="toc-text">Vector 的历史位置</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#LinkedList-%E7%9A%84%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8%E5%B8%83%E5%B1%80%E4%B8%8E%E5%A0%86%E5%86%85%E5%AD%98%E5%BC%80%E9%94%80"><span class="toc-text">LinkedList 的双向链表布局与堆内存开销</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%8A%82%E7%82%B9%E7%BB%93%E6%9E%84%E4%B8%8E%E5%8D%95%E5%85%83%E7%B4%A0%E5%86%85%E5%AD%98%E5%8D%A0%E7%94%A8"><span class="toc-text">节点结构与单元素内存占用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%98%E5%8D%8A%E5%AE%9A%E4%BD%8D-node-int-index-%E4%B8%8E-O-n-%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="toc-text">折半定位 node(int index) 与 O(n) 复杂度</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#List-%E4%B8%8E-Deque-%E5%8F%8C%E9%87%8D%E8%A7%92%E8%89%B2%E5%8F%8A-ArrayDeque-%E4%BC%98%E5%8A%BF"><span class="toc-text">List 与 Deque 双重角色及 ArrayDeque 优势</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ArrayDeque-%E5%9C%A8%E7%BC%93%E5%AD%98%E5%B1%80%E9%83%A8%E6%80%A7%E4%B8%8E-GC-%E5%8E%8B%E5%8A%9B%E4%B8%8A%E7%9A%84%E7%BB%93%E6%9E%84%E4%BC%98%E5%8A%BF"><span class="toc-text">ArrayDeque 在缓存局部性与 GC 压力上的结构优势</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Vector-%E4%B8%8E-Stack-%E7%9A%84%E9%81%97%E7%95%99%E5%90%8C%E6%AD%A5%E6%A8%A1%E5%9E%8B%E4%B8%8E%E7%AB%9E%E6%80%81%E8%BE%B9%E7%95%8C"><span class="toc-text">Vector 与 Stack 的遗留同步模型与竞态边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B2%97%E7%B2%92%E5%BA%A6%E6%96%B9%E6%B3%95%E9%94%81%E4%B8%8E-2-%E5%80%8D%E6%89%A9%E5%AE%B9%E7%AD%96%E7%95%A5"><span class="toc-text">粗粒度方法锁与 2 倍扩容策略</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%8D%E5%90%88%E6%93%8D%E4%BD%9C%E9%9D%9E%E5%8E%9F%E5%AD%90%E6%80%A7%E4%B8%8E-Stack-%E7%9A%84%E7%BB%A7%E6%89%BF%E7%BC%BA%E9%99%B7"><span class="toc-text">复合操作非原子性与 Stack 的继承缺陷</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%B0%E4%BB%A3%E6%9B%BF%E4%BB%A3%E5%AE%B9%E5%99%A8%E9%80%89%E5%9E%8B%E9%80%9F%E6%9F%A5"><span class="toc-text">现代替代容器选型速查</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -774,144 +869,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

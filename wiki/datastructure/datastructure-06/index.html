@@ -20,30 +20,29 @@
   <title>数据结构：内存局部性、栈、队列与双端队列 - Wxi's Blog</title>
 
   
-    <meta name="description" content="记录内存布局对缓存访问的影响，以及栈、队列、环形数组和双端队列的基本实现。">
+    <meta name="description" content="分析时间与空间局部性及矩阵按行遍历，深入栈帧与单调栈、环形数组队列位掩码优化、分段双端队列实现及标准库容器选型。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="内存局部性、栈、队列与双端队列">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/datastructure/datastructure-06/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="记录内存布局对缓存访问的影响，以及栈、队列、环形数组和双端队列的基本实现。">
+<meta property="og:description" content="分析时间与空间局部性及矩阵按行遍历，深入栈帧与单调栈、环形数组队列位掩码优化、分段双端队列实现及标准库容器选型。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2025-02-06T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-07-15T16:00:00.000Z">
+<meta property="article:modified_time" content="2025-02-06T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="数据结构">
-<meta property="article:tag" content="内存与缓存">
-<meta property="article:tag" content="栈">
-<meta property="article:tag" content="队列">
-<meta property="article:tag" content="双端队列">
+<meta property="article:tag" content="线性结构">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,,,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -55,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-06/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"内存局部性、栈、队列与双端队列","description":"记录内存布局对缓存访问的影响，以及栈、队列、环形数组和双端队列的基本实现。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-06/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-06/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"内存局部性、栈、队列与双端队列","description":"分析时间与空间局部性及矩阵按行遍历，深入栈帧与单调栈、环形数组队列位掩码优化、分段双端队列实现及标准库容器选型。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-06/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -65,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/datastructure.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -76,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link active" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link active" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-07/"><span class="toc-text">哈希表、冲突解决与动态扩容</span></a><a class="link" href="/wiki/datastructure/datastructure-08/"><span class="toc-text">二叉树遍历、二叉搜索树与堆结构</span></a></div></widget>
 
 
 </div>
@@ -91,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/datastructure/">数据结构</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-02-07">2025-02-07</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-02-06T16:00:00.000Z">2025-02-07</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -104,144 +103,260 @@
     
   </div>
   </div>
-<article class="md-text content"><p>数组和链表的内存布局会影响缓存访问。在线性结构上限制元素插入和删除的位置，又会分别形成栈、队列与双端队列等抽象接口。</p>
-<h2 id="存储层次与缓存局部性"><a href="#存储层次与缓存局部性" class="headerlink" title="存储层次与缓存局部性"></a>存储层次与缓存局部性</h2><p>处理器缓存、主内存和持久化存储在容量、延迟和断电保持能力上不同：</p>
+<article class="md-text content"><p>对数组与链表的访问模式和修改端点施加约束，会得到栈、队列和双端队列三类基础抽象结构。在具体落地这些结构时，除了接口语义，缓存局部性与底层缓冲区的分块策略直接影响吞吐量和内存行为。</p>
+<h2 id="存储层次、缓存局部性与遍历模式"><a href="#存储层次、缓存局部性与遍历模式" class="headerlink" title="存储层次、缓存局部性与遍历模式"></a>存储层次、缓存局部性与遍历模式</h2><p>计算机存储系统围绕容量、成本与访问延迟构成金字塔式层次结构：</p>
 <table>
 <thead>
 <tr>
-<th>层次</th>
-<th>典型用途</th>
-<th>特征</th>
+<th>存储层次</th>
+<th>典型容量级</th>
+<th>相对延迟特征</th>
+<th>持久化能力与管理方式</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>CPU 缓存</td>
-<td>保存近期或邻近访问的数据</td>
-<td>容量小、延迟低，通常由硬件管理</td>
+<td>CPU 寄存器</td>
+<td>数百字节至数 KB</td>
+<td>单周期</td>
+<td>断电丢失，由编译器与硬件调度</td>
 </tr>
 <tr>
-<td>主内存</td>
-<td>保存正在运行的程序和数据</td>
-<td>容量较大，断电后内容丢失</td>
+<td>L1 &#x2F; L2 &#x2F; L3 缓存</td>
+<td>KB 级至数十 MB</td>
+<td>数周期至数十周期</td>
+<td>断电丢失，由硬件按缓存行（64 B）自动管理</td>
 </tr>
 <tr>
-<td>SSD &#x2F; 硬盘</td>
-<td>长期保存程序和文件</td>
-<td>容量大、访问延迟高，断电后保留数据</td>
+<td>主内存（DRAM）</td>
+<td>GB 级至 TB 级</td>
+<td>数百周期</td>
+<td>断电丢失，由操作系统虚拟内存管理</td>
+</tr>
+<tr>
+<td>NVMe SSD &#x2F; 机械硬盘</td>
+<td>百 GB 至数十 TB</td>
+<td>微秒至毫秒级</td>
+<td>断电保留，由文件系统与块设备驱动管理</td>
 </tr>
 </tbody></table>
-<p>CPU 通常以缓存行为单位在缓存和主内存之间传输数据。连续遍历数组会依次访问相邻地址，容易利用空间局部性和硬件预取。链表节点可能分散在不同地址，遍历时需要先读取当前节点才能得到后继地址，缓存命中率通常低于连续数组。</p>
-<p>数组也可能预留未使用容量，链表则要为每个节点保存链接并承担分配器与内存对齐开销。两者的实际空间效率取决于元素大小、容量策略和分配方式，不能只用“连续”或“分散”得出绝对结论。</p>
-<h2 id="栈"><a href="#栈" class="headerlink" title="栈"></a>栈</h2><p>栈（stack）遵循后进先出（LIFO）顺序。插入和删除都发生在栈顶。</p>
+<p>缓存命中率取决于程序对两类局部性的利用程度：</p>
+<ul>
+<li><strong>时间局部性（Temporal Locality）</strong>：刚刚访问过的地址在不久之后很可能再次被访问（例如循环计数器、高频累加变量、热栈顶元素）。</li>
+<li><strong>空间局部性（Spatial Locality）</strong>：访问某个地址后，其物理相邻地址在不久之后很可能被依次访问（例如数组顺序扫描）。</li>
+</ul>
+<h3 id="二维矩阵按行遍历与按列遍历"><a href="#二维矩阵按行遍历与按列遍历" class="headerlink" title="二维矩阵按行遍历与按列遍历"></a>二维矩阵按行遍历与按列遍历</h3><p>C &#x2F; C++ 原生二维数组 <code>matrix[M][N]</code> 在内存中采用<strong>行主序（Row-Major）</strong>展开，第 <code>r</code> 行的所有列元素紧邻排列，紧随其后的是第 <code>r + 1</code> 行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">内存连续分布（假设 M=3, N=4）：</span><br><span class="line">[ (0,0) (0,1) (0,2) (0,3) | (1,0) (1,1) (1,2) (1,3) | (2,0) (2,1) (2,2) (2,3) ]</span><br><span class="line">  -----&gt; 按行遍历：步长 1，顺序扫过同一缓存行，硬件预取器全速生效</span><br><span class="line">  |---- 跳跃 N*sizeof(T) ----&gt; 按列遍历：跨行大步跳跃，每步可能触发一次缓存未命中</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 行主序遍历：内存访问步长为 1，充分利用 64 字节缓存行与硬件预取</span></span><br><span class="line"><span class="function"><span class="type">long</span> <span class="type">long</span> <span class="title">sum_row_major</span><span class="params">(<span class="type">const</span> std::vector&lt;<span class="type">int</span>&gt;&amp; mat, std::<span class="type">size_t</span> rows, std::<span class="type">size_t</span> cols)</span> </span>&#123;</span><br><span class="line">    <span class="type">long</span> <span class="type">long</span> total = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (std::<span class="type">size_t</span> r = <span class="number">0</span>; r &lt; rows; ++r) &#123;</span><br><span class="line">        <span class="type">const</span> std::<span class="type">size_t</span> row_offset = r * cols;</span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> c = <span class="number">0</span>; c &lt; cols; ++c) &#123;</span><br><span class="line">            total += mat[row_offset + c];</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> total;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 列主序遍历：内层循环每次跨过 cols * sizeof(int) 字节，大矩阵下 L1 缓存命中率骤降</span></span><br><span class="line"><span class="function"><span class="type">long</span> <span class="type">long</span> <span class="title">sum_col_major</span><span class="params">(<span class="type">const</span> std::vector&lt;<span class="type">int</span>&gt;&amp; mat, std::<span class="type">size_t</span> rows, std::<span class="type">size_t</span> cols)</span> </span>&#123;</span><br><span class="line">    <span class="type">long</span> <span class="type">long</span> total = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (std::<span class="type">size_t</span> c = <span class="number">0</span>; c &lt; cols; ++c) &#123;</span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> r = <span class="number">0</span>; r &lt; rows; ++r) &#123;</span><br><span class="line">            total += mat[r * cols + c];</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> total;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>当 <code>cols * sizeof(int)</code> 大于 64 字节时，按列遍历每次读取一个 <code>int</code> 都会装载一整条 64 字节缓存行却只消费其中 4 字节，剩余 60 字节在下次回到该行前就可能因缓存容量或组相联冲突被驱逐；若 <code>cols</code> 恰好是较大 2 的幂次，还会触发严重的缓存组冲突未命中（Conflict Miss）。编写矩阵乘法等密集数值循环时，调整循环顺序（例如将 <code>i-j-k</code> 重排为 <code>i-k-j</code>）并辅以分块（Tiling&#x2F;Blocking）即可显著降低缓存未命中率。</p>
+<h2 id="栈：调用栈帧、表达式求值与单调栈"><a href="#栈：调用栈帧、表达式求值与单调栈" class="headerlink" title="栈：调用栈帧、表达式求值与单调栈"></a>栈：调用栈帧、表达式求值与单调栈</h2><p>栈（Stack）是仅允许在一端（栈顶）执行插入与删除的<strong>后进先出（LIFO）</strong>线性结构。</p>
 <table>
 <thead>
 <tr>
 <th>操作</th>
-<th>含义</th>
+<th>语义</th>
 <th align="right">典型复杂度</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>push</code></td>
-<td>向栈顶添加元素</td>
-<td align="right"><code>O(1)</code></td>
+<td>将元素压入栈顶</td>
+<td align="right">均摊 <code>O(1)</code>（数组）&#x2F; 严格 <code>O(1)</code>（链表）</td>
 </tr>
 <tr>
 <td><code>pop</code></td>
-<td>删除栈顶元素</td>
+<td>弹出栈顶元素</td>
 <td align="right"><code>O(1)</code></td>
 </tr>
 <tr>
-<td><code>top</code></td>
+<td><code>top</code> &#x2F; <code>peek</code></td>
 <td>读取栈顶元素</td>
 <td align="right"><code>O(1)</code></td>
 </tr>
 </tbody></table>
-<p>栈可以由链表或动态数组实现。使用链表时通常把头节点作为栈顶；使用动态数组时把数组尾部作为栈顶，从而避免移动其他元素。</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ArrayStack</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; data_;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> data_.<span class="built_in">empty</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        data_.<span class="built_in">push_back</span>(value);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">top</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;stack is empty&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> data_.<span class="built_in">back</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> value = <span class="built_in">top</span>();</span><br><span class="line">        data_.<span class="built_in">pop_back</span>();</span><br><span class="line">        <span class="keyword">return</span> value;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>使用动态数组实现栈时应以数组尾部作为栈顶（避免头部搬移），兼具高缓存局部性与低节点开销：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ArrayStack</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; data_;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> data_.<span class="built_in">empty</span>(); &#125;</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> data_.<span class="built_in">size</span>(); &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123; data_.<span class="built_in">push_back</span>(value); &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">top</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;stack is empty&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> data_.<span class="built_in">back</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> value = <span class="built_in">top</span>();</span><br><span class="line">        data_.<span class="built_in">pop_back</span>();</span><br><span class="line">        <span class="keyword">return</span> value;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
 
-<h2 id="队列"><a href="#队列" class="headerlink" title="队列"></a>队列</h2><p>队列（queue）遵循先进先出（FIFO）顺序。元素从队尾进入，从队首离开。</p>
+<h3 id="运行时调用栈帧"><a href="#运行时调用栈帧" class="headerlink" title="运行时调用栈帧"></a>运行时调用栈帧</h3><p>程序的函数调用机制直接构建在硬件支持的<strong>调用栈（Call Stack）</strong>之上。每次函数调用都会在栈上压入一个栈帧（Stack Frame），返回时立即弹出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">高地址</span><br><span class="line">+--------------------------------------+</span><br><span class="line">|  调用者栈帧 (main)                   |</span><br><span class="line">+--------------------------------------+</span><br><span class="line">|  返回地址 (Return Address)           | &lt;-- 函数返回后 CPU 跳回此处</span><br><span class="line">|  保存的旧帧指针 (Saved RBP / FP)     |</span><br><span class="line">|  局部变量与溢出寄存器                | &lt;-- 被调用函数 foo() 的栈帧</span><br><span class="line">+--------------------------------------+ &lt;-- 当前栈顶指针 (RSP / SP)</span><br><span class="line">低地址（多数架构栈向低地址增长）</span><br></pre></td></tr></table></figure>
+
+<p>线程调用栈空间在创建时固定且有限（常见系统默认值在 1 MB 至 8 MB 之间）。当图遍历、深层树或超长链表采用递归实现时，调用深度过大就会耗尽栈空间引发栈溢出（Stack Overflow）。将递归改写为<strong>堆上动态数组承载的显式栈</strong>，可以把深度上限从数兆字节扩展到整个进程可用堆内存。</p>
+<h3 id="表达式求值与括号匹配"><a href="#表达式求值与括号匹配" class="headerlink" title="表达式求值与括号匹配"></a>表达式求值与括号匹配</h3><p>栈天然匹配嵌套结构与延迟归约：</p>
+<ul>
+<li><strong>括号与标签匹配</strong>：遇左括号入栈，遇右括号检查栈顶是否为对应左括号，最后校验栈是否为空。</li>
+<li><strong>表达式求值</strong>：通过调度场算法（Shunting-Yard）借助运算符栈将中缀表达式（如 <code>3 + 4 * 2</code>）按优先级与结合性转换为逆波兰后缀表达式（<code>3 4 2 * +</code>）；后缀表达式无需括号，单次扫描配合操作数栈即可求值——遇操作数入栈，遇双目运算符弹出右、左两个操作数计算后将结果压回栈顶。</li>
+</ul>
+<h3 id="单调栈模式"><a href="#单调栈模式" class="headerlink" title="单调栈模式"></a>单调栈模式</h3><p><strong>单调栈（Monotonic Stack）</strong>在普通栈基础上维护一条单调不变量：从栈底到栈顶的元素值严格单调递增或单调递减。新元素入栈前，不断弹出破坏单调性的栈顶元素，借此在 <strong><code>O(n)</code></strong> 时间内为序列中每个元素找到左侧或右侧首个更大&#x2F;更小元素。</p>
+<p>以“求数组中每个元素右侧第一个更大元素”为例，维护一个存放下标的单调递减栈：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">next_greater_elements</span><span class="params">(<span class="type">const</span> std::vector&lt;<span class="type">int</span>&gt;&amp; nums)</span> </span>&#123;</span><br><span class="line">    <span class="type">const</span> std::<span class="type">size_t</span> n = nums.<span class="built_in">size</span>();</span><br><span class="line">    <span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">result</span><span class="params">(n, <span class="number">-1</span>)</span></span>;</span><br><span class="line">    std::vector&lt;std::<span class="type">size_t</span>&gt; mono_stack; <span class="comment">// 存储下标，对应 nums 值从栈底到栈顶单调递减</span></span><br><span class="line">    mono_stack.<span class="built_in">reserve</span>(n);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (std::<span class="type">size_t</span> i = <span class="number">0</span>; i &lt; n; ++i) &#123;</span><br><span class="line">        <span class="keyword">while</span> (!mono_stack.<span class="built_in">empty</span>() &amp;&amp; nums[i] &gt; nums[mono_stack.<span class="built_in">back</span>()]) &#123;</span><br><span class="line">            result[mono_stack.<span class="built_in">back</span>()] = nums[i];</span><br><span class="line">            mono_stack.<span class="built_in">pop_back</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        mono_stack.<span class="built_in">push_back</span>(i);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> result;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>尽管代码包含嵌套的 <code>while</code> 循环，每个下标最多只入栈一次、出栈一次，所有操作总计不超过 <code>2n</code> 次，因此时间复杂度严格为 <code>O(n)</code>。同一范式广泛用于柱状图最大矩形面积、每日温度跨度与滑动窗口边界预处理。</p>
+<h2 id="队列与环形数组实现"><a href="#队列与环形数组实现" class="headerlink" title="队列与环形数组实现"></a>队列与环形数组实现</h2><p>队列（Queue）遵循<strong>先进先出（FIFO）</strong>顺序，从队尾入队、从队首出队。</p>
 <table>
 <thead>
 <tr>
 <th>操作</th>
-<th>含义</th>
+<th>语义</th>
 <th align="right">典型复杂度</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>push</code></td>
+<td><code>push</code> &#x2F; <code>enqueue</code></td>
 <td>向队尾添加元素</td>
-<td align="right"><code>O(1)</code></td>
+<td align="right"><code>O(1)</code>（动态扩容时均摊 <code>O(1)</code>）</td>
 </tr>
 <tr>
-<td><code>pop</code></td>
+<td><code>pop</code> &#x2F; <code>dequeue</code></td>
 <td>删除队首元素</td>
 <td align="right"><code>O(1)</code></td>
 </tr>
 <tr>
-<td><code>front</code></td>
+<td><code>front</code> &#x2F; <code>peek</code></td>
 <td>读取队首元素</td>
 <td align="right"><code>O(1)</code></td>
 </tr>
 </tbody></table>
-<p>链式队列同时保存队首和队尾指针。下面的实现沿用前文 <code>ListNode</code>，并在最后一个节点出队后把 <code>rear_</code> 重置为空，避免它继续指向已经释放的节点。</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LinkedQueue</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    ListNode* front_ = <span class="literal">nullptr</span>;</span><br><span class="line">    ListNode* rear_ = <span class="literal">nullptr</span>;</span><br><span class="line">    std::<span class="type">size_t</span> size_ = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    ~<span class="built_in">LinkedQueue</span>() &#123;</span><br><span class="line">        <span class="keyword">while</span> (front_ != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            ListNode* removed = front_;</span><br><span class="line">            front_ = front_-&gt;next;</span><br><span class="line">            <span class="keyword">delete</span> removed;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> size_ == <span class="number">0</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        ListNode* node = <span class="keyword">new</span> <span class="built_in">ListNode</span>(value);</span><br><span class="line">        <span class="keyword">if</span> (rear_ == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            front_ = node;</span><br><span class="line">            rear_ = node;</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            rear_-&gt;next = node;</span><br><span class="line">            rear_ = node;</span><br><span class="line">        &#125;</span><br><span class="line">        ++size_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">front</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;queue is empty&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> front_-&gt;value;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> value = <span class="built_in">front</span>();</span><br><span class="line">        ListNode* removed = front_;</span><br><span class="line">        front_ = front_-&gt;next;</span><br><span class="line">        <span class="keyword">delete</span> removed;</span><br><span class="line">        --size_;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (front_ == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            rear_ = <span class="literal">nullptr</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> value;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<h3 id="链式队列实现"><a href="#链式队列实现" class="headerlink" title="链式队列实现"></a>链式队列实现</h3><p>链式队列同时维护队首指针 <code>front_</code> 与队尾指针 <code>rear_</code>。实现时必须注意两点：一是当最后一个节点出队使 <code>front_</code> 变为空时，必须同步把 <code>rear_</code> 置为 <code>nullptr</code>，防止 <code>rear_</code> 成为悬垂指针；二是明确禁用拷贝或实现深拷贝，防止双释放。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">LinkedQueue</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">Node</span> &#123;</span><br><span class="line">        <span class="type">int</span> value;</span><br><span class="line">        Node* next;</span><br><span class="line">        <span class="function"><span class="keyword">explicit</span> <span class="title">Node</span><span class="params">(<span class="type">int</span> v)</span> : value(v), next(nullptr) &#123;</span>&#125;</span><br><span class="line">    &#125;;</span><br><span class="line"></span><br><span class="line">    Node* front_ = <span class="literal">nullptr</span>;</span><br><span class="line">    Node* rear_ = <span class="literal">nullptr</span>;</span><br><span class="line">    std::<span class="type">size_t</span> size_ = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">LinkedQueue</span>() = <span class="keyword">default</span>;</span><br><span class="line">    <span class="built_in">LinkedQueue</span>(<span class="type">const</span> LinkedQueue&amp;) = <span class="keyword">delete</span>;</span><br><span class="line">    LinkedQueue&amp; <span class="keyword">operator</span>=(<span class="type">const</span> LinkedQueue&amp;) = <span class="keyword">delete</span>;</span><br><span class="line"></span><br><span class="line">    ~<span class="built_in">LinkedQueue</span>() &#123;</span><br><span class="line">        <span class="keyword">while</span> (front_ != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            Node* removed = front_;</span><br><span class="line">            front_ = front_-&gt;next;</span><br><span class="line">            <span class="keyword">delete</span> removed;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> size_ == <span class="number">0</span>; &#125;</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> size_; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        Node* node = <span class="keyword">new</span> <span class="built_in">Node</span>(value);</span><br><span class="line">        <span class="keyword">if</span> (rear_ == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            front_ = node;</span><br><span class="line">            rear_ = node;</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            rear_-&gt;next = node;</span><br><span class="line">            rear_ = node;</span><br><span class="line">        &#125;</span><br><span class="line">        ++size_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">front</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;queue is empty&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> front_-&gt;value;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> value = <span class="built_in">front</span>();</span><br><span class="line">        Node* removed = front_;</span><br><span class="line">        front_ = front_-&gt;next;</span><br><span class="line">        <span class="keyword">delete</span> removed;</span><br><span class="line">        --size_;</span><br><span class="line">        <span class="keyword">if</span> (front_ == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            rear_ = <span class="literal">nullptr</span>; <span class="comment">// 队空时同步清空尾指针，避免悬垂引用</span></span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> value;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
 
-<h3 id="环形数组"><a href="#环形数组" class="headerlink" title="环形数组"></a>环形数组</h3><blockquote>
-<p>2025-02-07：学习基于数组的队列时，环形索引的回绕以及空队列、满队列的判断没有理清。</p>
-</blockquote>
-<p>普通数组如果每次出队都移动剩余元素，操作会退化为 <code>O(n)</code>；环形数组通过两个索引避免搬移：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">front = 当前队首索引</span><br><span class="line">rear  = 下一个可写位置</span><br><span class="line"></span><br><span class="line">入队后：rear  = (rear + 1) % capacity</span><br><span class="line">出队后：front = (front + 1) % capacity</span><br></pre></td></tr></table></figure>
+<h3 id="环形数组队列与位掩码优化"><a href="#环形数组队列与位掩码优化" class="headerlink" title="环形数组队列与位掩码优化"></a>环形数组队列与位掩码优化</h3><p>若用普通线性数组实现队列并在每次出队后搬移剩余元素，出队会退化为 <code>O(n)</code>。<strong>环形数组（Circular Buffer &#x2F; Ring Buffer）</strong>通过逻辑首尾回绕，让入队与出队都在连续内存上以 <code>O(1)</code> 完成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">物理数组（capacity = 8，已发生回绕，逻辑队列为 [C, D, E, F, G]）：</span><br><span class="line">索引:    0     1     2     3     4     5     6     7</span><br><span class="line">槽位: [  F  |  G  |     |     |     |  C  |  D  |  E  ]</span><br><span class="line">                     ^                 ^</span><br><span class="line">                   tail(可写)        head(队首)</span><br></pre></td></tr></table></figure>
 
-<p>取模让索引到达数组末尾后回到开头。实现时还要保存元素数量，或预留一个空槽，才能区分“空队列”和“满队列”。完整实现还需要处理扩容、异常和索引有效性。</p>
-<h2 id="双端队列"><a href="#双端队列" class="headerlink" title="双端队列"></a>双端队列</h2><p>双端队列（deque）允许在队首和队尾执行插入、删除和读取。它可以模拟栈，也可以模拟普通队列。</p>
+<p>在环形数组中，<code>head == tail</code> 既可能代表空队列，也可能代表写满一整圈后的满队列。工程上有三种主流判空&#x2F;判满与索引回绕设计：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>判空条件</th>
+<th>判满条件</th>
+<th align="right">可用槽位</th>
+<th>工程特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>独立计数器 <code>size_</code></td>
+<td><code>size_ == 0</code></td>
+<td><code>size_ == cap</code></td>
+<td align="right"><code>cap</code></td>
+<td>逻辑直观，但多线程无锁队列中 <code>size_</code> 会成为生产者与消费者争用的共享写热点</td>
+</tr>
+<tr>
+<td>预留一个哨兵空槽</td>
+<td><code>head == tail</code></td>
+<td><code>(tail + 1) % cap == head</code></td>
+<td align="right"><code>cap - 1</code></td>
+<td>生产者只写 <code>tail</code>、消费者只写 <code>head</code>，天然适合单生产者单消费者（SPSC）无锁环形队列</td>
+</tr>
+<tr>
+<td>2 的幂次容量 + 位掩码 <code>&amp; (cap - 1)</code></td>
+<td>视是否配合计数或无符号递增索引</td>
+<td>同左</td>
+<td align="right"><code>cap</code> 或 <code>cap - 1</code></td>
+<td>用单周期按位与 <code>&amp;</code> 替代昂贵的硬件整数除法取模 <code>%</code>（被 Java <code>ArrayDeque</code>、Linux <code>kfifo</code> 广泛采用）</td>
+</tr>
+</tbody></table>
+<p>当 <code>capacity</code> 始终维持为 2 的幂次（如 8, 16, 32…）时，对任意非负索引 <code>x</code>，<code>x % capacity</code> 恒等于 <code>x &amp; (capacity - 1)</code>。更进一步，若采用无符号单调递增游标 <code>head_</code>、<code>tail_</code> 且仅在寻址时做 <code>buf_[idx &amp; (cap_ - 1)]</code>，则在 <code>size &lt;= cap_</code> 约束下，即便无符号整数自然溢出回绕，<code>tail_ - head_</code> 在模 <code>2^64</code> 算术下依然精确等于当前元素个数（<code>tail_ == head_</code> 判空，<code>tail_ - head_ == cap_</code> 判满），既用满全部 <code>2^k</code> 槽位又无需共享 <code>size_</code> 变量。</p>
+<p>下面的 C++ 环形数组队列展示 2 的幂次位掩码索引及扩容时按逻辑顺序线性展开的完整实现：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;utility&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CircularQueue</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    std::<span class="type">size_t</span> capacity_ = <span class="number">8</span>; <span class="comment">// 恒为 2 的幂次</span></span><br><span class="line">    std::unique_ptr&lt;<span class="type">int</span>[]&gt; data_ = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>[]&gt;(capacity_);</span><br><span class="line">    std::<span class="type">size_t</span> head_ = <span class="number">0</span>;     <span class="comment">// 当前队首索引</span></span><br><span class="line">    std::<span class="type">size_t</span> size_ = <span class="number">0</span>;     <span class="comment">// 当前有效元素数量</span></span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">mask</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> capacity_ - <span class="number">1</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">grow</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> std::<span class="type">size_t</span> new_cap = capacity_ * <span class="number">2</span>;</span><br><span class="line">        <span class="keyword">auto</span> replacement = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>[]&gt;(new_cap);</span><br><span class="line">        <span class="comment">// 扩容必须按逻辑顺序从 head_ 开始展开，不能直接按物理下标 memcpy</span></span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = <span class="number">0</span>; i &lt; size_; ++i) &#123;</span><br><span class="line">            replacement[i] = data_[(head_ + i) &amp; <span class="built_in">mask</span>()];</span><br><span class="line">        &#125;</span><br><span class="line">        data_ = std::<span class="built_in">move</span>(replacement);</span><br><span class="line">        capacity_ = new_cap;</span><br><span class="line">        head_ = <span class="number">0</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> size_ == <span class="number">0</span>; &#125;</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> size_; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (size_ == capacity_) &#123;</span><br><span class="line">            <span class="built_in">grow</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">const</span> std::<span class="type">size_t</span> tail = (head_ + size_) &amp; <span class="built_in">mask</span>();</span><br><span class="line">        data_[tail] = value;</span><br><span class="line">        ++size_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">front</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;queue is empty&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> data_[head_];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> value = <span class="built_in">front</span>();</span><br><span class="line">        head_ = (head_ + <span class="number">1</span>) &amp; <span class="built_in">mask</span>();</span><br><span class="line">        --size_;</span><br><span class="line">        <span class="keyword">return</span> value;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="双端队列与底层架构：循环缓冲区-vs-分段块映射"><a href="#双端队列与底层架构：循环缓冲区-vs-分段块映射" class="headerlink" title="双端队列与底层架构：循环缓冲区 vs 分段块映射"></a>双端队列与底层架构：循环缓冲区 vs 分段块映射</h2><p>双端队列（Deque，Double-Ended Queue）同时在队首与队尾支持 <code>O(1)</code> 插入、删除与读取，既可以充当栈，也可以充当队列，还是滑动窗口单调队列算法的底层载体。</p>
 <table>
 <thead>
 <tr>
 <th>抽象操作</th>
-<th>含义</th>
+<th>语义</th>
 <th align="right">典型复杂度</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>push_front</code></td>
-<td>在队首添加元素</td>
+<td><code>push_front</code> &#x2F; <code>push_back</code></td>
+<td>在队首或队尾插入元素</td>
+<td align="right">均摊 <code>O(1)</code></td>
+</tr>
+<tr>
+<td><code>pop_front</code> &#x2F; <code>pop_back</code></td>
+<td>删除队首或队尾元素</td>
 <td align="right"><code>O(1)</code></td>
 </tr>
 <tr>
-<td><code>push_back</code></td>
-<td>在队尾添加元素</td>
+<td><code>front</code> &#x2F; <code>back</code></td>
+<td>读取队首或队尾元素</td>
 <td align="right"><code>O(1)</code></td>
 </tr>
 <tr>
-<td><code>pop_front</code></td>
-<td>删除队首元素</td>
-<td align="right"><code>O(1)</code></td>
-</tr>
-<tr>
-<td><code>pop_back</code></td>
-<td>删除队尾元素</td>
-<td align="right"><code>O(1)</code></td>
-</tr>
-<tr>
-<td><code>front</code></td>
-<td>读取队首元素</td>
-<td align="right"><code>O(1)</code></td>
-</tr>
-<tr>
-<td><code>back</code></td>
-<td>读取队尾元素</td>
+<td>按索引随机访问 <code>operator[]</code></td>
+<td>读取第 <code>i</code> 个逻辑元素</td>
 <td align="right"><code>O(1)</code></td>
 </tr>
 </tbody></table>
-<p>表中是抽象操作名称，具体标准库可能采用不同接口。哈希算法和堆操作可以通过<a target="_blank" rel="noopener" href="https://gallery.selfboot.cn/zh/algorithms/">数据结构可视化站点</a>交互观察。</p>
+<p>工程界存在两套截然不同的双端队列底层架构：</p>
+<h3 id="方案一：单一循环数组（Java-ArrayDeque-Rust-VecDeque）"><a href="#方案一：单一循环数组（Java-ArrayDeque-Rust-VecDeque）" class="headerlink" title="方案一：单一循环数组（Java ArrayDeque &#x2F; Rust VecDeque）"></a>方案一：单一循环数组（Java <code>ArrayDeque</code> &#x2F; Rust <code>VecDeque</code>）</h3><p>在环形数组队列的基础上，只增加逆向回绕的队首插入逻辑即可支持双端操作（容量 <code>2^k</code>）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">push_front: head = (head - 1) &amp; (capacity - 1);  data[head] = val;</span><br><span class="line">push_back:  data[tail] = val;                    tail = (tail + 1) &amp; (capacity - 1);</span><br></pre></td></tr></table></figure>
+
+<p>注意在补码算术下，当 <code>head == 0</code> 且 <code>capacity == 8</code> 时，<code>(0 - 1) &amp; 7 == (-1) &amp; 7 == 7</code>，无需任何负数边界判断即可自动回绕至数组末尾。该方案内存紧凑、缓存命中率最高，但扩容时必须整体迁移并会使所有外部引用失效。</p>
+<h3 id="方案二：中控指针表-定长连续块（C-std-deque）"><a href="#方案二：中控指针表-定长连续块（C-std-deque）" class="headerlink" title="方案二：中控指针表 + 定长连续块（C++ std::deque）"></a>方案二：中控指针表 + 定长连续块（C++ <code>std::deque</code>）</h3><p>C++ 标准库要求 <code>std::deque</code> 在两端插入时不使已有元素的指针和引用失效，因此不能采用扩容整体拷贝的单一数组，而采用<strong>二级分段连续结构（Chunked Block Map）</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">中控数组 map（连续指针数组，每个槽指向一块固定大小的定长数据块）：</span><br><span class="line">+-----+-----+-----+-----+-----+</span><br><span class="line">| nul | ptr | ptr | ptr | nul |</span><br><span class="line">+-----+--+--+--+--+--+--+-----+</span><br><span class="line">         |     |     |</span><br><span class="line">         v     |     v</span><br><span class="line">  [ _ | A | B ]|  [ G | H | _ ]</span><br><span class="line">               v</span><br><span class="line">        [ C | D | E | F ]   &lt;-- 每块大小固定（如 libstdc++ 约 512 B、libc++ 约 4096 B）</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>两端扩展不迁移老元素</strong>：首块或尾块写满时，只需新分配一块定长数据块并把指针挂入 <code>map</code> 的相邻空槽；即使 <code>map</code> 自身满载扩容，也只复制指针数组本身，所有已存在的数据块地址原封不动，因此已有元素的指针和引用继续有效（但迭代器在 <code>map</code> 重分配时会失效）。</li>
+<li>**随机访问为两次寻址的 <code>O(1)</code>**：给定逻辑索引 <code>i</code>，通过商与余数计算块号和块内偏移 <code>map[start_block + idx / B][idx % B]</code>。</li>
+<li><strong>权衡</strong>：块内保持良好空间局部性，但跨块跳转与间接寻址使其迭代吞吐量通常略逊于完全连续的 <code>std::vector</code> 和单一环形数组。</li>
+</ul>
+<h2 id="标准库容器映射与选型表"><a href="#标准库容器映射与选型表" class="headerlink" title="标准库容器映射与选型表"></a>标准库容器映射与选型表</h2><table>
+<thead>
+<tr>
+<th>语言与容器</th>
+<th>底层默认结构</th>
+<th>推荐用途</th>
+<th>工程注意事项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C++ <code>std::stack&lt;T&gt;</code></td>
+<td>容器适配器，默认封装 <code>std::deque&lt;T&gt;</code></td>
+<td>标准 LIFO 栈</td>
+<td>可显式指定 <code>std::stack&lt;T, std::vector&lt;T&gt;&gt;</code> 以提升连续缓存性能</td>
+</tr>
+<tr>
+<td>C++ <code>std::queue&lt;T&gt;</code></td>
+<td>容器适配器，默认封装 <code>std::deque&lt;T&gt;</code></td>
+<td>标准 FIFO 队列</td>
+<td>仅暴露 FIFO 接口；<code>pop()</code> 不返回值以维持异常安全</td>
+</tr>
+<tr>
+<td>C++ <code>std::deque&lt;T&gt;</code></td>
+<td>中控 <code>map</code> + 定长分段连续块</td>
+<td>频繁首尾增删、需两端增长保持引用稳定</td>
+<td>无连续内存保证，不能当作裸数组传给 C 接口</td>
+</tr>
+<tr>
+<td>Java <code>ArrayDeque&lt;E&gt;</code></td>
+<td>2 的幂次单一环形数组</td>
+<td><strong>Java 中栈、队列与双端队列的首选</strong></td>
+<td>不允许存 <code>null</code>（用 <code>null</code> 标记空槽）；性能全面优于 <code>LinkedList</code> 与 <code>Stack</code></td>
+</tr>
+<tr>
+<td>Java <code>LinkedList&lt;E&gt;</code></td>
+<td>双向链表</td>
+<td>需要与 <code>List</code> 接口混用或允许 <code>null</code> 元素的队列场景</td>
+<td>节点分散分配、缓存与 GC 开销显著高于 <code>ArrayDeque</code></td>
+</tr>
+<tr>
+<td>Java <code>java.util.Stack&lt;E&gt;</code></td>
+<td>继承自遗留 <code>Vector</code></td>
+<td><strong>已过时，避免在新代码中使用</strong></td>
+<td>所有方法带粗粒度 <code>synchronized</code> 锁开销，且破坏栈封装暴露任意索引修改</td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>线性结构到非线性结构的过渡</p>
+</strong></div><div class="body"><p>栈、队列与双端队列解决了按顺序或按端点访问的问题，但“按任意键在 <code>O(1)</code> 定位”与“动态维护有序集合&#x2F;最值”超出了纯线性结构的边界。这两类需求分别引出<a href="/wiki/datastructure/datastructure-07/">哈希表、冲突解决与动态扩容</a>和<a href="/wiki/datastructure/datastructure-08/">二叉树遍历、二叉搜索树与堆结构</a>。各类基础结构与算法步骤也可以通过<a target="_blank" rel="noopener" href="https://gallery.selfboot.cn/zh/algorithms/">数据结构可视化站点</a>进行动态交互观察。</p></div></div>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/datastructure/datastructure-05/">动态数组与列表操作</a></div><div class="item" id="next"></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/datastructure/datastructure-05/">动态数组与列表操作</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/datastructure/datastructure-07/">哈希表、冲突解决与动态扩容</a></div></section></div>
 
 
 
@@ -251,28 +366,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%98%E5%82%A8%E5%B1%82%E6%AC%A1%E4%B8%8E%E7%BC%93%E5%AD%98%E5%B1%80%E9%83%A8%E6%80%A7"><span class="toc-text">存储层次与缓存局部性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%88"><span class="toc-text">栈</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%9F%E5%88%97"><span class="toc-text">队列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%BD%A2%E6%95%B0%E7%BB%84"><span class="toc-text">环形数组</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97"><span class="toc-text">双端队列</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%98%E5%82%A8%E5%B1%82%E6%AC%A1%E3%80%81%E7%BC%93%E5%AD%98%E5%B1%80%E9%83%A8%E6%80%A7%E4%B8%8E%E9%81%8D%E5%8E%86%E6%A8%A1%E5%BC%8F"><span class="toc-text">存储层次、缓存局部性与遍历模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%8C%E7%BB%B4%E7%9F%A9%E9%98%B5%E6%8C%89%E8%A1%8C%E9%81%8D%E5%8E%86%E4%B8%8E%E6%8C%89%E5%88%97%E9%81%8D%E5%8E%86"><span class="toc-text">二维矩阵按行遍历与按列遍历</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%88%EF%BC%9A%E8%B0%83%E7%94%A8%E6%A0%88%E5%B8%A7%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%B1%82%E5%80%BC%E4%B8%8E%E5%8D%95%E8%B0%83%E6%A0%88"><span class="toc-text">栈：调用栈帧、表达式求值与单调栈</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%97%B6%E8%B0%83%E7%94%A8%E6%A0%88%E5%B8%A7"><span class="toc-text">运行时调用栈帧</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%B1%82%E5%80%BC%E4%B8%8E%E6%8B%AC%E5%8F%B7%E5%8C%B9%E9%85%8D"><span class="toc-text">表达式求值与括号匹配</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%95%E8%B0%83%E6%A0%88%E6%A8%A1%E5%BC%8F"><span class="toc-text">单调栈模式</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%9F%E5%88%97%E4%B8%8E%E7%8E%AF%E5%BD%A2%E6%95%B0%E7%BB%84%E5%AE%9E%E7%8E%B0"><span class="toc-text">队列与环形数组实现</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%93%BE%E5%BC%8F%E9%98%9F%E5%88%97%E5%AE%9E%E7%8E%B0"><span class="toc-text">链式队列实现</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8E%AF%E5%BD%A2%E6%95%B0%E7%BB%84%E9%98%9F%E5%88%97%E4%B8%8E%E4%BD%8D%E6%8E%A9%E7%A0%81%E4%BC%98%E5%8C%96"><span class="toc-text">环形数组队列与位掩码优化</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97%E4%B8%8E%E5%BA%95%E5%B1%82%E6%9E%B6%E6%9E%84%EF%BC%9A%E5%BE%AA%E7%8E%AF%E7%BC%93%E5%86%B2%E5%8C%BA-vs-%E5%88%86%E6%AE%B5%E5%9D%97%E6%98%A0%E5%B0%84"><span class="toc-text">双端队列与底层架构：循环缓冲区 vs 分段块映射</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%B8%80%EF%BC%9A%E5%8D%95%E4%B8%80%E5%BE%AA%E7%8E%AF%E6%95%B0%E7%BB%84%EF%BC%88Java-ArrayDeque-Rust-VecDeque%EF%BC%89"><span class="toc-text">方案一：单一循环数组（Java ArrayDeque &#x2F; Rust VecDeque）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%BA%8C%EF%BC%9A%E4%B8%AD%E6%8E%A7%E6%8C%87%E9%92%88%E8%A1%A8-%E5%AE%9A%E9%95%BF%E8%BF%9E%E7%BB%AD%E5%9D%97%EF%BC%88C-std-deque%EF%BC%89"><span class="toc-text">方案二：中控指针表 + 定长连续块（C++ std::deque）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E5%BA%93%E5%AE%B9%E5%99%A8%E6%98%A0%E5%B0%84%E4%B8%8E%E9%80%89%E5%9E%8B%E8%A1%A8"><span class="toc-text">标准库容器映射与选型表</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -894,144 +1007,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

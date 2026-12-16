@@ -17,22 +17,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
   <meta name="theme-color" content="#f9fafb">
-  <title>网络与应用安全：OSI Model 局域网入门 - Wxi's Blog</title>
+  <title>网络与应用安全：OSI Model OSI 七层模型 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Wxi 的个人博客，记录技术学习、项目实践、阅读随笔与生活点滴。">
+    <meta name="description" content="详解 OSI 七层模型与 TCP&#x2F;IP 四层架构的映射关系、数据封装与解封装 PDU 流程、各层核心协议职责以及分层安全威胁与防御边界。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="OSI Model 局域网入门">
+<meta property="og:title" content="OSI Model OSI 七层模型">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/netsec/osi-model/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Wxi 的个人博客，记录技术学习、项目实践、阅读随笔与生活点滴。">
+<meta property="og:description" content="详解 OSI 七层模型与 TCP&#x2F;IP 四层架构的映射关系、数据封装与解封装 PDU 流程、各层核心协议职责以及分层安全威胁与防御边界。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2025-05-06T00:00:00.000Z">
 <meta property="article:modified_time" content="2025-05-06T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="网络安全">
-<meta property="article:tag" content="网络基础">
+<meta property="article:tag" content="计算机网络">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/osi-model/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"OSI Model 局域网入门","description":"","url":"https://wxi7641.github.io/wiki/netsec/osi-model/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/osi-model/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"OSI Model OSI 七层模型","description":"详解 OSI 七层模型与 TCP/IP 四层架构的映射关系、数据封装与解封装 PDU 流程、各层核心协议职责以及分层安全威胁与防御边界。","url":"https://wxi7641.github.io/wiki/netsec/osi-model/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/netsec.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link active" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model 局域网入门</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking</span></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link active" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model OSI 七层模型</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking 网络基础</span></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span></a></div></widget>
 
 <widget class="widget-wrapper post-card"><div class="widget-header dis-select"><span class="name">更多：Security</span></div><div class="widget-body"><a class="item wiki" href="/wiki/pentest/"><span class="title">靶场实战</span><span class="excerpt">PortSwigger、Hack The Box、pwn.college 等授权靶场的实战记录。</span></a></div></widget>
 
@@ -94,20 +96,154 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/netsec/">网络与应用安全</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-05-06">2025-05-06</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-05-06T00:00:00.000Z">2025-05-06</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
       
       <div class="text-area">
-        <h1 class="text title"><span>OSI Model 局域网入门</span></h1>
+        <h1 class="text title"><span>OSI Model OSI 七层模型</span></h1>
         
       </div>
     </div>
     
   </div>
   </div>
-<article class="md-text content"></article>
+<article class="md-text content"><p>网络通信涉及物理电信号调制、局域网介质访问、跨网段路由寻址、可靠字节流控制以及应用语义编码等多个正交问题。分层模型通过将复杂通信拆解为职责清晰、接口解耦的独立层次，使某一层协议的演进（例如底层从铜缆切换到光纤，或应用层从 HTTP&#x2F;1.1 迁移到 HTTP&#x2F;2）无需重写其余各层实现。</p>
+<p>在逻辑视角下，发送端第 $N$ 层只与接收端对等的第 $N$ 层按同一套协议交互；在物理执行视角下，数据必须沿发送端协议栈自顶向下逐层封装，经物理链路与中间网络设备转发后，再在接收端自底向上逐层解封装。</p>
+<h2 id="OSI-七层与-TCP-IP-模型映射"><a href="#OSI-七层与-TCP-IP-模型映射" class="headerlink" title="OSI 七层与 TCP&#x2F;IP 模型映射"></a>OSI 七层与 TCP&#x2F;IP 模型映射</h2><p>OSI（Open Systems Interconnection，ISO&#x2F;IEC 7498）定义了精细的七层参考标准，而互联网实际部署遵循更务实的 TCP&#x2F;IP 四层架构（教学中常将网络接口层拆为物理层与数据链路层，称为五层模型）。</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>OSI 模型</th>
+<th>TCP&#x2F;IP 四层</th>
+<th>协议数据单元（PDU）</th>
+<th>寻址标识</th>
+<th>代表协议与设备</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L7</td>
+<td>应用层（Application）</td>
+<td>应用层</td>
+<td>数据（Data）</td>
+<td>URI &#x2F; 域名</td>
+<td>HTTP&#x2F;HTTPS、DNS、SMTP、SSH、WebSocket</td>
+</tr>
+<tr>
+<td>L6</td>
+<td>表示层（Presentation）</td>
+<td>应用层</td>
+<td>数据（Data）</td>
+<td>—</td>
+<td>TLS&#x2F;SSL（编码加密视角）、UTF-8、JSON、Protobuf、gzip</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>会话层（Session）</td>
+<td>应用层</td>
+<td>数据（Data）</td>
+<td>Session ID</td>
+<td>RPC 会话控制、NetBIOS、PPTP、SOCKS</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>传输层（Transport）</td>
+<td>传输层</td>
+<td>数据段（Segment）&#x2F; 数据报（Datagram）</td>
+<td>端口号（Port）</td>
+<td>TCP、UDP、SCTP、QUIC（承载于 UDP 之上）</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>网络层（Network）</td>
+<td>网际层</td>
+<td>数据包（Packet）</td>
+<td>IPv4 &#x2F; IPv6 地址</td>
+<td>IP、ICMP、OSPF、BGP、IPsec、路由器</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>数据链路层（Data Link）</td>
+<td>网络接口层</td>
+<td>数据帧（Frame）</td>
+<td>MAC 地址</td>
+<td>Ethernet II、802.11 Wi-Fi、802.1Q VLAN、ARP、交换机</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>物理层（Physical）</td>
+<td>网络接口层</td>
+<td>比特流（Bits）</td>
+<td>电平&#x2F;光脉冲&#x2F;频段</td>
+<td>双绞线、光纤、中继器、集线器（Hub）、网卡 PHY</td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>TLS 在协议栈中的实际位置</p>
+</strong></div><div class="body"><p>教材常将 TLS&#x2F;SSL 归入 OSI 第 6 层表示层或第 5 层会话层，因为它在概念上负责加密与会话协商；但在实际的 TCP&#x2F;IP 协议栈实现中，TLS 工作在 L4（TCP）与 L7（HTTP 等应用协议）之间，通过加密应用层载荷保护传输安全。HTTP&#x2F;3 则将 TLS 1.3 直接集成进基于 UDP 的 QUIC 传输层中。</p></div></div>
+
+<h2 id="封装与解封装流程"><a href="#封装与解封装流程" class="headerlink" title="封装与解封装流程"></a>封装与解封装流程</h2><p>当浏览器发起一次 HTTPS 请求时，应用层数据在每一层都会附加本层控制首部（数据链路层还会追加尾部帧校验序列 FCS），形成嵌套结构。中间网络设备只需解封装到自身工作的最高层级，无需触及上层应用数据：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">发送端主机                                                        接收端主机</span><br><span class="line">=========                                                        =========</span><br><span class="line">[L7-L5]  |          HTTP 请求数据 (Data)          |              [L7-L5] 交付应用</span><br><span class="line">   │                                                                ▲</span><br><span class="line">   ▼ 添加 TCP 头部（源/目的端口、Seq/Ack、标志位）                   │ 校验并剥离 TCP 头部</span><br><span class="line">[L4]     | TCP 头部 |        Data                 | (Segment)    [L4]</span><br><span class="line">   │                                                                ▲</span><br><span class="line">   ▼ 添加 IP 头部（源/目的 IP、TTL、协议号）                         │ 校验并剥离 IP 头部</span><br><span class="line">[L3]     | IP 头部  | TCP 头部 |      Data        | (Packet)     [L3]</span><br><span class="line">   │                                                                ▲</span><br><span class="line">   ▼ 添加帧头与 FCS（源/目的 MAC、EtherType、CRC）                   │ 校验 CRC 并剥离帧头</span><br><span class="line">[L2]     | 帧头 | IP | TCP | Data | FCS           | (Frame)      [L2]</span><br><span class="line">   │                                                                ▲</span><br><span class="line">   ▼ 调制为电/光/射频信号                                            │ 还原比特流</span><br><span class="line">[L1]     === 010110110010... ===&gt;  [L2 交换机]  ===&gt;  [L3 路由器] ===&gt; [L1]</span><br><span class="line">                                   仅解封至 L2        解封至 L3 查路由</span><br><span class="line">                                   查 MAC 表转发      改写 L2 MAC 与 TTL</span><br></pre></td></tr></table></figure>
+
+<p>封装层级直接决定了设备的能力边界：纯 L2 交换机只解析以太网帧头中的 MAC 与 VLAN 标签，无法按 IP 网段路由；普通 L3 路由器只解析 IP 头部并递减 TTL，不对 HTTP 路径或 SQL 载荷做语义检查。各层头部的精确字节布局参见<a href="/wiki/netsec/packets-and-frames/">Packets &amp; Frames 数据包与帧</a>。</p>
+<h2 id="各层核心职责与协议细节"><a href="#各层核心职责与协议细节" class="headerlink" title="各层核心职责与协议细节"></a>各层核心职责与协议细节</h2><h3 id="物理层（L1）与数据链路层（L2）"><a href="#物理层（L1）与数据链路层（L2）" class="headerlink" title="物理层（L1）与数据链路层（L2）"></a>物理层（L1）与数据链路层（L2）</h3><p>物理层定义物理介质的机械、电气与光信号规范（如千兆以太网 1000BASE-T 的编码方式与双工模式），只关心原始比特的正确收发，不理解帧边界或地址含义。</p>
+<p>数据链路层分为<strong>逻辑链路控制（LLC）</strong>与<strong>介质访问控制（MAC）</strong>两个子层，承担三项职责：将比特流成帧并做差错检测（FCS CRC-32）、控制多节点共享介质访问，以及通过 MAC 地址在局域网内完成单跳交付。ARP 协议用于在同一局域网内将已知 IP 映射为目标 MAC，实际工作在 L2 与 L3 的衔接边界上，详细交互见<a href="/wiki/netsec/intro-to-lan/">Intro to LAN 局域网入门</a>。</p>
+<h3 id="网络层（L3）"><a href="#网络层（L3）" class="headerlink" title="网络层（L3）"></a>网络层（L3）</h3><p>网络层屏蔽底层链路差异（以太网、Wi-Fi、蜂窝网络或光纤专线），通过逻辑 IP 地址与路由协议在异构网络之间选择转发路径。路由器依据静态路由或动态路由协议（自治系统内部常用 OSPF，自治系统之间使用 BGP）构建转发表，并按最长前缀匹配原则转发数据包。ICMP 作为网络层控制辅助协议，负责回报目的不可达、TTL 超时与回显探测。</p>
+<h3 id="传输层（L4）"><a href="#传输层（L4）" class="headerlink" title="传输层（L4）"></a>传输层（L4）</h3><p>传输层负责端到端的进程级复用（Port 多路复用）与传输质量控制。TCP 提供面向连接、按序交付、可靠重传、流量控制与拥塞控制的字节流服务；UDP 提供无连接、低开销的报文交付，把重传与排序决策留给上层应用（如 DNS 查询或基于 UDP 的 QUIC）。</p>
+<h3 id="会话层（L5）、表示层（L6）与应用层（L7）"><a href="#会话层（L5）、表示层（L6）与应用层（L7）" class="headerlink" title="会话层（L5）、表示层（L6）与应用层（L7）"></a>会话层（L5）、表示层（L6）与应用层（L7）</h3><p>在 OSI 中，会话层管理对话同步与断点恢复，表示层处理字符集编码、压缩、序列化与加解密，应用层直接面向业务协议语义（HTTP 请求方法与状态码、DNS 资源记录、SMTP 邮件交互等）。在现代 TCP&#x2F;IP 工程实践中，这三层能力通常由应用协议库或 Web 框架统一实现，例如 HTTPS 同时整合了应用语义（HTTP）、加密编码表示（TLS&#x2F;gzip）与状态会话（Cookie&#x2F;Session）。</p>
+<h2 id="分层故障排查思路"><a href="#分层故障排查思路" class="headerlink" title="分层故障排查思路"></a>分层故障排查思路</h2><p>面对“服务无法访问”类故障，按 OSI 模型自底向上（Bottom-Up）或自顶向下（Top-Down）逐层隔离，可以迅速收敛根因并避免盲目重启服务：</p>
+<ol>
+<li><strong>L1 物理与链路状态</strong>：确认网卡处于 <code>UP</code> 状态、网线&#x2F;光模块信号正常、无大量错包与丢包（<code>ip link</code> &#x2F; <code>ethtool</code>）。</li>
+<li><strong>L2 局域网与 ARP</strong>：检查本机 IP&#x2F;掩码配置是否正确、VLAN 标签是否匹配、默认网关的 MAC 地址是否已通过 ARP 解析成功（<code>ip neigh</code>）。</li>
+<li><strong>L3 路由与网络可达性</strong>：确认路由表存在指向目标网段或默认网关的条目（<code>ip route</code>），通过 <code>ping</code> 与 <code>traceroute</code> 判断数据包是否在某一跳被路由黑洞或三层策略丢弃。</li>
+<li><strong>L4 端口监听与防火墙</strong>：验证服务端进程确实监听在正确地址与端口（而非仅绑定 <code>127.0.0.1</code>），通过 <code>ss -tulnp</code> 或 <code>nc -zv</code> 检查安全组、本机防火墙（<code>nftables</code>&#x2F;<code>iptables</code>）与 TCP 握手状态。</li>
+<li><strong>L5–L7 协议与应用语义</strong>：排查 DNS 解析结果是否指向预期 IP、TLS 证书链与 SNI&#x2F;版本协商是否成功，以及 HTTP 状态码、反向代理路由、认证 Cookie 或上游应用异常。</li>
+</ol>
+<h2 id="安全视角下的分层威胁与防御映射"><a href="#安全视角下的分层威胁与防御映射" class="headerlink" title="安全视角下的分层威胁与防御映射"></a>安全视角下的分层威胁与防御映射</h2><p>攻击路径与安全防御措施严格受制于其所处的协议层级。位于低层的设备看不见高层加密载荷与业务语义，位于高层的防护同样无法阻止底层洪泛耗尽链路带宽。</p>
+<table>
+<thead>
+<tr>
+<th>协议层</th>
+<th>典型安全威胁</th>
+<th>底层利用面</th>
+<th>对应防御控制</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L2（数据链路层）</td>
+<td>ARP 欺骗&#x2F;投毒、MAC 泛洪、VLAN 跳跃、流氓 DHCP</td>
+<td>二层广播域缺乏身份认证、交换机 CAM 表容量有限</td>
+<td>动态 ARP 检测（DAI）、Port Security、DHCP Snooping、802.1X 准入、关闭 DTP</td>
+</tr>
+<tr>
+<td>L3（网络层）</td>
+<td>IP 源地址伪造、ICMP 重定向劫持、分片规避、BGP 路由劫持</td>
+<td>IP 协议默认不校验源地址真实性、路由宣告缺乏强认证</td>
+<td>反向路径过滤（uRPF）、IPsec 加密认证、RPKI&#x2F;ROA 路由源验证、丢弃异常分片</td>
+</tr>
+<tr>
+<td>L4（传输层）</td>
+<td>SYN Flood 耗尽半连接队列、UDP 反射放大、端口扫描、TCP 会话重置</td>
+<td>握手状态表占用内存、无连接 UDP 易伪造源 IP</td>
+<td>SYN Cookies、状态检测防火墙、连接速率限制、BCP 38 出口源地址过滤</td>
+</tr>
+<tr>
+<td>L7（应用层）</td>
+<td>SQL 注入、XSS、CSRF&#x2F;CSWSH、Web 缓存欺骗、越权（IDOR）、HTTP 慢速&#x2F;CC 攻击</td>
+<td>解析器&#x2F;编译器边界混乱、认证与授权状态缺失、代理与源站解析不一致</td>
+<td>参数化查询、上下文输出编码、对象级授权校验、规范化对齐与 <code>Cache-Control</code> 策略、WAF 辅助检测</td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>纵深防御的分层边界</p>
+</strong></div><div class="body"><p>传统 L3&#x2F;L4 防火墙仅检查 IP 五元组与连接状态，无法识别合法 <code>443</code> 端口内携带的 <a href="/wiki/netsec/sql-injection/">SQL 注入</a>、<a href="/wiki/netsec/websocket-security/">WebSocket 跨站劫持</a> 或 <a href="/wiki/netsec/portswigger/">Web 缓存欺骗</a> 载荷；反过来，应用层 WAF 也无法独立抵御大流量 L3&#x2F;L4 带宽型 DDoS。有效的安全架构必须在每一层落实对应契约，同时让应用代码自身消除解析器混淆与授权缺陷。</p></div></div>
+
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://www.iso.org/standard/20269.html">ISO&#x2F;IEC 7498-1: Open Systems Interconnection — Basic Reference Model</a></li>
+<li><a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc1122">RFC 1122: Requirements for Internet Hosts — Communication Layers</a></li>
+<li><a target="_blank" rel="noopener" href="https://tryhackme.com/room/osimodelzi">TryHackMe: OSI Model</a></li>
+</ul>
+</article>
 <div class="article-footer">
 
 </div>
@@ -122,28 +258,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#OSI-%E4%B8%83%E5%B1%82%E4%B8%8E-TCP-IP-%E6%A8%A1%E5%9E%8B%E6%98%A0%E5%B0%84"><span class="toc-text">OSI 七层与 TCP&#x2F;IP 模型映射</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B0%81%E8%A3%85%E4%B8%8E%E8%A7%A3%E5%B0%81%E8%A3%85%E6%B5%81%E7%A8%8B"><span class="toc-text">封装与解封装流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%84%E5%B1%82%E6%A0%B8%E5%BF%83%E8%81%8C%E8%B4%A3%E4%B8%8E%E5%8D%8F%E8%AE%AE%E7%BB%86%E8%8A%82"><span class="toc-text">各层核心职责与协议细节</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%89%A9%E7%90%86%E5%B1%82%EF%BC%88L1%EF%BC%89%E4%B8%8E%E6%95%B0%E6%8D%AE%E9%93%BE%E8%B7%AF%E5%B1%82%EF%BC%88L2%EF%BC%89"><span class="toc-text">物理层（L1）与数据链路层（L2）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E5%B1%82%EF%BC%88L3%EF%BC%89"><span class="toc-text">网络层（L3）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BC%A0%E8%BE%93%E5%B1%82%EF%BC%88L4%EF%BC%89"><span class="toc-text">传输层（L4）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BC%9A%E8%AF%9D%E5%B1%82%EF%BC%88L5%EF%BC%89%E3%80%81%E8%A1%A8%E7%A4%BA%E5%B1%82%EF%BC%88L6%EF%BC%89%E4%B8%8E%E5%BA%94%E7%94%A8%E5%B1%82%EF%BC%88L7%EF%BC%89"><span class="toc-text">会话层（L5）、表示层（L6）与应用层（L7）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E5%B1%82%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5%E6%80%9D%E8%B7%AF"><span class="toc-text">分层故障排查思路</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E5%85%A8%E8%A7%86%E8%A7%92%E4%B8%8B%E7%9A%84%E5%88%86%E5%B1%82%E5%A8%81%E8%83%81%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%98%A0%E5%B0%84"><span class="toc-text">安全视角下的分层威胁与防御映射</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -765,144 +899,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

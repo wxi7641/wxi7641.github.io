@@ -20,28 +20,29 @@
   <title>数据结构：动态数组与列表操作 - Wxi's Blog</title>
 
   
-    <meta name="description" content="区分列表抽象与动态数组实现，并用 C++、Python 和简化容器说明容量扩展。">
+    <meta name="description" content="解析动态数组的几何扩容均摊 O(1) 证明、1.5 倍与 2 倍扩容权衡、迭代器失效、缩容滞后策略及 C++&#x2F;Java 标准容器实现。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="动态数组与列表操作">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/datastructure/datastructure-05/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="区分列表抽象与动态数组实现，并用 C++、Python 和简化容器说明容量扩展。">
+<meta property="og:description" content="解析动态数组的几何扩容均摊 O(1) 证明、1.5 倍与 2 倍扩容权衡、迭代器失效、缩容滞后策略及 C++&#x2F;Java 标准容器实现。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2025-02-04T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-07-15T16:00:00.000Z">
+<meta property="article:modified_time" content="2025-02-04T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="数据结构">
-<meta property="article:tag" content="列表">
-<meta property="article:tag" content="动态数组">
+<meta property="article:tag" content="线性结构">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-05/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"动态数组与列表操作","description":"区分列表抽象与动态数组实现，并用 C++、Python 和简化容器说明容量扩展。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-05/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-05/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"动态数组与列表操作","description":"解析动态数组的几何扩容均摊 O(1) 证明、1.5 倍与 2 倍扩容权衡、迭代器失效、缩容滞后策略及 C++/Java 标准容器实现。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-05/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/datastructure.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -74,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link active" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link active" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a><a class="link" href="/wiki/datastructure/datastructure-07/"><span class="toc-text">哈希表、冲突解决与动态扩容</span></a><a class="link" href="/wiki/datastructure/datastructure-08/"><span class="toc-text">二叉树遍历、二叉搜索树与堆结构</span></a></div></widget>
 
 
 </div>
@@ -89,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/datastructure/">数据结构</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-02-05">2025-02-05</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-02-04T16:00:00.000Z">2025-02-05</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -102,53 +103,150 @@
     
   </div>
   </div>
-<article class="md-text content"><p>列表表示一组有序元素以及访问、修改、插入、删除和遍历等操作。它是一种抽象接口，可以由动态数组、链表或其他结构实现；动态数组只是列表的一种实现方式。</p>
-<h2 id="长度与容量"><a href="#长度与容量" class="headerlink" title="长度与容量"></a>长度与容量</h2><p>动态数组通常维护两个数值：</p>
+<article class="md-text content"><p>列表（List）是定义有序序列及访问、修改、插入、删除和遍历语义的抽象数据类型（ADT）。动态数组（如 C++ <code>std::vector</code>、Java <code>ArrayList</code>、CPython <code>list</code>）通过“连续底层缓冲区 + 几何级数扩容”实现列表接口，既保留了原生数组 <code>O(1)</code> 随机访问与缓存局部性，又突破了静态容量的限制。</p>
+<h2 id="列表抽象、长度与容量"><a href="#列表抽象、长度与容量" class="headerlink" title="列表抽象、长度与容量"></a>列表抽象、长度与容量</h2><p>动态数组对象内部通常由三个控制字段描述一块堆上的连续缓冲区：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">DynamicArray 控制头（栈上或外层对象中）：</span><br><span class="line">  data     -----&gt; [ 10 | 20 | 30 | 40 | 50 |  未用  |  未用  |  未用  ]</span><br><span class="line">  size     = 5    |&lt;-------- 有效元素 [0, size) -------&gt;|&lt;-- 预留空间 --&gt;|</span><br><span class="line">  capacity = 8    |&lt;---------------- 已分配总容量 [0, capacity) ---------&gt;|</span><br></pre></td></tr></table></figure>
+
 <ul>
-<li><strong>长度（size）</strong>：当前有效元素数量。</li>
-<li><strong>容量（capacity）</strong>：已分配空间能够容纳的元素数量。</li>
+<li><strong>长度（<code>size</code>）</strong>：当前已构造的有效元素个数，所有有效下标位于 <code>[0, size - 1]</code>。</li>
+<li><strong>容量（<code>capacity</code>）</strong>：当前连续缓冲区在不重新分配内存的前提下最多可容纳的元素个数，恒满足 <code>size &lt;= capacity</code>。</li>
 </ul>
-<p>尾部追加时，如果长度小于容量，只需写入下一个位置；容量不足时，容器会申请更大的连续空间并迁移元素。单次扩容是 <code>O(n)</code>，采用倍增策略后，连续多次尾部追加的均摊复杂度通常为 <code>O(1)</code>。</p>
-<p>中间插入和删除仍需移动后续元素，因此是 <code>O(n)</code>。动态扩容解决的是容量限制，没有改变连续存储的移动成本。</p>
+<p>尾部追加在 <code>size &lt; capacity</code> 时直接写入 <code>data[size++]</code>，耗时 <code>O(1)</code>；当 <code>size == capacity</code> 时触发扩容：向堆分配器申请一块更大的连续空间，将原有 <code>size</code> 个元素移动或复制到新空间，释放旧空间，再写入新元素。单次扩容本身为 <code>O(n)</code>，但通过按比例倍增容量，连续多次尾部追加的均摊代价降至 <code>O(1)</code>。中间插入与删除仍需整体挪动后缀元素，复杂度维持 <code>O(n)</code>。</p>
 <table>
 <thead>
 <tr>
 <th>操作</th>
-<th align="right">典型复杂度</th>
+<th align="right">最坏复杂度</th>
+<th align="right">均摊复杂度</th>
+<th>说明</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>按索引访问或修改</td>
+<td>按索引读取 &#x2F; 修改 (<code>[]</code> &#x2F; <code>at</code>)</td>
 <td align="right"><code>O(1)</code></td>
-</tr>
-<tr>
-<td>尾部追加</td>
-<td align="right">均摊 <code>O(1)</code></td>
-</tr>
-<tr>
-<td>尾部删除</td>
 <td align="right"><code>O(1)</code></td>
+<td>首地址加偏移直接寻址</td>
 </tr>
 <tr>
-<td>中间插入或删除</td>
-<td align="right"><code>O(n)</code></td>
+<td>尾部追加 (<code>push_back</code> &#x2F; <code>add</code>)</td>
+<td align="right"><code>O(n)</code>（触发扩容时）</td>
+<td align="right"><code>O(1)</code></td>
+<td>几何扩容平摊迁移成本</td>
 </tr>
 <tr>
-<td>线性查找</td>
+<td>尾部删除 (<code>pop_back</code>)</td>
+<td align="right"><code>O(1)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td>默认只减 <code>size</code> 与析构元素，不缩容</td>
+</tr>
+<tr>
+<td>头部或中间插入 &#x2F; 删除</td>
 <td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(n)</code></td>
+<td>需连续搬移后缀元素</td>
+</tr>
+<tr>
+<td>无序线性查找</td>
+<td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(n)</code></td>
+<td>顺序扫描</td>
+</tr>
+<tr>
+<td>预分配容量 (<code>reserve</code>)</td>
+<td align="right"><code>O(n)</code>（若需迁移）</td>
+<td align="right">不适用</td>
+<td>提前固定容量以消除后续扩容</td>
 </tr>
 </tbody></table>
-<h2 id="标准容器中的常见操作"><a href="#标准容器中的常见操作" class="headerlink" title="标准容器中的常见操作"></a>标准容器中的常见操作</h2><p>C++ 的 <code>std::vector</code> 提供连续存储的动态数组：</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;algorithm&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; nums&#123;<span class="number">1</span>, <span class="number">3</span>, <span class="number">2</span>, <span class="number">5</span>, <span class="number">4</span>&#125;;</span><br><span class="line"></span><br><span class="line">nums.<span class="built_in">push_back</span>(<span class="number">6</span>);</span><br><span class="line">nums.<span class="built_in">insert</span>(nums.<span class="built_in">begin</span>() + <span class="number">2</span>, <span class="number">7</span>);</span><br><span class="line">nums.<span class="built_in">erase</span>(nums.<span class="built_in">begin</span>() + <span class="number">2</span>);</span><br><span class="line"></span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; other&#123;<span class="number">8</span>, <span class="number">9</span>&#125;;</span><br><span class="line">nums.<span class="built_in">insert</span>(nums.<span class="built_in">end</span>(), other.<span class="built_in">begin</span>(), other.<span class="built_in">end</span>());</span><br><span class="line"></span><br><span class="line">std::<span class="built_in">sort</span>(nums.<span class="built_in">begin</span>(), nums.<span class="built_in">end</span>());</span><br></pre></td></tr></table></figure>
+<h2 id="几何扩容与均摊-O-1-复杂度证明"><a href="#几何扩容与均摊-O-1-复杂度证明" class="headerlink" title="几何扩容与均摊 O(1) 复杂度证明"></a>几何扩容与均摊 O(1) 复杂度证明</h2><p>扩容策略直接决定追加性能的渐近级别。若采用<strong>固定步长线性扩容</strong>（例如每次满载后 <code>capacity += K</code>），向空数组连续追加 <code>n</code> 个元素会触发约 <code>n / K</code> 次搬移，累计拷贝次数为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">K + 2K + 3K + ... + (n / K) * K = K * (n / K) * (n / K + 1) / 2 = Θ(n^2 / K)</span><br></pre></td></tr></table></figure>
 
-<p>Python 的 <code>list</code> 提供相近的序列操作；下面的行为以常见的 CPython 实现为背景：</p>
+<p>平摊到每次 <code>push_back</code> 的代价退化为 <code>Θ(n)</code>。采用<strong>几何级数扩容</strong>（每次扩容令 <code>new_cap = r * cap</code>，其中 <code>r &gt; 1</code>）则能把均摊复杂度严格收敛到常数。下面以 <code>r = 2</code> 为例，用两种标准方法给出证明。</p>
+<h3 id="聚合分析法（Aggregate-Method）"><a href="#聚合分析法（Aggregate-Method）" class="headerlink" title="聚合分析法（Aggregate Method）"></a>聚合分析法（Aggregate Method）</h3><p>假设初始容量为 <code>1</code>，连续执行 <code>n</code> 次 <code>push_back</code>（为简化边界设 <code>n = 2^m</code>）。每个元素自身写入消耗 <code>1</code> 单位代价；此外，当当前元素数达到 <code>1, 2, 4, ..., 2^(m-1)</code> 时会触发扩容，各次搬移代价依次为 <code>1, 2, 4, ..., 2^(m-1)</code>。<code>n</code> 次操作的总代价为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">T(n) = n + (1 + 2 + 4 + ... + 2^(m-1))</span><br><span class="line">     = n + (2^m - 1)</span><br><span class="line">     = n + (n - 1)</span><br><span class="line">     = 2n - 1 &lt; 2n</span><br></pre></td></tr></table></figure>
+
+<p>将总代价均摊到 <code>n</code> 次操作，单次 <code>push_back</code> 的均摊代价为 <code>T(n) / n &lt; 2 = O(1)</code>。</p>
+<p>推广到任意固定扩容因子 <code>r &gt; 1</code>：在总长度增长到 <code>n</code> 的过程中，历次扩容迁移规模构成公比为 <code>1 / r</code> 的递减等比数列，累计拷贝次数上界为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">n / r + n / r^2 + n / r^3 + ... = n / (r - 1)</span><br></pre></td></tr></table></figure>
+
+<p>加上 <code>n</code> 次自身写入，单次 <code>push_back</code> 的均摊写入与搬移总次数收敛为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Amortized Cost &lt;= 1 + 1 / (r - 1) = r / (r - 1) = O(1)</span><br></pre></td></tr></table></figure>
+
+<h3 id="记账法（Accounting-Banker’s-Method）"><a href="#记账法（Accounting-Banker’s-Method）" class="headerlink" title="记账法（Accounting &#x2F; Banker’s Method）"></a>记账法（Accounting &#x2F; Banker’s Method）</h3><p>记账法把未来的扩容搬移成本提前预存到每次普通插入中。以 2 倍扩容为例，规定每次 <code>push_back</code> 统一收取 <strong>3 个信用单位</strong>：</p>
+<ul>
+<li><strong>1 个单位</strong>用于支付当前元素写入槽位的直接成本；</li>
+<li><strong>2 个单位</strong>作为存款绑定在该新元素身上（其中 1 单位支付它自身在下次扩容时的迁移费，另 1 单位替前半段旧数组中对应位置的一个老元素支付迁移费）。</li>
+</ul>
+<p>当容量从 <code>k</code> 翻倍到 <code>2k</code> 后，新插入到后半段 <code>[k, 2k)</code> 的元素共有 <code>k</code> 个。在数组再次填满达到 <code>2k</code> 时，这 <code>k</code> 个新元素共积攒了 <code>2 × k = 2k</code> 个信用单位，恰好足额支付把全部 <code>2k</code> 个元素迁移到 <code>4k</code> 缓冲区所需的成本，账户余额始终非负。因此每次 <code>push_back</code> 的均摊复杂度严格不超过常数 <code>3</code>，即 <code>O(1)</code>。</p>
+<h2 id="扩容因子权衡：1-5-倍与-2-倍"><a href="#扩容因子权衡：1-5-倍与-2-倍" class="headerlink" title="扩容因子权衡：1.5 倍与 2 倍"></a>扩容因子权衡：1.5 倍与 2 倍</h2><p>只要 <code>r &gt; 1</code>，均摊复杂度均为 <code>O(1)</code>，但不同 <code>r</code> 在<strong>拷贝频次、闲置内存比例与堆块复用能力</strong>三者之间存在显著权衡：</p>
+<ul>
+<li><strong>2 倍扩容（<code>r = 2</code>）</strong>：拷贝次数更少（均摊搬移系数 <code>1 / (2 - 1) = 1</code>），容量始终为 2 的幂次，利于某些对齐或位运算场景；缺点是刚扩容完时最多有 50% 闲置空间，且<strong>无法复用此前释放的旧内存块总和</strong>。因为历次释放的旧块大小之和满足：</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">1 + 2 + 4 + ... + 2^(k-1) = 2^k - 1 &lt; 2^k</span><br></pre></td></tr></table></figure>
+
+<p>即便堆分配器将此前归还的所有旧缓冲区全部合并为一块连续空闲区域，其总大小也永远严格小于下一次所需的新块 <code>2^k</code>，只能不断向更高地址扩展新堆区。</p>
+<ul>
+<li><strong>1.5 倍扩容（<code>r = 1.5</code>）</strong>：均摊搬移系数略高（<code>1 / (1.5 - 1) = 2</code>），但刚扩容完的闲置率最高仅约 33%，更重要的是满足 <code>r &lt; φ</code>（黄金分割比 <code>φ = (1 + √5) / 2 ≈ 1.618</code>，临界方程为 <code>1 + φ = φ^2</code>）。从第 4 次扩容起，此前释放的旧块合并总和即可大于等于新请求块大小（如 <code>1 + 1.5 + 2.25 = 4.75 &gt; 3.375</code>），分配器得以原地复用来回增长的堆地址区域，降低峰值虚拟内存占用与碎片化。</li>
+</ul>
+<p>各大主流语言标准库的扩容策略选择如下：</p>
+<table>
+<thead>
+<tr>
+<th>语言与容器</th>
+<th>扩容因子策略</th>
+<th>初始默认行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GCC libstdc++ &#x2F; Clang libc++ <code>std::vector</code></td>
+<td><code>2x</code></td>
+<td>空构造不分配，首次追加通常分配 1</td>
+</tr>
+<tr>
+<td>MSVC STL <code>std::vector</code></td>
+<td><code>1.5x</code>（<code>old + old / 2</code>）</td>
+<td>空构造不分配</td>
+</tr>
+<tr>
+<td>Java <code>ArrayList</code></td>
+<td><code>1.5x</code>（<code>old + (old &gt;&gt; 1)</code>）</td>
+<td>无参构造延迟至首次 <code>add</code> 分配 10</td>
+</tr>
+<tr>
+<td>CPython <code>list</code></td>
+<td><code>new_size + (new_size &gt;&gt; 3) + (3 或 6)</code></td>
+<td>大数组渐近约 <code>1.125x</code>，小数组步长偏大</td>
+</tr>
+<tr>
+<td>Go <code>slice</code>（Go 1.18+）</td>
+<td>容量 <code>&lt; 256</code> 为 <code>2x</code>，之后平滑过渡至约 <code>1.25x</code></td>
+<td>按需延迟分配</td>
+</tr>
+</tbody></table>
+<h2 id="内存重分配陷阱：迭代器失效与缩容抖动"><a href="#内存重分配陷阱：迭代器失效与缩容抖动" class="headerlink" title="内存重分配陷阱：迭代器失效与缩容抖动"></a>内存重分配陷阱：迭代器失效与缩容抖动</h2><h3 id="扩容引发的迭代器与引用失效"><a href="#扩容引发的迭代器与引用失效" class="headerlink" title="扩容引发的迭代器与引用失效"></a>扩容引发的迭代器与引用失效</h3><p>动态数组扩容会申请全新地址并释放旧缓冲区，因此<strong>任何触发重分配的写入操作都会使所有指向该容器元素的指针、引用和迭代器全部悬垂失效</strong>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">invalidation_trap</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; nums&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line">    <span class="type">int</span>&amp; first = nums[<span class="number">0</span>]; <span class="comment">// 绑定到旧缓冲区首地址</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 若 push_back 触发扩容，旧缓冲区被释放，first 成为悬垂引用</span></span><br><span class="line">    nums.<span class="built_in">push_back</span>(<span class="number">4</span>);</span><br><span class="line">    <span class="comment">// 此后继续读写 first 属于未定义行为（UB）</span></span><br><span class="line">    (<span class="type">void</span>)first;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>工程上规避重分配风险与不必要拷贝的两项常用规范：</p>
+<ol>
+<li>**已知规模时提前 <code>reserve(n)</code>**：<code>reserve(n)</code> 只预留底层连续内存（增大 <code>capacity</code>），不构造元素、不改变 <code>size</code>，可消除整个构建周期内的中间扩容与元素迁移；注意区分 <code>resize(n)</code>，后者会实际构造或销毁元素并直接修改 <code>size</code>。</li>
+<li><strong>自定义元素类型标记 <code>noexcept</code> 移动构造</strong>：C++ <code>std::vector</code> 扩容需满足<strong>强异常安全保证</strong>（迁移途中若某元素抛异常，原容器内容必须保持不变）。只有当元素类型的移动构造函数声明为 <code>noexcept</code> 时，<code>std::vector</code> 才会通过 <code>std::move_if_noexcept</code> 移动元素；否则会退化为昂贵的拷贝构造。</li>
+</ol>
+<h3 id="缩容滞后策略与复杂度抖动"><a href="#缩容滞后策略与复杂度抖动" class="headerlink" title="缩容滞后策略与复杂度抖动"></a>缩容滞后策略与复杂度抖动</h3><p>当元素被大量删除时，如果容器采取“一到半满（<code>size == capacity / 2</code>）就立即将容量减半”的激进缩容策略，就会在临界点触发<strong>复杂度抖动（Thrashing）</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">假设 capacity = 8, size = 8：</span><br><span class="line">  push_back (size: 8 -&gt; 9)  : 触发扩容，cap 8 -&gt; 16，拷贝 8 个元素   O(n)</span><br><span class="line">  pop_back  (size: 9 -&gt; 8)  : size == cap / 2，触发缩容，cap 16 -&gt; 8  O(n)</span><br><span class="line">  push_back (size: 8 -&gt; 9)  : 再次触发扩容，cap 8 -&gt; 16，拷贝 8 个元素 O(n)</span><br><span class="line">  pop_back  (size: 9 -&gt; 8)  : 再次触发缩容，cap 16 -&gt; 8               O(n)</span><br></pre></td></tr></table></figure>
+
+<p>在阈值边界交替执行 <code>push_back</code> 与 <code>pop_back</code> 会让每一次操作都退化为 <code>O(n)</code>。</p>
+<p>正确的缩容设计引入<strong>滞后区间（Hysteresis）</strong>：<strong>仅当 <code>size &lt;= capacity / 4</code> 时才将容量缩减一半（<code>capacity /= 2</code>）</strong>。缩容完成后数组处于半满状态（<code>size == new_cap / 2</code>），无论是继续插入还是继续删除，都至少需要再经历 <code>new_cap / 2</code> 次插入或 <code>new_cap / 4</code> 次删除才会触及下一次调整，从而保证增删混合序列的均摊复杂度依然稳定为 <code>O(1)</code>。</p>
+<p>标准库容器（如 C++ <code>std::vector::pop_back()</code> &#x2F; <code>clear()</code>、Java <code>ArrayList.clear()</code>）通常不在删除时自动缩容，以避免意料之外的延迟抖动与引用失效；确需回收闲置容量时，应显式调用 <code>shrink_to_fit()</code>（C++）或 <code>trimToSize()</code>（Java）。</p>
+<h2 id="标准容器用法与简化动态数组实现"><a href="#标准容器用法与简化动态数组实现" class="headerlink" title="标准容器用法与简化动态数组实现"></a>标准容器用法与简化动态数组实现</h2><p>以下是 C++ <code>std::vector</code>、Java <code>ArrayList</code> 与 CPython <code>list</code> 的常用序列接口对比：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;algorithm&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; nums&#123;<span class="number">1</span>, <span class="number">3</span>, <span class="number">2</span>, <span class="number">5</span>, <span class="number">4</span>&#125;;</span><br><span class="line">nums.<span class="built_in">reserve</span>(<span class="number">16</span>); <span class="comment">// 预留容量，避免后续多次扩容</span></span><br><span class="line"></span><br><span class="line">nums.<span class="built_in">push_back</span>(<span class="number">6</span>);</span><br><span class="line">nums.<span class="built_in">insert</span>(nums.<span class="built_in">begin</span>() + <span class="number">2</span>, <span class="number">7</span>);</span><br><span class="line">nums.<span class="built_in">erase</span>(nums.<span class="built_in">begin</span>() + <span class="number">2</span>);</span><br><span class="line"></span><br><span class="line">std::vector&lt;<span class="type">int</span>&gt; other&#123;<span class="number">8</span>, <span class="number">9</span>&#125;;</span><br><span class="line">nums.<span class="built_in">insert</span>(nums.<span class="built_in">end</span>(), other.<span class="built_in">begin</span>(), other.<span class="built_in">end</span>());</span><br><span class="line">std::<span class="built_in">sort</span>(nums.<span class="built_in">begin</span>(), nums.<span class="built_in">end</span>());</span><br></pre></td></tr></table></figure>
+
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">nums = [<span class="number">1</span>, <span class="number">3</span>, <span class="number">2</span>, <span class="number">5</span>, <span class="number">4</span>]</span><br><span class="line"></span><br><span class="line">nums.append(<span class="number">6</span>)</span><br><span class="line">nums.insert(<span class="number">2</span>, <span class="number">7</span>)</span><br><span class="line">nums.pop(<span class="number">2</span>)</span><br><span class="line">nums.extend([<span class="number">8</span>, <span class="number">9</span>])</span><br><span class="line">nums.sort()</span><br></pre></td></tr></table></figure>
 
-<p>两段代码的接口相似，但语言规范、元素表示、内存模型和扩容策略并不相同。跨语言比较时不应只凭方法名称推断底层实现。</p>
-<h2 id="一个简化的动态数组"><a href="#一个简化的动态数组" class="headerlink" title="一个简化的动态数组"></a>一个简化的动态数组</h2><p>下面的 C++14 示例实现容量、长度、扩容、插入和删除，并使用 <code>std::unique_ptr</code> 管理内部数组，避免手写析构和浅拷贝问题。示例没有实现迭代器、复制语义和完整的异常保证。</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">IntList</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    std::<span class="type">size_t</span> size_ = <span class="number">0</span>;</span><br><span class="line">    std::<span class="type">size_t</span> capacity_ = <span class="number">4</span>;</span><br><span class="line">    std::unique_ptr&lt;<span class="type">int</span>[]&gt; data_ = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>[]&gt;(capacity_);</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">grow</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> std::<span class="type">size_t</span> newCapacity = capacity_ * <span class="number">2</span>;</span><br><span class="line">        <span class="keyword">auto</span> replacement = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>[]&gt;(newCapacity);</span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = <span class="number">0</span>; i &lt; size_; ++i) &#123;</span><br><span class="line">            replacement[i] = data_[i];</span><br><span class="line">        &#125;</span><br><span class="line">        data_ = std::<span class="built_in">move</span>(replacement);</span><br><span class="line">        capacity_ = newCapacity;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> size_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">capacity</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">return</span> capacity_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span>&amp; <span class="title">at</span><span class="params">(std::<span class="type">size_t</span> index)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (index &gt;= size_) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;index out of range&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> data_[index];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push_back</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (size_ == capacity_) &#123;</span><br><span class="line">            <span class="built_in">grow</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        data_[size_++] = value;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">insert</span><span class="params">(std::<span class="type">size_t</span> index, <span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (index &gt; size_) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;index out of range&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">if</span> (size_ == capacity_) &#123;</span><br><span class="line">            <span class="built_in">grow</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = size_; i &gt; index; --i) &#123;</span><br><span class="line">            data_[i] = data_[i - <span class="number">1</span>];</span><br><span class="line">        &#125;</span><br><span class="line">        data_[index] = value;</span><br><span class="line">        ++size_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">erase</span><span class="params">(std::<span class="type">size_t</span> index)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (index &gt;= size_) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;index out of range&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> removed = data_[index];</span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = index; i + <span class="number">1</span> &lt; size_; ++i) &#123;</span><br><span class="line">            data_[i] = data_[i + <span class="number">1</span>];</span><br><span class="line">        &#125;</span><br><span class="line">        --size_;</span><br><span class="line">        <span class="keyword">return</span> removed;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+<p>注意底层元素存储模型的跨语言差异：C++ <code>std::vector&lt;int&gt;</code> 直接把 4 字节 <code>int</code> 紧凑排列在连续缓冲区中；Java <code>ArrayList&lt;Integer&gt;</code> 内部持有 <code>Object[]</code>，每个 <code>Integer</code> 都是独立堆对象（存在装箱与间接寻址开销）；CPython <code>list</code> 底层则是连续的 <code>PyObject*</code> 指针数组，数组本身连续但指向的对象分散在堆中。</p>
+<p>下面的 C++ 示例实现了一个支持 <code>reserve</code>、几何倍增扩容、滞后缩容、中间插入与删除的简化整型动态数组 <code>IntList</code>：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;algorithm&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;limits&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;memory&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;utility&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">IntList</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    <span class="type">static</span> <span class="keyword">constexpr</span> std::<span class="type">size_t</span> kMinCapacity = <span class="number">4</span>;</span><br><span class="line"></span><br><span class="line">    std::<span class="type">size_t</span> size_ = <span class="number">0</span>;</span><br><span class="line">    std::<span class="type">size_t</span> capacity_ = kMinCapacity;</span><br><span class="line">    std::unique_ptr&lt;<span class="type">int</span>[]&gt; data_ = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>[]&gt;(capacity_);</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">reallocate</span><span class="params">(std::<span class="type">size_t</span> new_capacity)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">auto</span> replacement = std::<span class="built_in">make_unique</span>&lt;<span class="type">int</span>[]&gt;(new_capacity);</span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = <span class="number">0</span>; i &lt; size_; ++i) &#123;</span><br><span class="line">            replacement[i] = data_[i];</span><br><span class="line">        &#125;</span><br><span class="line">        data_ = std::<span class="built_in">move</span>(replacement);</span><br><span class="line">        capacity_ = new_capacity;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">grow</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (capacity_ &gt; std::numeric_limits&lt;std::<span class="type">size_t</span>&gt;::<span class="built_in">max</span>() / <span class="number">2</span>) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">length_error</span>(<span class="string">&quot;capacity overflow&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="built_in">reallocate</span>(capacity_ * <span class="number">2</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> size_; &#125;</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">capacity</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> capacity_; &#125;</span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> size_ == <span class="number">0</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">reserve</span><span class="params">(std::<span class="type">size_t</span> required)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (required &gt; capacity_) &#123;</span><br><span class="line">            <span class="built_in">reallocate</span>(required);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span>&amp; <span class="title">at</span><span class="params">(std::<span class="type">size_t</span> index)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (index &gt;= size_) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;index out of range&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> data_[index];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push_back</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (size_ == capacity_) &#123;</span><br><span class="line">            <span class="built_in">grow</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        data_[size_++] = value;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop_back</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (size_ == <span class="number">0</span>) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;list is empty&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> value = data_[--size_];</span><br><span class="line">        <span class="comment">// 滞后缩容：仅当利用率降至 1/4 以下且高于最小容量时减半，避免抖动</span></span><br><span class="line">        <span class="keyword">if</span> (capacity_ &gt; kMinCapacity &amp;&amp; size_ * <span class="number">4</span> &lt;= capacity_) &#123;</span><br><span class="line">            <span class="built_in">reallocate</span>(std::<span class="built_in">max</span>(kMinCapacity, capacity_ / <span class="number">2</span>));</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> value;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">insert</span><span class="params">(std::<span class="type">size_t</span> index, <span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (index &gt; size_) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;index out of range&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">if</span> (size_ == capacity_) &#123;</span><br><span class="line">            <span class="built_in">grow</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// 中间插入从后向前搬移，防止尚未读取的元素被覆盖</span></span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = size_; i &gt; index; --i) &#123;</span><br><span class="line">            data_[i] = data_[i - <span class="number">1</span>];</span><br><span class="line">        &#125;</span><br><span class="line">        data_[index] = value;</span><br><span class="line">        ++size_;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">erase</span><span class="params">(std::<span class="type">size_t</span> index)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (index &gt;= size_) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;index out of range&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> removed = data_[index];</span><br><span class="line">        <span class="comment">// 中间删除从前向后覆盖填补空位</span></span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = index; i + <span class="number">1</span> &lt; size_; ++i) &#123;</span><br><span class="line">            data_[i] = data_[i + <span class="number">1</span>];</span><br><span class="line">        &#125;</span><br><span class="line">        --size_;</span><br><span class="line">        <span class="keyword">if</span> (capacity_ &gt; kMinCapacity &amp;&amp; size_ * <span class="number">4</span> &lt;= capacity_) &#123;</span><br><span class="line">            <span class="built_in">reallocate</span>(std::<span class="built_in">max</span>(kMinCapacity, capacity_ / <span class="number">2</span>));</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> removed;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
 
-<p>扩容时先申请新数组，再复制有效元素并替换旧存储。中间插入从后向前移动，避免尚未复制的值被覆盖；删除则从前向后填补空位。</p>
+<p>生产级 <code>std::vector</code> 还会通过分配器分离“原始内存申请（<code>operator new</code>）”与“对象原地构造（placement <code>new</code> &#x2F; <code>std::construct_at</code>）”，从而在 <code>reserve</code> 时无需默认构造尚未使用的槽位，并支持不可默认构造的复杂类型。在动态数组和链表之上约束读写端点，即可进一步构建<a href="/wiki/datastructure/datastructure-06/">内存局部性、栈、队列与双端队列</a>中讨论的受限线性结构。</p>
 </article>
 <div class="article-footer">
 
@@ -164,28 +262,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%95%BF%E5%BA%A6%E4%B8%8E%E5%AE%B9%E9%87%8F"><span class="toc-text">长度与容量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E5%AE%B9%E5%99%A8%E4%B8%AD%E7%9A%84%E5%B8%B8%E8%A7%81%E6%93%8D%E4%BD%9C"><span class="toc-text">标准容器中的常见操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA%E7%AE%80%E5%8C%96%E7%9A%84%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84"><span class="toc-text">一个简化的动态数组</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%97%E8%A1%A8%E6%8A%BD%E8%B1%A1%E3%80%81%E9%95%BF%E5%BA%A6%E4%B8%8E%E5%AE%B9%E9%87%8F"><span class="toc-text">列表抽象、长度与容量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%87%A0%E4%BD%95%E6%89%A9%E5%AE%B9%E4%B8%8E%E5%9D%87%E6%91%8A-O-1-%E5%A4%8D%E6%9D%82%E5%BA%A6%E8%AF%81%E6%98%8E"><span class="toc-text">几何扩容与均摊 O(1) 复杂度证明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%81%9A%E5%90%88%E5%88%86%E6%9E%90%E6%B3%95%EF%BC%88Aggregate-Method%EF%BC%89"><span class="toc-text">聚合分析法（Aggregate Method）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%B0%E8%B4%A6%E6%B3%95%EF%BC%88Accounting-Banker%E2%80%99s-Method%EF%BC%89"><span class="toc-text">记账法（Accounting &#x2F; Banker’s Method）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%A9%E5%AE%B9%E5%9B%A0%E5%AD%90%E6%9D%83%E8%A1%A1%EF%BC%9A1-5-%E5%80%8D%E4%B8%8E-2-%E5%80%8D"><span class="toc-text">扩容因子权衡：1.5 倍与 2 倍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E9%87%8D%E5%88%86%E9%85%8D%E9%99%B7%E9%98%B1%EF%BC%9A%E8%BF%AD%E4%BB%A3%E5%99%A8%E5%A4%B1%E6%95%88%E4%B8%8E%E7%BC%A9%E5%AE%B9%E6%8A%96%E5%8A%A8"><span class="toc-text">内存重分配陷阱：迭代器失效与缩容抖动</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%AE%B9%E5%BC%95%E5%8F%91%E7%9A%84%E8%BF%AD%E4%BB%A3%E5%99%A8%E4%B8%8E%E5%BC%95%E7%94%A8%E5%A4%B1%E6%95%88"><span class="toc-text">扩容引发的迭代器与引用失效</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BC%A9%E5%AE%B9%E6%BB%9E%E5%90%8E%E7%AD%96%E7%95%A5%E4%B8%8E%E5%A4%8D%E6%9D%82%E5%BA%A6%E6%8A%96%E5%8A%A8"><span class="toc-text">缩容滞后策略与复杂度抖动</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E5%AE%B9%E5%99%A8%E7%94%A8%E6%B3%95%E4%B8%8E%E7%AE%80%E5%8C%96%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E5%AE%9E%E7%8E%B0"><span class="toc-text">标准容器用法与简化动态数组实现</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -807,144 +903,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

@@ -20,19 +20,19 @@
   <title>C++/Cpp基础：vector 的容量、迭代器失效与特殊表示 - Wxi's Blog</title>
 
   
-    <meta name="description" content="size 与 capacity 描述不同状态，增长可能重分配存储并使指针、引用和迭代器失效。">
+    <meta name="description" content="剖析 std::vector 的三指针内存模型、容量管理与迭代器失效契约、push_back 与 emplace_back 差异，以及 std::vector 位压缩代理特化陷阱。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="vector 的容量、迭代器失效与特殊表示">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/cpp/cpp-topic-vector-storage/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="size 与 capacity 描述不同状态，增长可能重分配存储并使指针、引用和迭代器失效。">
+<meta property="og:description" content="剖析 std::vector 的三指针内存模型、容量管理与迭代器失效契约、push_back 与 emplace_back 差异，以及 std::vector 位压缩代理特化陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2023-10-22T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-14T16:00:00.000Z">
+<meta property="article:modified_time" content="2023-10-22T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="C++">
-<meta property="article:tag" content="学习记录">
+<meta property="article:tag" content="STL">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-topic-vector-storage/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"vector 的容量、迭代器失效与特殊表示","description":"size 与 capacity 描述不同状态，增长可能重分配存储并使指针、引用和迭代器失效。","url":"https://wxi7641.github.io/wiki/cpp/cpp-topic-vector-storage/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-topic-vector-storage/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"vector 的容量、迭代器失效与特殊表示","description":"剖析 std::vector 的三指针内存模型、容量管理与迭代器失效契约、push_back 与 emplace_back 差异，以及 std::vector 位压缩代理特化陷阱。","url":"https://wxi7641.github.io/wiki/cpp/cpp-topic-vector-storage/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/cpp.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,15 +75,9 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link active" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link active" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-concurrency-basics/"><span class="toc-text">并发基础：std::thread、互斥锁与原子内存序</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
 
 
-
-<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
-  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
-  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
-</div>
-</div></widget>
 </div>
 <footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
 </div></aside><div class="l_main" id="main">
@@ -94,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/cpp/">C++/Cpp基础</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-10-23">2023-10-23</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-10-22T16:00:00.000Z">2023-10-23</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -107,62 +103,175 @@
     
   </div>
   </div>
-<article class="md-text content"><p><code>size()</code> 是当前元素数量，<code>capacity()</code> 是不重新分配时可容纳的元素数量。<code>reserve()</code> 只能减少一段时间内的增长分配，不能提供永久地址稳定性。<code>vector&lt;bool&gt;</code> 还使用特殊压缩表示，其元素访问不返回普通 <code>bool&amp;</code>。</p>
-<h2 id="概念索引"><a href="#概念索引" class="headerlink" title="概念索引"></a>概念索引</h2><table>
+<article class="md-text content"><p><code>std::vector&lt;T&gt;</code> 将“已构造元素的逻辑长度”与“已向堆申请的物理容量”分离管理。这一设计带来了均摊 $O(1)$ 的尾部追加与连续内存缓存局部性，也引入了重分配导致的地址变更和迭代器失效边界；同时，标准库对 <code>std::vector&lt;bool&gt;</code> 提供的位压缩特化打破了普通连续容器的引用与寻址契约。</p>
+<h2 id="内部三指针模型：size-与-capacity"><a href="#内部三指针模型：size-与-capacity" class="headerlink" title="内部三指针模型：size() 与 capacity()"></a>内部三指针模型：<code>size()</code> 与 <code>capacity()</code></h2><p>主流标准库实现（MSVC STL、libstdc++、libc++）中，一个 <code>std::vector&lt;T&gt;</code> 对象本身通常占据 3 个指针大小（64 位平台为 24 字节），分别指向连续堆缓冲区的起始位置、逻辑末尾以及容量末尾：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">栈上 std::vector&lt;T&gt; 对象（24 bytes）</span><br><span class="line">+-----------+-----------+-----------+</span><br><span class="line">|  begin_   |   end_    | cap_end_  |</span><br><span class="line">+-----+-----+-----+-----+-----+-----+</span><br><span class="line">      |           |           |</span><br><span class="line">      v           v           v</span><br><span class="line">堆区  [ T0 | T1 | T2 | raw | raw | raw ]</span><br><span class="line">      |&lt;-- size=3 --&gt;|&lt;- 未构造原始存储 -&gt;|</span><br><span class="line">      |&lt;--------- capacity = 6 ---------&gt;|</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>**<code>size()</code>**（<code>end_ - begin_</code>）：已经完成构造、处于活跃生命周期内的元素个数。只有 <code>[0, size())</code> 区间内的下标可以读写。</li>
+<li>**<code>capacity()</code>**（<code>cap_end_ - begin_</code>）：当前堆缓冲区在不触发重新分配的前提下可容纳的最大元素数。<code>[size(), capacity())</code> 只是对齐的未初始化原始字节，并非合法对象。</li>
+<li><strong>指数级扩容与均摊复杂度</strong>：当 <code>size() == capacity()</code> 且继续尾部插入时，<code>vector</code> 会向分配器申请一块更大的连续内存（常见增长因子为 MSVC STL 的 1.5 倍或 libstdc++&#x2F;libc++ 的 2 倍），将旧元素迁移至新块，析构旧对象并释放旧块。按常数倍指数扩容保证插入 $N$ 个元素的总迁移次数为 $O(N)$，单次 <code>push_back</code> 均摊复杂度为 $O(1)$；若每次仅增长固定步长，总复杂度会退化为 $O(N^2)$。</li>
+</ul>
+<h2 id="reserve-、resize-、clear-与-shrink-to-fit"><a href="#reserve-、resize-、clear-与-shrink-to-fit" class="headerlink" title="reserve()、resize()、clear() 与 shrink_to_fit()"></a><code>reserve()</code>、<code>resize()</code>、<code>clear()</code> 与 <code>shrink_to_fit()</code></h2><p>四个容量与长度接口经常被混用，其内存分配行为与对象生命周期影响完全不同：</p>
+<table>
 <thead>
 <tr>
-<th>主题</th>
-<th>规则边界</th>
+<th>操作</th>
+<th align="center">是否改变 <code>size()</code></th>
+<th align="center">是否改变 <code>capacity()</code></th>
+<th align="center">是否构造&#x2F;析构元素</th>
+<th>关键边界与说明</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>vector 的 resize 与 capacity</td>
-<td>size 是已构造元素数量，capacity 是无需重新分配即可容纳的元素数量。</td>
+<td><code>reserve(n)</code></td>
+<td align="center">否</td>
+<td align="center">仅当 <code>n &gt; capacity()</code> 时增大</td>
+<td align="center">否（扩容迁移除外）</td>
+<td>仅预留原始存储，<strong>不会</strong>让 <code>v[i]</code>（<code>i &gt;= size()</code>）变为合法</td>
 </tr>
 <tr>
-<td>vector 的栈式操作</td>
-<td>push_back&#x2F;emplace_back 在尾部添加，back 访问尾元素，pop_back 删除尾元素。</td>
+<td><code>resize(n)</code> &#x2F; <code>resize(n, val)</code></td>
+<td align="center">是，设为 <code>n</code></td>
+<td align="center">若 <code>n &gt; capacity()</code> 则增大；缩小时通常不变</td>
+<td align="center">增大时值初始化或填充 <code>val</code>；缩小时析构尾部多余元素</td>
+<td>需要直接按索引写入或默认填充固定长度时使用</td>
 </tr>
 <tr>
-<td>std::vector<bool></td>
-<td>vector<bool> 是按位压缩特化，operator[] 返回代理而不是 bool&amp;。</td>
+<td><code>clear()</code></td>
+<td align="center">是，归零</td>
+<td align="center"><strong>否</strong>（保留已分配缓冲区）</td>
+<td align="center">是，析构所有现有元素</td>
+<td>复用缓冲区（如每帧重置容器）可避免重复向堆申请内存</td>
+</tr>
+<tr>
+<td><code>shrink_to_fit()</code></td>
+<td align="center">否</td>
+<td align="center">请求缩小至接近 <code>size()</code>（<strong>非强制</strong>）</td>
+<td align="center">仅当发生重分配时迁移元素</td>
+<td>标准将其定义为非绑定请求，实现可忽略；若发生重分配，所有迭代器全部失效</td>
 </tr>
 </tbody></table>
-<h2 id="vector-的-resize-与-capacity"><a href="#vector-的-resize-与-capacity" class="headerlink" title="vector 的 resize 与 capacity"></a>vector 的 resize 与 capacity</h2><p>reserve 只调整容量请求，resize 会创建或销毁元素；重分配会使所有元素指针、引用和迭代器失效。</p>
-<p><code>size()</code> 是已经构造的元素数量，<code>capacity()</code> 是无需重新分配即可容纳的数量。<code>reserve()</code> 只改变容量，不能让下标访问新增位置合法；<code>resize()</code> 才会创建或销毁元素。发生重新分配后，指向原元素的指针、引用和迭代器都会失效。</p>
-<p><strong>区分 size、capacity 与 reserve</strong></p>
+<p>若确实需要在清空数据后强制归还底层堆内存（例如峰值过后长期驻留的大容器），除调用 <code>shrink_to_fit()</code> 外，传统的确定性做法是与空容器交换：<code>std::vector&lt;T&gt;&#123;&#125;.swap(v)</code>。</p>
 <!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; values;</span><br><span class="line">    values.<span class="built_in">reserve</span>(<span class="number">8</span>);</span><br><span class="line">    values.<span class="built_in">resize</span>(<span class="number">3</span>, <span class="number">7</span>);</span><br><span class="line">    std::cout &lt;&lt; values.<span class="built_in">size</span>() &lt;&lt; <span class="string">&#x27; &#x27;</span> &lt;&lt; values.<span class="built_in">capacity</span>() &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; values;</span><br><span class="line">    values.<span class="built_in">reserve</span>(<span class="number">16</span>);</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;after reserve: size=&quot;</span> &lt;&lt; values.<span class="built_in">size</span>()</span><br><span class="line">              &lt;&lt; <span class="string">&quot; cap=&quot;</span> &lt;&lt; values.<span class="built_in">capacity</span>() &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line"></span><br><span class="line">    values.<span class="built_in">resize</span>(<span class="number">4</span>, <span class="number">7</span>);</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;after resize:  size=&quot;</span> &lt;&lt; values.<span class="built_in">size</span>()</span><br><span class="line">              &lt;&lt; <span class="string">&quot; cap=&quot;</span> &lt;&lt; values.<span class="built_in">capacity</span>() &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line"></span><br><span class="line">    values.<span class="built_in">clear</span>();</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;after clear:   size=&quot;</span> &lt;&lt; values.<span class="built_in">size</span>()</span><br><span class="line">              &lt;&lt; <span class="string">&quot; cap=&quot;</span> &lt;&lt; values.<span class="built_in">capacity</span>() &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line"></span><br><span class="line">    values.<span class="built_in">shrink_to_fit</span>();</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;after shrink:  size=&quot;</span> &lt;&lt; values.<span class="built_in">size</span>()</span><br><span class="line">              &lt;&lt; <span class="string">&quot; cap=&quot;</span> &lt;&lt; values.<span class="built_in">capacity</span>() &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>reserve 只预留存储不创建元素，resize 改变元素数量；扩容会使已有指针、引用和迭代器失效。</p>
-<p><strong>按用途选择 vector 接口形式</strong></p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">sum</span><span class="params">(std::span&lt;<span class="type">const</span> <span class="type">int</span>&gt; values)</span></span>;       <span class="comment">// 只读借用</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">normalize</span><span class="params">(std::vector&lt;<span class="type">int</span>&gt;&amp; values)</span></span>;    <span class="comment">// 修改现有容器</span></span><br><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">load_values</span><span class="params">(Input&amp; input)</span></span>;  <span class="comment">// 返回新所有者</span></span><br></pre></td></tr></table></figure>
+<h2 id="迭代器、指针与引用失效规则"><a href="#迭代器、指针与引用失效规则" class="headerlink" title="迭代器、指针与引用失效规则"></a>迭代器、指针与引用失效规则</h2><p>由于 <code>std::vector</code> 要求元素物理连续，任何可能移动元素位置或重新分配整块缓冲区的操作，都会导致既有迭代器、指针和引用失效。对失效句柄解引用或比较均属于未定义行为：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>未触发重分配时的失效范围</th>
+<th>触发重分配时的失效范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>push_back</code> &#x2F; <code>emplace_back</code></td>
+<td>仅 <code>end()</code> 失效；所有指向现有元素的迭代器、指针和引用有效</td>
+<td><strong>全部失效</strong>（包括所有元素指针、引用及 <code>end()</code>）</td>
+</tr>
+<tr>
+<td><code>insert</code> &#x2F; <code>emplace</code></td>
+<td>插入点及之后（含 <code>end()</code>）全部失效；插入点之前保持有效</td>
+<td><strong>全部失效</strong></td>
+</tr>
+<tr>
+<td><code>erase</code></td>
+<td>被删位置及之后（含 <code>end()</code>）全部失效；被删位置之前保持有效</td>
+<td>不会重分配</td>
+</tr>
+<tr>
+<td><code>pop_back</code></td>
+<td>尾元素及 <code>end()</code> 失效；其余元素保持有效</td>
+<td>不会重分配</td>
+</tr>
+<tr>
+<td><code>clear</code></td>
+<td>全部失效（<code>capacity()</code> 保持不变）</td>
+<td>不会重分配</td>
+</tr>
+<tr>
+<td><code>reserve</code> &#x2F; <code>shrink_to_fit</code></td>
+<td>缓冲区未迁移则无失效</td>
+<td><strong>全部失效</strong></td>
+</tr>
+<tr>
+<td><code>swap</code></td>
+<td>除 <code>end()</code> 外全部保持有效，且随底层缓冲区转移到对方容器</td>
+<td>不会重分配</td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>扩容迁移与 noexcept 移动构造的强异常安全保障</p>
+</strong></div><div class="body"><p><code>std::vector</code> 承诺 <code>push_back</code> 具备<strong>强异常安全保证</strong>：若扩容迁移中途抛出异常，原容器必须保持修改前的完整状态。如果元素类型 <code>T</code> 的移动构造函数未标注 <code>noexcept</code>，迁移一半时抛出异常将导致旧缓冲区已被部分移空、无法回滚。因此标准库通过 <code>std::move_if_noexcept</code> 决策：只有当 <code>T</code> 的移动构造为 <code>noexcept</code>（或不可拷贝）时扩容才执行移动，否则静默退化为逐元素拷贝！自定义资源类时务必为移动构造函数显式标记 <code>noexcept</code>（详见 <a href="/wiki/cpp/cpp-topic-move-semantics/">右值引用、移动构造与 std::move</a>）。</p></div></div>
 
-<p>三个签名分别表达只读范围、可修改容器和所有权转移，避免一个裸指针接口承担全部含义。</p>
-<p>预留容量只能减少增长过程中的重分配次数，不能把迭代器永久变成稳定地址；任何可能增长容器的操作后都要重新判断失效。</p>
-<h2 id="vector-的栈式操作"><a href="#vector-的栈式操作" class="headerlink" title="vector 的栈式操作"></a>vector 的栈式操作</h2><p>back 和 pop_back 要求容器非空；vector 作为栈时不会限制调用方访问中间元素。</p>
-<p><code>push_back</code>&#x2F;<code>emplace_back</code>、<code>back</code> 和 <code>pop_back</code> 让 vector 提供栈式尾部操作。<code>pop_back</code> 不返回元素，通常先移动或读取 <code>back()</code> 再弹出；空容器上调用二者没有定义，因此接口边界必须先检查。需要明确栈抽象时可使用 <code>std::stack</code> 适配器。</p>
-<p><strong>vector 的栈式操作</strong></p>
+<p>下面的示例同时展示了重分配导致 <code>data()</code> 地址变化，以及 <code>noexcept</code> 对扩容迁移路径的影响：</p>
 <!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; stack;</span><br><span class="line">    stack.<span class="built_in">push_back</span>(<span class="number">3</span>);</span><br><span class="line">    stack.<span class="built_in">push_back</span>(<span class="number">5</span>);</span><br><span class="line">    std::cout &lt;&lt; stack.<span class="built_in">back</span>() &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">    stack.<span class="built_in">pop_back</span>();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">FastMove</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> value&#123;&#125;;</span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">FastMove</span><span class="params">(<span class="type">int</span> v)</span> : value&#123;</span>v&#125; &#123;&#125;</span><br><span class="line">    <span class="built_in">FastMove</span>(<span class="type">const</span> FastMove&amp; other) : value&#123;other.value&#125; &#123; std::cout &lt;&lt; <span class="string">&quot;copy &quot;</span>; &#125;</span><br><span class="line">    <span class="built_in">FastMove</span>(FastMove&amp;&amp; other) <span class="keyword">noexcept</span> : value&#123;other.value&#125; &#123; std::cout &lt;&lt; <span class="string">&quot;move &quot;</span>; &#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    std::vector&lt;FastMove&gt; items;</span><br><span class="line">    items.<span class="built_in">reserve</span>(<span class="number">1</span>);</span><br><span class="line">    items.<span class="built_in">emplace_back</span>(<span class="number">10</span>);</span><br><span class="line">    <span class="type">const</span> FastMove* old_ptr&#123;items.<span class="built_in">data</span>()&#125;;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 触发扩容：由于 FastMove(FastMove&amp;&amp;) 标注了 noexcept，迁移走移动路径</span></span><br><span class="line">    items.<span class="built_in">emplace_back</span>(<span class="number">20</span>);</span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;\nreallocated=&quot;</span> &lt;&lt; std::boolalpha &lt;&lt; (items.<span class="built_in">data</span>() != old_ptr) &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>back 和 pop_back 要求容器非空；需要受限接口和特定语义时可以使用 std::stack。</p>
-<h2 id="std-vector"><a href="#std-vector" class="headerlink" title="std::vector"></a>std::vector<bool></h2><p>泛型代码需要真实引用或并发修改独立元素时应改用字节容器、bitset 或专用动态位集合。</p>
-<p><code>std::vector&lt;bool&gt;</code> 是节省空间的特化，元素访问返回代理而不一定是 <code>bool&amp;</code>。依赖真实引用、地址或并发修改不同元素的泛型代码可能因此失效。只需要紧凑位集合时可明确接受这一语义，否则 <code>std::vector&lt;unsigned char&gt;</code> 或专用位容器往往更直观。</p>
-<p><strong>vector<bool> 的代理引用</strong></p>
+<p><code>reserve()</code> 只能消除已知数量区间内的重分配次数，不能把元素地址变成永久稳定的句柄；需要指针稳定性时应改用索引句柄或 <code>std::deque</code>（尾部插入不使既有元素引用失效，但仍使迭代器失效）&#x2F; <code>std::list</code>。</p>
+<h2 id="push-back、emplace-back-与尾部栈式操作"><a href="#push-back、emplace-back-与尾部栈式操作" class="headerlink" title="push_back、emplace_back 与尾部栈式操作"></a><code>push_back</code>、<code>emplace_back</code> 与尾部栈式操作</h2><p>两者都在容器尾部追加一个元素，差异在于对象的构造时机与参数传递路径：</p>
+<ul>
+<li>**<code>push_back(const T&amp;)</code> &#x2F; <code>push_back(T&amp;&amp;)</code>**：接收已构造的 <code>T</code> 对象（或先在调用点构造临时 <code>T</code> 再移动&#x2F;拷贝进尾部槽位），仅接受允许隐式转换的实参。</li>
+<li>**<code>emplace_back(Args&amp;&amp;... args)</code>**：通过完美转发把构造实参直接送入尾部未初始化内存执行 placement-<code>new</code>，在就地构造非拷贝&#x2F;非移动类型或多参数对象时省略一次临时对象构造与移动。</li>
+</ul>
+<p>工程中不应盲目用 <code>emplace_back</code> 替换所有 <code>push_back</code>，需要注意两项边界：</p>
+<ol>
+<li><strong><code>explicit</code> 构造函数的隐式调用风险</strong>：<code>emplace_back</code> 使用直接初始化语义，可以调用 <code>explicit</code> 构造函数。例如对 <code>std::vector&lt;std::vector&lt;int&gt;&gt; v</code>，误写 <code>v.emplace_back(1000)</code> 会静默构造一个含 1000 个零的内层向量，而 <code>v.push_back(1000)</code> 会在编译期直接报错拦截。</li>
+<li><strong>已有对象无额外收益</strong>：若调用方手中已经持有现成的 <code>T</code> 对象，<code>emplace_back(std::move(obj))</code> 与 <code>push_back(std::move(obj))</code> 生成的代码等价；<code>push_back</code> 的类型约束反而更清晰。</li>
+</ol>
+<p>在需要后进先出（LIFO）语义时，<code>std::vector</code> 通过 <code>push_back</code>&#x2F;<code>emplace_back</code>、<code>back()</code> 与 <code>pop_back()</code> 即可充当高效栈：</p>
+<ul>
+<li>**为何 <code>pop_back()</code> 返回 <code>void</code>**：如果 <code>pop_back()</code> 按值返回被弹出的元素，在元素已从容器移除后执行返回值的拷贝构造时若抛出异常，该元素会永久丢失且无法恢复容器原状。因此标准库将“读取&#x2F;移出 <code>back()</code>”与“销毁尾元素 <code>pop_back()</code>”拆分为两步；</li>
+<li><strong>空容器前置条件</strong>：对空 <code>vector</code> 调用 <code>back()</code> 或 <code>pop_back()</code> 属于未定义行为，必须先判断 <code>!v.empty()</code>；</li>
+<li><strong>接口收口</strong>：如果希望在类型层面禁止调用方随机访问中间元素，可直接使用 <code>std::stack&lt;T, std::vector&lt;T&gt;&gt;</code> 适配器。</li>
+</ul>
 <!-- compile: c++20 -->
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">bool</span>&gt; flags&#123;<span class="literal">false</span>, <span class="literal">true</span>&#125;;</span><br><span class="line">    <span class="keyword">auto</span> bit&#123;flags[<span class="number">0</span>]&#125;;</span><br><span class="line">    bit = <span class="literal">true</span>;</span><br><span class="line">    std::cout &lt;&lt; flags[<span class="number">0</span>] &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;string&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;utility&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">struct</span> <span class="title class_">Record</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="type">int</span> id&#123;&#125;;</span><br><span class="line">    std::string label;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">Record</span>(<span class="type">int</span> record_id, std::string text) : id&#123;record_id&#125;, label&#123;std::<span class="built_in">move</span>(text)&#125; &#123;&#125;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    std::vector&lt;Record&gt; stack;</span><br><span class="line">    stack.<span class="built_in">reserve</span>(<span class="number">4</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// emplace_back 直接在尾部原始内存中构造 Record，省去临时对象移动</span></span><br><span class="line">    stack.<span class="built_in">emplace_back</span>(<span class="number">1</span>, <span class="string">&quot;init&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 已有对象时用 push_back + std::move 意图更明确</span></span><br><span class="line">    Record ready&#123;<span class="number">2</span>, <span class="string">&quot;ready&quot;</span>&#125;;</span><br><span class="line">    stack.<span class="built_in">push_back</span>(std::<span class="built_in">move</span>(ready));</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (!stack.<span class="built_in">empty</span>())</span><br><span class="line">    &#123;</span><br><span class="line">        Record top&#123;std::<span class="built_in">move</span>(stack.<span class="built_in">back</span>())&#125;;</span><br><span class="line">        stack.<span class="built_in">pop_back</span>();</span><br><span class="line">        std::cout &lt;&lt; top.id &lt;&lt; <span class="string">&#x27;:&#x27;</span> &lt;&lt; top.label &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>vector<bool>::reference 是代理对象而不一定是 bool&amp;；需要真正 bool 对象地址时改用其他表示。</p>
-<p><strong>需要真实 bool 对象时进行值转换</strong></p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">std::vector&lt;<span class="type">bool</span>&gt; flags&#123;<span class="literal">true</span>, <span class="literal">false</span>&#125;;</span><br><span class="line"><span class="type">bool</span> first&#123;flags.<span class="built_in">front</span>()&#125;;</span><br><span class="line"><span class="built_in">consume</span>(first);</span><br></pre></td></tr></table></figure>
+<h2 id="std-vector-位压缩代理特化陷阱"><a href="#std-vector-位压缩代理特化陷阱" class="headerlink" title="std::vector&lt;bool&gt; 位压缩代理特化陷阱"></a><code>std::vector&lt;bool&gt;</code> 位压缩代理特化陷阱</h2><p>C++ 标准对 <code>std::vector&lt;bool&gt;</code> 做了独立的类模板全特化：为节省内存，它将每个布尔值压缩为 1 个二进制位（1 字节存 8 个布尔值），而不是像普通 <code>std::vector&lt;T&gt;</code> 那样存储连续的 <code>bool</code> 对象数组。这一特化导致它<strong>不再满足标准连续容器的通用契约</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">普通 std::vector&lt;std::uint8_t&gt;（每元素独立占 1 字节，可单独取址）:</span><br><span class="line">  [ 0x00 | 0x01 | 0x00 | 0x01 ]</span><br><span class="line">    ^      ^</span><br><span class="line">  &amp;v[0]  &amp;v[1]  &lt;-- 合法指针，不同元素可安全并发写入</span><br><span class="line"></span><br><span class="line">特化 std::vector&lt;bool&gt;（按位打包进同一个机器字）:</span><br><span class="line">  word 0: [ b7 b6 b5 b4 b3 b2 b1 b0 ]</span><br><span class="line">                             ^  ^</span><br><span class="line">  operator[](0) 返回临时代理对象 reference&#123; word_ptr, bit_mask=0x01 &#125;</span><br><span class="line">  &amp;v[0] -&gt; 编译失败！   auto&amp; r = v[0] -&gt; 编译失败！</span><br></pre></td></tr></table></figure>
 
-<p>vector<bool> 的元素访问返回代理类型，复制到 bool 后才得到独立布尔对象。</p>
+<p>在实际工程与泛型代码中，<code>std::vector&lt;bool&gt;</code> 会引发四类典型故障：</p>
+<ol>
+<li><strong>无法获取元素地址与真实引用</strong>：<code>&amp;flags[0]</code> 编译失败；<code>bool&amp; ref = flags[0]</code> 与 <code>auto&amp; ref = flags[0]</code> 均编译失败（非常量左值引用无法绑定到 <code>operator[]</code> 返回的纯右值临时代理对象）；<code>flags.data()</code> 成员函数根本不存在，无法传入 <code>std::span&lt;bool&gt;</code>。</li>
+<li><strong><code>auto</code> 推导为代理对象而非 <code>bool</code> 值</strong>：写成 <code>auto bit = flags[0];</code> 时，<code>bit</code> 的类型是 <code>std::vector&lt;bool&gt;::reference</code> 代理，而非独立布尔副本！后续执行 <code>bit = true;</code> 会**反向修改 <code>flags[0]</code>**；更危险的是，如果 <code>flags</code> 在此期间扩容或销毁，<code>bit</code> 内部持有的字指针会悬空，读写即触发 UB。</li>
+<li><strong>多线程写不同下标存在数据竞争（UB）</strong>：C++ 内存模型保证普通容器中修改 <code>v[0]</code> 与 <code>v[1]</code> 属于不同内存位置，可并发执行；但 <code>std::vector&lt;bool&gt;</code> 中相邻位共享同一底层整数机器字，读-改-写位掩码操作会互相覆盖，直接构成未定义行为的数据竞争。</li>
+<li><strong>范围 <code>for</code> 修改需用转发引用</strong>：普通容器写成 <code>for (auto&amp; x : v)</code>，但对 <code>std::vector&lt;bool&gt;</code> 无法编译，必须写成 <code>for (auto&amp;&amp; x : flags)</code>。</li>
+</ol>
+<p>不同场景下的标准替代方案：</p>
+<table>
+<thead>
+<tr>
+<th>场景需求</th>
+<th>推荐替代类型</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>需要连续内存、真实地址、兼容 <code>std::span</code> 与多线程独立槽位写入</td>
+<td><code>std::vector&lt;std::uint8_t&gt;</code> 或 <code>std::vector&lt;char&gt;</code></td>
+<td>每元素 1 字节，完全满足 <code>ContiguousContainer</code> 与内存模型要求</td>
+</tr>
+<tr>
+<td>需要真实的 <code>bool&amp;</code> 语义且不要求单块连续内存</td>
+<td><code>std::deque&lt;bool&gt;</code></td>
+<td>无位压缩特化，<code>operator[]</code> 返回真正 <code>bool&amp;</code></td>
+</tr>
+<tr>
+<td>编译期长度已知且追求紧凑位运算</td>
+<td><code>std::bitset&lt;N&gt;</code></td>
+<td>栈上定长，提供 <code>count()</code>、<code>flip()</code>、<code>test()</code> 与按位逻辑运算</td>
+</tr>
+</tbody></table>
+<!-- compile: c++20 -->
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstdint&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;deque&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;iostream&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span></span></span><br><span class="line"><span class="function"></span>&#123;</span><br><span class="line">    <span class="comment">// 1. vector&lt;bool&gt; 的代理行为：auto 推导出代理类型而非独立 bool</span></span><br><span class="line">    std::vector&lt;<span class="type">bool</span>&gt; flags&#123;<span class="literal">false</span>, <span class="literal">true</span>&#125;;</span><br><span class="line">    <span class="keyword">auto</span> proxy&#123;flags[<span class="number">0</span>]&#125;;</span><br><span class="line">    proxy = <span class="literal">true</span>; <span class="comment">// 实际改写了 flags[0]</span></span><br><span class="line">    <span class="type">const</span> <span class="type">bool</span> snapshot&#123;flags[<span class="number">0</span>]&#125;; <span class="comment">// 显式指定 bool 才得到独立值副本</span></span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;vector&lt;bool&gt;: flags[0]=&quot;</span> &lt;&lt; flags[<span class="number">0</span>] &lt;&lt; <span class="string">&quot; snapshot=&quot;</span> &lt;&lt; snapshot &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 2. 需要真实引用与元素地址时，改用 std::vector&lt;std::uint8_t&gt; 或 std::deque&lt;bool&gt;</span></span><br><span class="line">    std::vector&lt;std::<span class="type">uint8_t</span>&gt; bytes&#123;<span class="number">0</span>, <span class="number">1</span>&#125;;</span><br><span class="line">    std::<span class="type">uint8_t</span>&amp; byte_ref&#123;bytes[<span class="number">0</span>]&#125;;</span><br><span class="line">    byte_ref = <span class="number">1</span>;</span><br><span class="line">    <span class="type">const</span> std::<span class="type">uint8_t</span>* raw_ptr&#123;bytes.<span class="built_in">data</span>()&#125;;</span><br><span class="line"></span><br><span class="line">    std::deque&lt;<span class="type">bool</span>&gt; real_bools&#123;<span class="literal">false</span>, <span class="literal">true</span>&#125;;</span><br><span class="line">    <span class="type">bool</span>&amp; bool_ref&#123;real_bools[<span class="number">0</span>]&#125;;</span><br><span class="line">    bool_ref = <span class="literal">true</span>;</span><br><span class="line"></span><br><span class="line">    std::cout &lt;&lt; <span class="string">&quot;uint8[0]=&quot;</span> &lt;&lt; <span class="built_in">static_cast</span>&lt;<span class="type">int</span>&gt;(*raw_ptr)</span><br><span class="line">              &lt;&lt; <span class="string">&quot; deque[0]=&quot;</span> &lt;&lt; real_bools[<span class="number">0</span>] &lt;&lt; <span class="string">&#x27;\n&#x27;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/stdvector-resizing-and-capacity/">LearnCpp 16.10：vector 的 resize 与 capacity</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/stdvector-and-stack-behavior/">LearnCpp 16.11：vector 的栈式操作</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.learncpp.com/cpp-tutorial/stdvector-bool/">LearnCpp 16.12：std::vector<bool></a></li>
-<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/container/vector">cppreference：动态数组：std::vector相关条目</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/container/vector">cppreference：std::vector</a></li>
+<li><a target="_blank" rel="noopener" href="https://en.cppreference.com/w/cpp/container/vector_bool">cppreference：std::vector<bool></a></li>
 </ul>
 </article>
 <div class="article-footer">
@@ -179,28 +288,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E5%BF%B5%E7%B4%A2%E5%BC%95"><span class="toc-text">概念索引</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#vector-%E7%9A%84-resize-%E4%B8%8E-capacity"><span class="toc-text">vector 的 resize 与 capacity</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#vector-%E7%9A%84%E6%A0%88%E5%BC%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">vector 的栈式操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#std-vector"><span class="toc-text">std::vector</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%86%85%E9%83%A8%E4%B8%89%E6%8C%87%E9%92%88%E6%A8%A1%E5%9E%8B%EF%BC%9Asize-%E4%B8%8E-capacity"><span class="toc-text">内部三指针模型：size() 与 capacity()</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#reserve-%E3%80%81resize-%E3%80%81clear-%E4%B8%8E-shrink-to-fit"><span class="toc-text">reserve()、resize()、clear() 与 shrink_to_fit()</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3%E5%99%A8%E3%80%81%E6%8C%87%E9%92%88%E4%B8%8E%E5%BC%95%E7%94%A8%E5%A4%B1%E6%95%88%E8%A7%84%E5%88%99"><span class="toc-text">迭代器、指针与引用失效规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#push-back%E3%80%81emplace-back-%E4%B8%8E%E5%B0%BE%E9%83%A8%E6%A0%88%E5%BC%8F%E6%93%8D%E4%BD%9C"><span class="toc-text">push_back、emplace_back 与尾部栈式操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#std-vector-%E4%BD%8D%E5%8E%8B%E7%BC%A9%E4%BB%A3%E7%90%86%E7%89%B9%E5%8C%96%E9%99%B7%E9%98%B1"><span class="toc-text">std::vector&lt;bool&gt; 位压缩代理特化陷阱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -822,144 +929,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

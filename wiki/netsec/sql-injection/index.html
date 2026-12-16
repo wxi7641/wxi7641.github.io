@@ -20,28 +20,31 @@
   <title>网络与应用安全：SQL 注入：查询上下文、检测方式与防御 - Wxi's Blog</title>
 
   
-    <meta name="description" content="说明 SQL 注入的形成条件、常见查询上下文、检测思路和参数化防御边界。">
+    <meta name="description" content="从词法分析与 AST 边界剖析 SQL 注入成因，系统梳理多类查询上下文、漏洞分类、二阶注入与参数化查询纵深防御合约。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SQL 注入：查询上下文、检测方式与防御">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/netsec/sql-injection/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="说明 SQL 注入的形成条件、常见查询上下文、检测思路和参数化防御边界。">
+<meta property="og:description" content="从词法分析与 AST 边界剖析 SQL 注入成因，系统梳理多类查询上下文、漏洞分类、二阶注入与参数化查询纵深防御合约。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2026-07-13T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-07-13T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="SQL注入">
+<meta property="article:tag" content="网络安全">
 <meta property="article:tag" content="Web安全">
-<meta property="article:tag" content="PortSwigger">
+<meta property="article:tag" content="SQL注入">
+<meta property="article:tag" content="portswigger">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",,,">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +56,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/sql-injection/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"SQL 注入：查询上下文、检测方式与防御","description":"说明 SQL 注入的形成条件、常见查询上下文、检测思路和参数化防御边界。","url":"https://wxi7641.github.io/wiki/netsec/sql-injection/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/sql-injection/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"SQL 注入：查询上下文、检测方式与防御","description":"从词法分析与 AST 边界剖析 SQL 注入成因，系统梳理多类查询上下文、漏洞分类、二阶注入与参数化查询纵深防御合约。","url":"https://wxi7641.github.io/wiki/netsec/sql-injection/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +66,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/netsec.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -74,7 +77,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model 局域网入门</span></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking</span></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link active" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model OSI 七层模型</span></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking 网络基础</span></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link active" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span></a></div></widget>
 
 <widget class="widget-wrapper post-card"><div class="widget-header dis-select"><span class="name">更多：Security</span></div><div class="widget-body"><a class="item wiki" href="/wiki/pentest/"><span class="title">靶场实战</span><span class="excerpt">PortSwigger、Hack The Box、pwn.college 等授权靶场的实战记录。</span></a></div></widget>
 
@@ -95,7 +98,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/netsec/">网络与应用安全</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-07-14">2026-07-14</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-07-13T16:00:00.000Z">2026-07-14</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -108,68 +111,232 @@
     
   </div>
   </div>
-<article class="md-text content"><p>SQL 注入发生在应用程序把不可信输入作为 SQL 语法拼接进查询，而不是作为独立参数交给数据库驱动处理。攻击者由此可能改变查询结构，读取越权数据、绕过业务条件，或者在数据库账户权限允许时修改数据。</p>
-<p>本文只讨论授权靶场与防御分析。具体数据库、驱动和应用框架会改变可用语法、错误表现和影响范围。</p>
-<h2 id="注入点与查询上下文"><a href="#注入点与查询上下文" class="headerlink" title="注入点与查询上下文"></a>注入点与查询上下文</h2><p>SQL 注入常见于 <code>SELECT</code> 的 <code>WHERE</code> 条件，但并不限于这里：</p>
-<ul>
-<li><code>UPDATE</code> 的赋值表达式或筛选条件；</li>
-<li><code>INSERT</code> 的插入值；</li>
-<li><code>ORDER BY</code> 的排序表达式；</li>
-<li>动态表名、列名和方向关键字；</li>
-<li>JSON、XML、Cookie、请求头或后台任务读取的已存储数据。</li>
-</ul>
-<p>输入位于字符串、数值、标识符或排序表达式中时，闭合方式和可用语法不同。只测试单引号无法覆盖所有上下文。</p>
-<h2 id="常见影响"><a href="#常见影响" class="headerlink" title="常见影响"></a>常见影响</h2><ul>
-<li>扩大原查询结果，读取本不应返回的行；</li>
-<li>改变登录、权限或状态判断；</li>
-<li>通过 <code>UNION</code> 合并其他查询结果；</li>
-<li>在无直接回显时利用布尔差异、错误、延迟或带外交互推断数据；</li>
-<li>在数据库账户拥有写权限时修改或删除数据；</li>
-<li>调用数据库特有功能，影响文件、网络或操作系统资源。</li>
-</ul>
-<p>最后一类能力依赖数据库产品、部署方式、扩展功能和账户权限，不能从“存在 SQL 注入”直接推断为“可以控制服务器”。</p>
-<h2 id="系统化检测"><a href="#系统化检测" class="headerlink" title="系统化检测"></a>系统化检测</h2><p>授权测试通常从每个可控入口建立基准响应，再分别观察：</p>
-<ol>
-<li>引号、转义符和不同数据类型是否触发错误或响应差异。</li>
-<li>成对布尔条件是否产生稳定的真假差异。</li>
-<li><code>ORDER BY</code> 或 <code>UNION SELECT</code> 是否暴露列数与类型信息。</li>
-<li>条件错误或条件延迟是否可重复出现。</li>
-<li>OAST 域名是否收到由数据库触发的带外交互。</li>
-</ol>
-<p>响应差异可能来自缓存、负载均衡、速率限制或业务数据变化。判断漏洞需要重复测试并控制这些变量，不能把一次 500 响应直接当作 SQL 执行证据。</p>
-<h2 id="扩大查询结果"><a href="#扩大查询结果" class="headerlink" title="扩大查询结果"></a>扩大查询结果</h2><p>假设应用程序拼接分类参数：</p>
+<article class="md-text content"><p>SQL 注入（SQL Injection）发生在应用程序将不可信输入直接拼接进 SQL 语句文本，而不是通过参数化协议将其限定为纯数据值。数据库引擎在收到拼接后的字符串时，无法区分哪一部分来自开发者编写的查询模板、哪一部分来自外部输入，从而导致原本作为数据的字符改写查询语法树（AST）。</p>
+<p>本文讨论仅限于授权测试环境与软件安全防御分析。不同数据库产品（MySQL、PostgreSQL、Oracle、Microsoft SQL Server）、驱动配置与应用框架会显著影响可用语法、错误反馈与权限边界。</p>
+<h2 id="词法分析与-AST-边界失效"><a href="#词法分析与-AST-边界失效" class="headerlink" title="词法分析与 AST 边界失效"></a>词法分析与 AST 边界失效</h2><p>数据库执行一条 SQL 通常经历四个阶段：<strong>词法分析（Lexing） -&gt; 语法分析构建抽象语法树（Parsing &#x2F; AST） -&gt; 查询优化生成执行计划 -&gt; 绑定执行</strong>。字符串拼接与预编译参数化的安全差异来源于输入介入的阶段不同：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">[危险路径：字符串拼接]</span><br><span class="line">应用模板 + 不可信输入 ──► 合并为单一 SQL 文本 ──► 词法/语法分析 ──► 输入改写 AST 结构</span><br><span class="line">  &quot;WHERE category = &#x27;&quot; + input + &quot;&#x27;&quot;</span><br><span class="line">  输入含引号与布尔逻辑时，原本的字面量节点裂变为新操作符与条件子树</span><br><span class="line"></span><br><span class="line">[安全路径：服务端预编译参数化]</span><br><span class="line">应用模板 (&quot;WHERE category = ?&quot;) ──► 先词法/语法分析 ──► 锁定不可变 AST</span><br><span class="line">                                                              │</span><br><span class="line">不可信输入 ────────────────────────► 仅作为叶子节点字面量绑定 ──► 执行阶段求值</span><br></pre></td></tr></table></figure>
+
+<p>当数据库服务端执行真正的预编译（Server-Side Prepared Statement）时，SQL 结构在参数到达之前已经固化；即便输入包含单引号、注释符或 <code>UNION</code> 关键字，引擎也只会把它当作普通字符串值参与比较，绝不会重新交给词法分析器解析。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>客户端模拟预编译与字符集失配隐患</p>
+</strong></div><div class="body"><p>部分驱动默认或可配置“客户端模拟预编译”（例如 PHP PDO 的 <code>ATTR_EMULATE_PREPARES = true</code> 或 MySQL JDBC 旧配置），其内部仍是在驱动层转义字符串后再拼成完整 SQL 发送。如果客户端转义逻辑与数据库服务端字符集不一致（典型案例如 GBK 宽字节编码场景下转义反斜杠与前序字节合并），或处理非标准转义选项时，依然可能打破数据与代码的隔离边界。生产环境应优先启用服务端原生预编译并统一连接字符集（如 <code>utf8mb4</code>）。</p></div></div>
+
+<h2 id="常见注入点与查询上下文"><a href="#常见注入点与查询上下文" class="headerlink" title="常见注入点与查询上下文"></a>常见注入点与查询上下文</h2><p>SQL 注入不仅出现在 <code>SELECT</code> 的 <code>WHERE</code> 字符串比较中，还广泛存在于各类动态语句结构与非传统输入载体里。不同上下文决定了占位符是否可用以及词法闭合方式。</p>
+<table>
+<thead>
+<tr>
+<th>查询上下文</th>
+<th>典型危险写法示例</th>
+<th>可否直接用 <code>?</code> 参数化</th>
+<th>防御与编码边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>字符串字面量</td>
+<td><code>WHERE category = &#39;</code> + input + <code>&#39;</code></td>
+<td>可以</td>
+<td>使用 <code>PreparedStatement</code> 或 ORM 绑定参数</td>
+</tr>
+<tr>
+<td>数值字面量</td>
+<td><code>WHERE id = </code> + input（无引号包裹）</td>
+<td>可以</td>
+<td>严格参数化，并校验整数类型范围</td>
+</tr>
+<tr>
+<td><code>ORDER BY</code> &#x2F; 标识符</td>
+<td><code>ORDER BY </code> + sortCol + <code> </code> + dir</td>
+<td><strong>不可以</strong></td>
+<td>SQL 标准占位符不能替代表名、列名或 <code>ASC/DESC</code>，必须映射固定白名单</td>
+</tr>
+<tr>
+<td><code>LIKE</code> 模糊匹配</td>
+<td><code>WHERE name LIKE &#39;%</code> + q + <code>%&#39;</code></td>
+<td>可以（参数绑定完整模式）</td>
+<td>参数化防止语法注入，但仍需转义业务层通配符 <code>%</code> 与 <code>_</code> 防止全表扫描或越权匹配</td>
+</tr>
+<tr>
+<td><code>IN (...)</code> 动态列表</td>
+<td><code>WHERE id IN (</code> + csvIds + <code>)</code></td>
+<td>可以（逐元素展开）</td>
+<td>校验元素类型并按集合长度动态生成 <code>(?, ?, ?)</code> 占位符</td>
+</tr>
+<tr>
+<td>JSON &#x2F; XML &#x2F; 请求头 &#x2F; Cookie</td>
+<td>从解析后的结构化字段或 <code>TrackingId</code> 拼接查询</td>
+<td>可以</td>
+<td>外部载体经解码后同样不可信；结构化编码（如 XML 实体）常被用于绕过浅层边界过滤器</td>
+</tr>
+</tbody></table>
+<p>当输入位于数值上下文或排序表达式中时，不包含单引号同样可能改变语法树结构；因此审计代码或执行授权测试时，不能仅以单引号报错作为判断依据。关于利用结构化编码绕过浅层关键字检测的实验机制，可参见<a href="/wiki/pentest/lab-sql-injection-filter-bypass-xml-encoding/">XML 编码绕过过滤 Lab</a>。</p>
+<h2 id="SQL-注入分类与观测模型"><a href="#SQL-注入分类与观测模型" class="headerlink" title="SQL 注入分类与观测模型"></a>SQL 注入分类与观测模型</h2><p>按数据获取通道与触发时机，SQL 注入可分为以下主要类别：</p>
+<table>
+<thead>
+<tr>
+<th>分类</th>
+<th>子类型</th>
+<th>观测特征与前提</th>
+<th>延伸文档</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>带内注入（In-band）</td>
+<td>报错注入（Error-based）</td>
+<td>应用将数据库异常消息直接返回页面，通过构造类型转换或函数异常带出查询结果</td>
+<td>本文及数据库异常处理章节</td>
+</tr>
+<tr>
+<td>带内注入（In-band）</td>
+<td>联合查询注入（UNION-based）</td>
+<td>原查询结果直接渲染在响应中，通过追加 <code>UNION SELECT</code> 合并其他表数据</td>
+<td><a href="/wiki/netsec/sql-injection-union-attacks/">SQL 注入中的 UNION 查询</a></td>
+</tr>
+<tr>
+<td>推断式盲注（Inferential &#x2F; Blind）</td>
+<td>布尔盲注 &#x2F; 条件报错盲注</td>
+<td>响应不直接回显数据，但真&#x2F;假条件会导致页面内容、状态码或 500 报错出现稳定差异</td>
+<td><a href="/wiki/netsec/blind-sql-injection/">盲注 SQL 注入的观测通道</a></td>
+</tr>
+<tr>
+<td>推断式盲注（Inferential &#x2F; Blind）</td>
+<td>时间盲注（Time-based）</td>
+<td>响应完全一致，依靠数据库条件休眠造成的响应延迟推断单比特信息</td>
+<td><a href="/wiki/netsec/blind-sql-injection/">盲注 SQL 注入的观测通道</a></td>
+</tr>
+<tr>
+<td>带外注入（Out-of-Band, OOB）</td>
+<td>DNS &#x2F; HTTP 协同交互</td>
+<td>异步执行或无同步观测通道时，由数据库对外发起 DNS&#x2F;HTTP 请求将数据外带至协作域</td>
+<td><a href="/wiki/netsec/blind-sql-injection/">盲注 SQL 注入的观测通道</a></td>
+</tr>
+<tr>
+<td>二阶注入（Second-Order）</td>
+<td>存储后二次触发</td>
+<td>首次写入通过参数化安全入库，但在后续报表、导出或后台任务中被当作可信数据直接拼接进 SQL</td>
+<td>本文二阶注入小节</td>
+</tr>
+</tbody></table>
+<h2 id="典型逻辑改写模式"><a href="#典型逻辑改写模式" class="headerlink" title="典型逻辑改写模式"></a>典型逻辑改写模式</h2><h3 id="扩大查询结果与跳过过滤条件"><a href="#扩大查询结果与跳过过滤条件" class="headerlink" title="扩大查询结果与跳过过滤条件"></a>扩大查询结果与跳过过滤条件</h3><p>当商品分类查询通过拼接构造时：</p>
 <figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> name, description</span><br><span class="line"><span class="keyword">FROM</span> products</span><br><span class="line"><span class="keyword">WHERE</span> category <span class="operator">=</span> <span class="string">&#x27;Gifts&#x27;</span> <span class="keyword">AND</span> released <span class="operator">=</span> <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
 
-<p>如果输入能够闭合字符串并添加恒真条件，原有筛选可能被改变。对应的授权实验记录见<a href="/wiki/pentest/lab-sql-injection-retrieve-hidden-data/">检索隐藏数据 Lab</a>。</p>
-<h2 id="改变登录逻辑"><a href="#改变登录逻辑" class="headerlink" title="改变登录逻辑"></a>改变登录逻辑</h2><p>登录查询若直接拼接用户名和密码，注释符可能截断后续密码条件：</p>
-<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> <span class="operator">*</span></span><br><span class="line"><span class="keyword">FROM</span> users</span><br><span class="line"><span class="keyword">WHERE</span> username <span class="operator">=</span> <span class="string">&#x27;administrator&#x27;</span><span class="comment">-- &#x27; AND password = &#x27;&#x27;;</span></span><br></pre></td></tr></table></figure>
+<p>若 <code>category</code> 参数被外部文本闭合单引号并引入恒真布尔条件或注释截断后续条件，原本用于限制可见性的 <code>AND released = 1</code> 筛选逻辑将失效，导致未发布或受限记录一并返回。对应授权实验记录见<a href="/wiki/pentest/lab-sql-injection-retrieve-hidden-data/">检索隐藏数据 Lab</a>。</p>
+<h3 id="改变认证与登录判断"><a href="#改变认证与登录判断" class="headerlink" title="改变认证与登录判断"></a>改变认证与登录判断</h3><p>认证逻辑若把用户名直接拼接进条件子句，行注释可能把密码校验整段注释掉：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">SELECT</span> id, username</span><br><span class="line"><span class="keyword">FROM</span> users</span><br><span class="line"><span class="keyword">WHERE</span> username <span class="operator">=</span> <span class="string">&#x27;administrator&#x27;</span><span class="comment">-- &#x27; AND password_hash = &#x27;...&#x27;;</span></span><br></pre></td></tr></table></figure>
 
-<p>注释语法受数据库影响。MySQL 的 <code>--</code> 后需要空白字符，其他数据库和请求编码还会改变有效载荷。对应实验见<a href="/wiki/pentest/lab-sql-injection-login-bypass/">登录绕过 Lab</a>。</p>
-<h2 id="二阶-SQL-注入"><a href="#二阶-SQL-注入" class="headerlink" title="二阶 SQL 注入"></a>二阶 SQL 注入</h2><p>二阶注入的输入先被安全存储，随后在另一条代码路径中被拼接为 SQL。数据来自数据库不代表它可信，安全边界取决于当前使用方式。</p>
-<p>参数化必须应用在每次构造查询的位置。只对最初写入数据库的请求做转义，不能保护后续动态拼接。</p>
-<h2 id="参数化查询"><a href="#参数化查询" class="headerlink" title="参数化查询"></a>参数化查询</h2><p>Java JDBC 使用 <code>PreparedStatement</code> 把查询结构与参数值分离：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">String</span> <span class="variable">sql</span> <span class="operator">=</span> <span class="string">&quot;SELECT id, name FROM products WHERE category = ?&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">try</span> (<span class="type">PreparedStatement</span> <span class="variable">statement</span> <span class="operator">=</span> connection.prepareStatement(sql)) &#123;</span><br><span class="line">    statement.setString(<span class="number">1</span>, category);</span><br><span class="line">    <span class="keyword">try</span> (<span class="type">ResultSet</span> <span class="variable">resultSet</span> <span class="operator">=</span> statement.executeQuery()) &#123;</span><br><span class="line">        <span class="comment">// 读取结果</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>占位符通常只能表示数据值，不能替代表名、列名、排序方向或 SQL 关键字。动态标识符应由应用代码映射到固定允许列表：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">String</span> <span class="variable">orderBy</span> <span class="operator">=</span> <span class="keyword">switch</span> (sort) &#123;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;name&quot;</span> -&gt; <span class="string">&quot;name&quot;</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;created&quot;</span> -&gt; <span class="string">&quot;created_at&quot;</span>;</span><br><span class="line">    <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IllegalArgumentException</span>(<span class="string">&quot;Unsupported sort field&quot;</span>);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
-
-<h2 id="纵深防御"><a href="#纵深防御" class="headerlink" title="纵深防御"></a>纵深防御</h2><ul>
-<li>数据库账户只授予应用所需权限，读写职责可按服务拆分；</li>
-<li>生产环境不向用户返回数据库堆栈和完整查询；</li>
-<li>集中记录数据库异常和参数化失败，但日志中不写明文密码；</li>
-<li>对动态查询构建器、ORM 原生 SQL 和存储过程使用同样的输入边界；</li>
-<li>WAF 只能补充检测，不能修复应用中的字符串拼接。</li>
+<p>注释语法随数据库方言而变化，在代码审计与测试判断中需区分具体引擎：</p>
+<table>
+<thead>
+<tr>
+<th>数据库</th>
+<th>单行注释语法</th>
+<th>块注释语法</th>
+<th>常见语法细节</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MySQL</td>
+<td><code>-- </code>（末尾必须有空白字符）或 <code>#</code></td>
+<td><code>/* ... */</code></td>
+<td>URL 查询串中的 <code>#</code> 会被客户端截断为片段标识符，需编码传输</td>
+</tr>
+<tr>
+<td>PostgreSQL</td>
+<td><code>--</code>（无需后置空格）</td>
+<td><code>/* ... */</code>（支持嵌套）</td>
+<td>字符串连接使用 <code>||</code></td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td><code>--</code></td>
+<td><code>/* ... */</code></td>
+<td>常规 <code>SELECT</code> 需要 <code>FROM dual</code></td>
+</tr>
+<tr>
+<td>Microsoft SQL Server</td>
+<td><code>--</code></td>
+<td><code>/* ... */</code></td>
+<td>支持堆叠查询（受驱动与权限限制）</td>
+</tr>
+</tbody></table>
+<p>登录逻辑改写的授权实验见<a href="/wiki/pentest/lab-sql-injection-login-bypass/">登录绕过 Lab</a>。除逻辑绕过外，认证系统还应始终使用慢哈希算法（Argon2id &#x2F; bcrypt）并在应用层常量时间比对口令摘要，而非把明文密码放入 SQL <code>WHERE</code> 子句中直接比对。</p>
+<h3 id="二阶-SQL-注入边界"><a href="#二阶-SQL-注入边界" class="headerlink" title="二阶 SQL 注入边界"></a>二阶 SQL 注入边界</h3><p>二阶 SQL 注入常见于用户注册、个人资料修改、日志审计或异步批处理流程：数据在入口 A 经过参数化安全写入数据库，因此入口 WAF 与首次入库阶段均无异常；但在出口 B（如密码重置、统计汇总或管理员后台检索），开发者误以为“来自本库的数据已经安全”，把从数据库读出的字段重新拼接为动态 SQL。</p>
+<p>数据安全性不取决于其“来源位置”，而取决于其在当前解释器中的使用方式。只要某段字符串要进入 SQL 构造，无论它来自 HTTP 请求、消息队列还是本机数据库，都必须执行同等的参数化绑定。</p>
+<h2 id="系统化检测思路与误报控制"><a href="#系统化检测思路与误报控制" class="headerlink" title="系统化检测思路与误报控制"></a>系统化检测思路与误报控制</h2><p>在授权安全评估中，检测每个可控入口（查询参数、表单、JSON&#x2F;XML 字段、Cookie、自定义 HTTP 头）需先建立稳定基准响应，再分阶段验证：</p>
+<ol>
+<li><strong>词法与类型扰动</strong>：观察引号、反斜杠、算术表达式（如数值位 <code>2-1</code>）或字符串拼接表达式是否触发语法错误或业务结果变化。</li>
+<li><strong>成对布尔对照</strong>：发送语义等价但逻辑相反的条件对，确认差异可复现且稳定。</li>
+<li><strong>列数与联合探测</strong>：在存在查询回显的位置验证 <code>ORDER BY</code> 与 <code>UNION SELECT NULL</code> 行为。</li>
+<li><strong>条件报错与延迟验证</strong>：无显式差异时，测试条件错误或条件延迟，并通过多次采样排除偶发超时。</li>
+<li><strong>带外交互确认</strong>：针对异步或批处理路径，观察授权 OAST 协作域名是否收到预期解析记录。</li>
+</ol>
+<p>缓存命中、CDN 限流、负载均衡切换与并发业务数据变动都可能制造响应长度或耗时波动，因此单次 HTTP 500 或单次慢响应不能直接作为 SQL 注入成立的充分证据，必须通过对照实验重复验证。</p>
+<h2 id="浅层黑名单失效原因与安全代码实现"><a href="#浅层黑名单失效原因与安全代码实现" class="headerlink" title="浅层黑名单失效原因与安全代码实现"></a>浅层黑名单失效原因与安全代码实现</h2><p>依靠正则表达式过滤 <code>UNION</code>、<code>SELECT</code>、空格或单引号的黑名单方案，以及单纯依赖前置 WAF 规则，在工程上难以根治 SQL 注入：</p>
+<ul>
+<li><strong>词法等价变体繁多</strong>：注释替代空格（<code>SELECT/**/username</code>）、大小写混写、数据库特定编码、函数替代与换行符均可能绕过正则匹配。</li>
+<li><strong>上下文盲区</strong>：数值型、排序字段与已闭合表达式不需要单引号即可改变语法树。</li>
+<li><strong>传输层解析差异</strong>：应用层解析 JSON Unicode 转义、XML 实体编码或双层 URL 解码后，载荷内容与 WAF 看到的原始字节流不一致。</li>
+<li><strong>二阶触发绕过</strong>：初始写入不含完整攻击结构，绕过入口过滤后在内部查询路径中触发。</li>
 </ul>
+<h3 id="危险拼接与安全参数化对比"><a href="#危险拼接与安全参数化对比" class="headerlink" title="危险拼接与安全参数化对比"></a>危险拼接与安全参数化对比</h3><p>以 Java JDBC 为例，直接拼接与 <code>PreparedStatement</code> 的契约差异如下：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 危险：直接拼接不可信输入，允许改写 SQL 语法树</span></span><br><span class="line"><span class="type">String</span> <span class="variable">unsafeSql</span> <span class="operator">=</span> <span class="string">&quot;SELECT id, name FROM products WHERE category = &#x27;&quot;</span> + category + <span class="string">&quot;&#x27;&quot;</span>;</span><br><span class="line"><span class="keyword">try</span> (<span class="type">Statement</span> <span class="variable">stmt</span> <span class="operator">=</span> connection.createStatement();</span><br><span class="line">     <span class="type">ResultSet</span> <span class="variable">rs</span> <span class="operator">=</span> stmt.executeQuery(unsafeSql)) &#123;</span><br><span class="line">    <span class="comment">// 处理结果</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 安全：使用 PreparedStatement 固定查询结构并绑定参数值</span></span><br><span class="line"><span class="type">String</span> <span class="variable">safeSql</span> <span class="operator">=</span> <span class="string">&quot;SELECT id, name FROM products WHERE category = ?&quot;</span>;</span><br><span class="line"><span class="keyword">try</span> (<span class="type">PreparedStatement</span> <span class="variable">pstmt</span> <span class="operator">=</span> connection.prepareStatement(safeSql)) &#123;</span><br><span class="line">    pstmt.setString(<span class="number">1</span>, category);</span><br><span class="line">    <span class="keyword">try</span> (<span class="type">ResultSet</span> <span class="variable">rs</span> <span class="operator">=</span> pstmt.executeQuery()) &#123;</span><br><span class="line">        <span class="comment">// 处理结果</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在 MyBatis 等半自动 ORM 框架中，同样存在严格区分：</p>
+<ul>
+<li><code>#&#123;param&#125;</code> 会被编译为 JDBC <code>?</code> 占位符并走参数绑定，属于安全用法；</li>
+<li><code>$&#123;param&#125;</code> 会执行纯字符串文本替换，直接引入 SQL 注入风险，只能用于经代码严格白名单校验后的表名、列名或排序方向。</li>
+</ul>
+<h3 id="动态标识符与-IN-列表的安全写法"><a href="#动态标识符与-IN-列表的安全写法" class="headerlink" title="动态标识符与 IN 列表的安全写法"></a>动态标识符与 IN 列表的安全写法</h3><p>当业务允许用户指定排序列、排序方向或批量 ID 列表时，必须将标识符白名单映射与数据值参数化结合使用：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 动态排序字段与方向：映射到受控常量，绝不直接透传用户输入</span></span><br><span class="line"><span class="type">String</span> <span class="variable">orderColumn</span> <span class="operator">=</span> <span class="keyword">switch</span> (sortField) &#123;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;name&quot;</span> -&gt; <span class="string">&quot;name&quot;</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;price&quot;</span> -&gt; <span class="string">&quot;price&quot;</span>;</span><br><span class="line">    <span class="keyword">case</span> <span class="string">&quot;created&quot;</span> -&gt; <span class="string">&quot;created_at&quot;</span>;</span><br><span class="line">    <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IllegalArgumentException</span>(<span class="string">&quot;Unsupported sort field&quot;</span>);</span><br><span class="line">&#125;;</span><br><span class="line"><span class="type">String</span> <span class="variable">direction</span> <span class="operator">=</span> <span class="string">&quot;desc&quot;</span>.equalsIgnoreCase(sortDir) ? <span class="string">&quot;DESC&quot;</span> : <span class="string">&quot;ASC&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 动态 IN 列表：根据集合长度生成占位符并逐个绑定强类型参数</span></span><br><span class="line"><span class="keyword">if</span> (ids == <span class="literal">null</span> || ids.isEmpty()) &#123;</span><br><span class="line">    <span class="keyword">return</span> List.of();</span><br><span class="line">&#125;</span><br><span class="line"><span class="type">String</span> <span class="variable">placeholders</span> <span class="operator">=</span> ids.stream().map(id -&gt; <span class="string">&quot;?&quot;</span>).collect(Collectors.joining(<span class="string">&quot;, &quot;</span>));</span><br><span class="line"><span class="type">String</span> <span class="variable">sql</span> <span class="operator">=</span> <span class="string">&quot;SELECT id, name FROM products WHERE id IN (&quot;</span> + placeholders</span><br><span class="line">        + <span class="string">&quot;) ORDER BY &quot;</span> + orderColumn + <span class="string">&quot; &quot;</span> + direction;</span><br><span class="line"></span><br><span class="line"><span class="keyword">try</span> (<span class="type">PreparedStatement</span> <span class="variable">pstmt</span> <span class="operator">=</span> connection.prepareStatement(sql)) &#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; ids.size(); i++) &#123;</span><br><span class="line">        pstmt.setLong(i + <span class="number">1</span>, ids.get(i));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">try</span> (<span class="type">ResultSet</span> <span class="variable">rs</span> <span class="operator">=</span> pstmt.executeQuery()) &#123;</span><br><span class="line">        <span class="comment">// 读取结果</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="纵深防御合约"><a href="#纵深防御合约" class="headerlink" title="纵深防御合约"></a>纵深防御合约</h2><table>
+<thead>
+<tr>
+<th>防御层级</th>
+<th>控制措施</th>
+<th>覆盖目标与边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>查询构造层（主防御）</td>
+<td>全链路使用服务端预编译参数化查询（<code>PreparedStatement</code> &#x2F; ORM <code>#&#123;&#125;</code>）</td>
+<td>从根源隔离数据与代码边界，覆盖一阶、二阶、盲注与 OOB</td>
+</tr>
+<tr>
+<td>动态标识符层（主防御）</td>
+<td>表名、列名、<code>ORDER BY</code> 方向与动态关键字强制通过枚举&#x2F;白名单映射</td>
+<td>补齐 <code>?</code> 占位符无法覆盖的语法位置</td>
+</tr>
+<tr>
+<td>存储过程与原生 SQL 审计</td>
+<td>审计 ORM 原生查询（<code>@Query(nativeQuery = true)</code>）及存储过程内部是否使用 <code>EXEC</code>&#x2F;<code>PREPARE</code> 动态拼串</td>
+<td>避免“用了 ORM 或存储过程就天然免疫”的误区</td>
+</tr>
+<tr>
+<td>数据库权限层（最小权限）</td>
+<td>应用账户禁用 <code>FILE</code>&#x2F;<code>SUPER</code>&#x2F;系统命令扩展权限，按业务读写分离，限制访问无关 Schema</td>
+<td>将潜在漏洞影响压低至最小数据域，阻断写文件与提权链</td>
+</tr>
+<tr>
+<td>错误处理与可观测性</td>
+<td>生产环境统一返回脱敏错误码，禁止泄漏堆栈、SQL 文本与数据库版本；结构化记录 SQL 异常并脱敏凭证</td>
+<td>阻断报错注入通道，辅助应急溯源</td>
+</tr>
+<tr>
+<td>边界防护层（辅助）</td>
+<td>部署 WAF、数据库出口网络策略与异常查询速率告警</td>
+<td>作为虚拟补丁与入侵监测手段，不能替代应用代码修复</td>
+</tr>
+</tbody></table>
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://portswigger.net/web-security/sql-injection">PortSwigger: SQL injection</a></li>
 <li><a target="_blank" rel="noopener" href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">OWASP SQL Injection Prevention Cheat Sheet</a></li>
+<li><a target="_blank" rel="noopener" href="https://cwe.mitre.org/data/definitions/89.html">CWE-89: Improper Neutralization of Special Elements used in an SQL Command</a></li>
 </ul>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/netsec/what-is-networking/">What is Networking</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/netsec/sql-injection-union-attacks/">SQL 注入中的 UNION 查询</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/netsec/what-is-networking/">What is Networking 网络基础</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/netsec/sql-injection-union-attacks/">SQL 注入中的 UNION 查询</a></div></section></div>
 
 
 
@@ -179,28 +346,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%A8%E5%85%A5%E7%82%B9%E4%B8%8E%E6%9F%A5%E8%AF%A2%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="toc-text">注入点与查询上下文</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E5%BD%B1%E5%93%8D"><span class="toc-text">常见影响</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E5%8C%96%E6%A3%80%E6%B5%8B"><span class="toc-text">系统化检测</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%A9%E5%A4%A7%E6%9F%A5%E8%AF%A2%E7%BB%93%E6%9E%9C"><span class="toc-text">扩大查询结果</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%94%B9%E5%8F%98%E7%99%BB%E5%BD%95%E9%80%BB%E8%BE%91"><span class="toc-text">改变登录逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E9%98%B6-SQL-%E6%B3%A8%E5%85%A5"><span class="toc-text">二阶 SQL 注入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E5%8C%96%E6%9F%A5%E8%AF%A2"><span class="toc-text">参数化查询</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%B5%E6%B7%B1%E9%98%B2%E5%BE%A1"><span class="toc-text">纵深防御</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%8D%E6%B3%95%E5%88%86%E6%9E%90%E4%B8%8E-AST-%E8%BE%B9%E7%95%8C%E5%A4%B1%E6%95%88"><span class="toc-text">词法分析与 AST 边界失效</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%B3%A8%E5%85%A5%E7%82%B9%E4%B8%8E%E6%9F%A5%E8%AF%A2%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="toc-text">常见注入点与查询上下文</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SQL-%E6%B3%A8%E5%85%A5%E5%88%86%E7%B1%BB%E4%B8%8E%E8%A7%82%E6%B5%8B%E6%A8%A1%E5%9E%8B"><span class="toc-text">SQL 注入分类与观测模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%B8%E5%9E%8B%E9%80%BB%E8%BE%91%E6%94%B9%E5%86%99%E6%A8%A1%E5%BC%8F"><span class="toc-text">典型逻辑改写模式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%A9%E5%A4%A7%E6%9F%A5%E8%AF%A2%E7%BB%93%E6%9E%9C%E4%B8%8E%E8%B7%B3%E8%BF%87%E8%BF%87%E6%BB%A4%E6%9D%A1%E4%BB%B6"><span class="toc-text">扩大查询结果与跳过过滤条件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%94%B9%E5%8F%98%E8%AE%A4%E8%AF%81%E4%B8%8E%E7%99%BB%E5%BD%95%E5%88%A4%E6%96%AD"><span class="toc-text">改变认证与登录判断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%8C%E9%98%B6-SQL-%E6%B3%A8%E5%85%A5%E8%BE%B9%E7%95%8C"><span class="toc-text">二阶 SQL 注入边界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E7%BB%9F%E5%8C%96%E6%A3%80%E6%B5%8B%E6%80%9D%E8%B7%AF%E4%B8%8E%E8%AF%AF%E6%8A%A5%E6%8E%A7%E5%88%B6"><span class="toc-text">系统化检测思路与误报控制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%85%E5%B1%82%E9%BB%91%E5%90%8D%E5%8D%95%E5%A4%B1%E6%95%88%E5%8E%9F%E5%9B%A0%E4%B8%8E%E5%AE%89%E5%85%A8%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0"><span class="toc-text">浅层黑名单失效原因与安全代码实现</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%B1%E9%99%A9%E6%8B%BC%E6%8E%A5%E4%B8%8E%E5%AE%89%E5%85%A8%E5%8F%82%E6%95%B0%E5%8C%96%E5%AF%B9%E6%AF%94"><span class="toc-text">危险拼接与安全参数化对比</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8A%A8%E6%80%81%E6%A0%87%E8%AF%86%E7%AC%A6%E4%B8%8E-IN-%E5%88%97%E8%A1%A8%E7%9A%84%E5%AE%89%E5%85%A8%E5%86%99%E6%B3%95"><span class="toc-text">动态标识符与 IN 列表的安全写法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%B5%E6%B7%B1%E9%98%B2%E5%BE%A1%E5%90%88%E7%BA%A6"><span class="toc-text">纵深防御合约</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -822,144 +987,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

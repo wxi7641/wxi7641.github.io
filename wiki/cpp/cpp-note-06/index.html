@@ -20,28 +20,29 @@
   <title>C++/Cpp基础：从源文件到可执行文件：预处理、编译与链接 - Wxi's Blog</title>
 
   
-    <meta name="description" content="梳理 C++ 翻译单元、目标文件、符号解析和库参与链接的过程。">
+    <meta name="description" content="通过四阶段构建流水线、目标文件符号表与重定位机制、单一定义规则（ODR）及静动态库工程权衡，解析 C++ 独立编译与链接的底层模型。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="从源文件到可执行文件：预处理、编译与链接">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/cpp/cpp-note-06/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="梳理 C++ 翻译单元、目标文件、符号解析和库参与链接的过程。">
+<meta property="og:description" content="通过四阶段构建流水线、目标文件符号表与重定位机制、单一定义规则（ODR）及静动态库工程权衡，解析 C++ 独立编译与链接的底层模型。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2023-09-16T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-14T16:00:00.000Z">
+<meta property="article:modified_time" content="2023-09-16T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="C++">
-<meta property="article:tag" content="编译">
-<meta property="article:tag" content="链接">
+<meta property="article:tag" content="编译与构建">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-note-06/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"从源文件到可执行文件：预处理、编译与链接","description":"梳理 C++ 翻译单元、目标文件、符号解析和库参与链接的过程。","url":"https://wxi7641.github.io/wiki/cpp/cpp-note-06/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/cpp/cpp-note-06/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"从源文件到可执行文件：预处理、编译与链接","description":"通过四阶段构建流水线、目标文件符号表与重定位机制、单一定义规则（ODR）及静动态库工程权衡，解析 C++ 独立编译与链接的底层模型。","url":"https://wxi7641.github.io/wiki/cpp/cpp-note-06/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/cpp.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/cpp/"><div class="main">C++/Cpp基础</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -74,15 +75,9 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link active" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/#start"><span class="toc-text">C++/Cpp基础</span></a></div><div class="widget-header dis-select"><span class="name">开发环境与构建</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-note-01/"><span class="toc-text">程序、编程语言与执行平台</span></a><a class="link" href="/wiki/cpp/cpp-note-02/"><span class="toc-text">C 与 C++ 的关系</span></a><a class="link" href="/wiki/cpp/cpp-note-03/"><span class="toc-text">C++ 项目的基本开发流程</span></a><a class="link" href="/wiki/cpp/cpp-note-04/"><span class="toc-text">C++ 开发工具链与 IDE</span></a><a class="link" href="/wiki/cpp/cpp-note-05/"><span class="toc-text">第一个 C++ 程序：入口、标准输出与构建</span></a><a class="link active" href="/wiki/cpp/cpp-note-06/"><span class="toc-text">从源文件到可执行文件：预处理、编译与链接</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/cpp/cpp-note-07/"><span class="toc-text">C++ 编译配置：Debug、Release、标准一致性与诊断</span></a><a class="link" href="/wiki/cpp/cpp-note-08/"><span class="toc-text">Visual Studio C++ 常见编译与链接问题</span></a><a class="link" href="/wiki/cpp/cpp-note-09/"><span class="toc-text">C++ 语言标准的选择、配置与检测</span></a></div><div class="widget-header dis-select"><span class="name">程序、函数与调试</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-program-elements/"><span class="toc-text">语句、变量、输入输出与表达式</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-design/"><span class="toc-text">函数接口与程序拆分</span></a><a class="link" href="/wiki/cpp/cpp-topic-translation-units/"><span class="toc-text">多文件程序、头文件与预处理边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-diagnosing-programs/"><span class="toc-text">从编译诊断到可复现的程序缺陷</span></a><a class="link" href="/wiki/cpp/cpp-topic-integrated-debugger/"><span class="toc-text">集成调试器：断点、单步、监视与调用栈</span></a></div><div class="widget-header dis-select"><span class="name">类型、表达式与控制流</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-integer-types/"><span class="toc-text">对象表示、整数范围与 size_t</span></a><a class="link" href="/wiki/cpp/cpp-topic-floating-bool-char/"><span class="toc-text">浮点数、布尔值、字符与显式转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-constants/"><span class="toc-text">常量、字面量与编译期求值</span></a><a class="link" href="/wiki/cpp/cpp-topic-strings-and-views/"><span class="toc-text">std::string、std::string_view 与文本生命周期</span></a><a class="link" href="/wiki/cpp/cpp-topic-arithmetic-expressions/"><span class="toc-text">算术表达式、求值顺序与副作用</span></a><a class="link" href="/wiki/cpp/cpp-topic-conditions-and-branches/"><span class="toc-text">条件表达式、短路求值与分支结构</span></a><a class="link" href="/wiki/cpp/cpp-topic-scope-and-lifetime/"><span class="toc-text">作用域、存储期与共享状态</span></a><a class="link" href="/wiki/cpp/cpp-topic-namespaces-and-linkage/"><span class="toc-text">命名空间、链接性与单一定义规则</span></a><a class="link" href="/wiki/cpp/cpp-topic-switch-and-loops/"><span class="toc-text">switch、循环与控制流转移</span></a><a class="link" href="/wiki/cpp/cpp-topic-random-numbers/"><span class="toc-text">随机引擎、分布与可复现序列</span></a><a class="link" href="/wiki/cpp/cpp-topic-testing-and-assertions/"><span class="toc-text">测试、覆盖率与断言边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-error-and-input/"><span class="toc-text">错误传播与控制台输入校验</span></a><a class="link" href="/wiki/cpp/cpp-topic-numeric-conversions/"><span class="toc-text">隐式转换、数值提升与窄化检查</span></a><a class="link" href="/wiki/cpp/cpp-topic-aliases-and-deduction/"><span class="toc-text">类型别名、auto 与返回类型推导</span></a></div><div class="widget-header dis-select"><span class="name">接口、引用与自定义类型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-function-overloading/"><span class="toc-text">函数重载、默认实参与歧义消解</span></a><a class="link" href="/wiki/cpp/cpp-topic-function-templates/"><span class="toc-text">函数模板、实例化与非类型参数</span></a><a class="link" href="/wiki/cpp/cpp-topic-values-and-references/"><span class="toc-text">值类别、左值引用与参数借用</span></a><a class="link" href="/wiki/cpp/cpp-topic-pointers-and-optional/"><span class="toc-text">指针、引用返回与 std::optional</span></a><a class="link" href="/wiki/cpp/cpp-topic-enumerations/"><span class="toc-text">枚举类型、整数边界与字符串映射</span></a><a class="link" href="/wiki/cpp/cpp-topic-structures/"><span class="toc-text">结构体、聚合初始化与成员访问</span></a><a class="link" href="/wiki/cpp/cpp-topic-first-class-templates/"><span class="toc-text">类模板、实参推导与类型别名模板</span></a></div><div class="widget-header dis-select"><span class="name">类与对象生命周期</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-class-encapsulation/"><span class="toc-text">类接口、const 成员与封装边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-constructors-and-copy/"><span class="toc-text">构造、复制、转换与复制消除</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-interfaces/"><span class="toc-text">this、类文件组织与友元边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-class-lifetime-static/"><span class="toc-text">析构函数、类模板成员与静态成员</span></a></div><div class="widget-header dis-select"><span class="name">容器、算法与内存</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-vector-model/"><span class="toc-text">std::vector 的所有权、构造与接口传递</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-iteration/"><span class="toc-text">数组遍历、范围 for 与枚举索引</span></a><a class="link" href="/wiki/cpp/cpp-topic-vector-storage/"><span class="toc-text">vector 的容量、迭代器失效与特殊表示</span></a><a class="link" href="/wiki/cpp/cpp-topic-std-array/"><span class="toc-text">std::array、固定长度与引用数组</span></a><a class="link" href="/wiki/cpp/cpp-topic-c-arrays/"><span class="toc-text">C 风格数组、退化与多维存储</span></a><a class="link" href="/wiki/cpp/cpp-topic-iterators-and-algorithms/"><span class="toc-text">迭代器、标准算法与测量边界</span></a><a class="link" href="/wiki/cpp/cpp-topic-dynamic-memory/"><span class="toc-text">栈、堆、动态内存与 RAII</span></a><a class="link" href="/wiki/cpp/cpp-topic-callables-and-lambdas/"><span class="toc-text">函数指针、递归、可变参数与 Lambda</span></a><a class="link" href="/wiki/cpp/cpp-topic-command-line/"><span class="toc-text">命令行参数、完整解析与退出状态</span></a></div><div class="widget-header dis-select"><span class="name">运算符、所有权与对象关系</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-operator-algebra/"><span class="toc-text">算术、比较与递增运算符重载</span></a><a class="link" href="/wiki/cpp/cpp-topic-operator-interfaces/"><span class="toc-text">下标、调用、转换与赋值运算符</span></a><a class="link" href="/wiki/cpp/cpp-topic-move-semantics/"><span class="toc-text">右值引用、移动构造与 std::move</span></a><a class="link" href="/wiki/cpp/cpp-topic-smart-pointers/"><span class="toc-text">unique_ptr、shared_ptr 与 weak_ptr</span></a><a class="link" href="/wiki/cpp/cpp-topic-object-relationships/"><span class="toc-text">组合、聚合、关联与依赖关系</span></a></div><div class="widget-header dis-select"><span class="name">继承、泛型与错误处理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/cpp/cpp-topic-inheritance/"><span class="toc-text">继承、构造顺序与访问控制</span></a><a class="link" href="/wiki/cpp/cpp-topic-multiple-inheritance/"><span class="toc-text">多重继承、菱形结构与虚基类</span></a><a class="link" href="/wiki/cpp/cpp-topic-virtual-dispatch/"><span class="toc-text">虚函数、动态分派与虚表模型</span></a><a class="link" href="/wiki/cpp/cpp-topic-polymorphic-design/"><span class="toc-text">抽象接口、对象切片与安全向下转换</span></a><a class="link" href="/wiki/cpp/cpp-topic-template-specialization/"><span class="toc-text">类模板与模板特化</span></a><a class="link" href="/wiki/cpp/cpp-topic-exceptions/"><span class="toc-text">异常传播、栈展开与重新抛出</span></a><a class="link" href="/wiki/cpp/cpp-topic-exception-safety/"><span class="toc-text">异常安全、noexcept 与移动回退</span></a><a class="link" href="/wiki/cpp/cpp-topic-concurrency-basics/"><span class="toc-text">并发基础：std::thread、互斥锁与原子内存序</span></a><a class="link" href="/wiki/cpp/cpp-topic-streams/"><span class="toc-text">输入输出流、格式状态与字符串流</span></a><a class="link" href="/wiki/cpp/cpp-topic-stream-state-and-files/"><span class="toc-text">流状态恢复、文件 I/O 与随机访问</span></a></div></widget>
 
 
-
-<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
-  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
-  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
-</div>
-</div></widget>
 </div>
 <footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
 </div></aside><div class="l_main" id="main">
@@ -95,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/cpp/">C++/Cpp基础</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-09-17">2023-09-17</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2023-09-16T16:00:00.000Z">2023-09-17</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -108,32 +103,174 @@
     
   </div>
   </div>
-<article class="md-text content"><p>C++ 构建由多个阶段组成。预处理器展开包含关系和条件编译，编译器处理翻译单元并生成目标文件，链接器解析跨文件符号并生成最终产物。</p>
-<h2 id="预处理与翻译单元"><a href="#预处理与翻译单元" class="headerlink" title="预处理与翻译单元"></a>预处理与翻译单元</h2><p>一个 <code>.cpp</code> 源文件经过预处理后形成翻译单元。预处理阶段会处理 <code>#include</code>、<code>#define</code>、<code>#if</code> 等指令，并移除注释。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">main.cpp</span><br><span class="line">+ main.cpp 包含的头文件</span><br><span class="line">+ 条件编译与宏展开结果</span><br><span class="line">-&gt; 翻译单元</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>C++ 采用基于翻译单元的独立编译模型：每个 <code>.cpp</code> 源文件单独走完预处理、编译与汇编生成目标文件，最后由链接器统一解析跨文件符号并组装为可执行文件或库。这套分层流水线既支撑了大型项目的增量构建，也决定了绝大多数编译错误与链接错误的根因边界。</p>
+<h2 id="四阶段构建流水线"><a href="#四阶段构建流水线" class="headerlink" title="四阶段构建流水线"></a>四阶段构建流水线</h2><p>从多个 <code>.cpp</code> 源文件到最终可执行产物，完整构建包含<strong>预处理、编译、汇编、链接</strong>四个阶段：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"> main.cpp (+ .hpp)                     math.cpp (+ .hpp)</span><br><span class="line">        |                                     |</span><br><span class="line">        v                                     v</span><br><span class="line">[1. 预处理器 Preprocessor]            [1. 预处理器 Preprocessor]</span><br><span class="line">  展开 #include/#define/#if             展开 #include/#define/#if</span><br><span class="line">        | (.i / .ii 翻译单元)                  | (.i / .ii 翻译单元)</span><br><span class="line">        v                                     v</span><br><span class="line">[2. 编译器 Compiler]                  [2. 编译器 Compiler]</span><br><span class="line">  词法/语法/语义/优化 -&gt; 汇编             词法/语法/语义/优化 -&gt; 汇编</span><br><span class="line">        | (.s / .asm)                         | (.s / .asm)</span><br><span class="line">        v                                     v</span><br><span class="line">[3. 汇编器 Assembler]                 [3. 汇编器 Assembler]</span><br><span class="line">  编码机器码、生成符号表与重定位表         编码机器码、生成符号表与重定位表</span><br><span class="line">        | (main.obj / main.o)                 | (math.obj / math.o)</span><br><span class="line">        +------------------+------------------+</span><br><span class="line">                           |</span><br><span class="line">                           |  &lt;--- 静态库 (.lib / .a) / 动态库导入库 (.lib / .so)</span><br><span class="line">                           v</span><br><span class="line">                  [4. 链接器 Linker]</span><br><span class="line">            合并段 -&gt; 符号解析 -&gt; 地址重定位</span><br><span class="line">                           |</span><br><span class="line">                           v</span><br><span class="line">             可执行文件 (.exe / ELF) 或 动态库 (.dll / .so)</span><br></pre></td></tr></table></figure>
 
-<p><code>#include &lt;iostream&gt;</code> 的作用是把对应头文件内容纳入预处理过程，使编译器看到相关声明。它不等同于把标准库实现直接复制到最终程序，也不能替代链接配置。</p>
-<p>每个 <code>.cpp</code> 文件通常形成独立翻译单元。这种独立编译模型使大型项目可以增量构建，也要求跨文件声明保持一致。</p>
-<h2 id="编译与目标文件"><a href="#编译与目标文件" class="headerlink" title="编译与目标文件"></a>编译与目标文件</h2><p>编译器对翻译单元执行语法分析、名称查找、类型检查和代码生成。成功后得到 <code>.obj</code>（常见于 Windows）或 <code>.o</code>（常见于 Unix-like 系统）目标文件。</p>
-<p>目标文件不只是机器指令，还包含符号表、重定位信息和调试信息等供链接器或调试器使用的数据。它通常不能作为完整程序直接启动。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">main.cpp  -&gt; compiler -&gt; main.obj</span><br><span class="line">utils.cpp -&gt; compiler -&gt; utils.obj</span><br></pre></td></tr></table></figure>
+<p>各阶段的输入输出契约与命令行观测方式如下：</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>输入</th>
+<th>输出</th>
+<th>主要职责</th>
+<th>GCC&#x2F;Clang 单步参数</th>
+<th>MSVC 单步参数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>预处理</td>
+<td><code>.cpp</code> 与 <code>.hpp</code></td>
+<td>翻译单元（<code>.ii</code> &#x2F; <code>.i</code>）</td>
+<td>展开头文件、替换宏、裁剪条件编译分支、剔除注释</td>
+<td><code>g++ -E main.cpp -o main.ii</code></td>
+<td><code>cl /P main.cpp</code></td>
+</tr>
+<tr>
+<td>编译</td>
+<td>翻译单元</td>
+<td>目标架构汇编（<code>.s</code> &#x2F; <code>.asm</code>）</td>
+<td>词法与语法分析、名称查找、类型检查、模板实例化、IR 优化与指令生成</td>
+<td><code>g++ -S main.ii -o main.s</code></td>
+<td><code>cl /FA /c main.cpp</code></td>
+</tr>
+<tr>
+<td>汇编</td>
+<td>汇编代码</td>
+<td>可重定位目标文件（<code>.o</code> &#x2F; <code>.obj</code>）</td>
+<td>将汇编翻译为二进制机器码，写入段表、符号表和重定位记录</td>
+<td><code>g++ -c main.s -o main.o</code></td>
+<td><code>cl /c main.cpp</code></td>
+</tr>
+<tr>
+<td>链接</td>
+<td>多个目标文件与库</td>
+<td>可执行文件或动态库</td>
+<td>合并同名段、跨文件解析未定义符号、回填跳转与数据绝对&#x2F;相对地址</td>
+<td><code>g++ main.o math.o -o app</code></td>
+<td><code>link main.obj math.obj</code></td>
+</tr>
+</tbody></table>
+<p><code>#include &lt;iostream&gt;</code> 在预处理阶段仅把标准库头文件中的声明文本并入翻译单元，使编译器能够完成类型检查与重载决议，并不把标准库二进制实现直接复制到当前目标文件中；标准库实现由链接阶段引入。</p>
+<h2 id="目标文件结构、符号表与重定位"><a href="#目标文件结构、符号表与重定位" class="headerlink" title="目标文件结构、符号表与重定位"></a>目标文件结构、符号表与重定位</h2><p>单个 <code>.obj</code>（Windows COFF 格式）或 <code>.o</code>（Linux ELF 格式）目标文件不能直接作为进程启动，因为它包含的跨文件函数调用和全局变量引用还没有最终虚拟内存地址。一个可重定位目标文件通常包含以下核心结构：</p>
+<ul>
+<li><strong>代码与数据段</strong>：<code>.text</code>（函数机器码）、<code>.rodata</code>&#x2F;<code>.rdata</code>（只读常量）、<code>.data</code>（已初始化全局&#x2F;静态变量）、<code>.bss</code>（零初始化变量元数据）。</li>
+<li><strong>符号表（Symbol Table）</strong>：记录本翻译单元导出给外部的定义，以及本翻译单元引用但尚未找到定义的外部符号。</li>
+<li><strong>重定位表（Relocation Table）</strong>：标记机器码或数据段中需要链接器修补的空槽位（例如 <code>call 0x00000000</code> 占位指令），待最终内存布局确定后再填入目标符号的真实偏移地址。</li>
+<li><strong>调试信息段</strong>（可选）：源码行号与变量类型元数据（ELF DWARF 或指向外部 <code>.pdb</code> 的 CodeView 索引）。</li>
+</ul>
+<p>链接器按<strong>符号绑定与可见性属性</strong>处理不同目标文件中的符号：</p>
+<table>
+<thead>
+<tr>
+<th>符号类别</th>
+<th>典型 ELF (<code>nm</code>) &#x2F; COFF 标识</th>
+<th>对应的 C++ 语言实体</th>
+<th>链接器合并规则</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>未定义符号（Undefined）</td>
+<td><code>U</code> &#x2F; <code>UNDEF</code></td>
+<td>仅在当前 TU 中声明并被调用的函数或 <code>extern</code> 变量</td>
+<td>必须在其他 <code>.o</code>&#x2F;<code>.obj</code> 或库中找到唯一匹配定义，否则报未解析外部符号</td>
+</tr>
+<tr>
+<td>全局强符号（Strong Global）</td>
+<td><code>T</code>（代码）、<code>D</code>&#x2F;<code>B</code>（数据）</td>
+<td>非 <code>inline</code> 非 <code>static</code> 的函数定义与全局变量定义</td>
+<td>全程序只能出现一次；出现多次直接报重复符号错误（<code>LNK2005</code> &#x2F; <code>multiple definition</code>）</td>
+</tr>
+<tr>
+<td>弱符号 &#x2F; COMDAT（Weak &#x2F; SelectAny）</td>
+<td><code>W</code> &#x2F; <code>V</code> &#x2F; <code>COMDAT</code></td>
+<td><code>inline</code> 函数、C++17 <code>inline</code> 变量、模板隐式实例化、虚函数表（vtable）</td>
+<td>多个 TU 允许各有一份相同定义，链接器按 COMDAT 折叠去重仅保留一份</td>
+</tr>
+<tr>
+<td>局部符号（Local &#x2F; Internal）</td>
+<td><code>t</code>、<code>d</code>、<code>b</code></td>
+<td><code>static</code> 全局实体、匿名命名空间成员、命名空间作用域 <code>const</code></td>
+<td>仅在当前 TU 内可见，不参与跨文件符号解析，不同 TU 同名互不冲突</td>
+</tr>
+</tbody></table>
+<p>实际排查链接故障时，Linux&#x2F;macOS 可用 <code>nm -C main.o</code> 或 <code>readelf -sW main.o</code> 查看反修饰后的符号表，Windows MSVC 可在 Developer Command Prompt 中运行 <code>dumpbin /SYMBOLS main.obj</code> 核对每个符号究竟是 <code>UNDEF</code>、<code>External</code> 还是 <code>Static</code>（以及修饰名是否一致）。</p>
+<h2 id="单一定义规则（ODR）与重复符号故障"><a href="#单一定义规则（ODR）与重复符号故障" class="headerlink" title="单一定义规则（ODR）与重复符号故障"></a>单一定义规则（ODR）与重复符号故障</h2><p>C++ 的独立编译模型依赖 <strong>单一定义规则（One Definition Rule，ODR，ISO C++ <code>[basic.def.odr]</code>）</strong> 维持跨翻译单元语义一致：</p>
+<ol>
+<li><strong>单个翻译单元内</strong>：任何变量、函数、类类型、枚举或模板至多只能有一次定义（声明可以重复出现多次）。包含保护（<code>#pragma once</code> 或 <code>#ifndef</code> guard）仅解决“同一翻译单元内重复展开头文件”的问题。</li>
+<li><strong>整个程序范围内</strong>：被 ODR 使用的非内联函数与非内联变量，在所有参与链接的翻译单元中必须有且仅有<strong>唯一一次定义</strong>。零次定义导致未解析外部符号，多次定义导致重复定义链接错误。</li>
+<li><strong>跨翻译单元允许重复定义的实体</strong>：类定义、<code>inline</code> 函数、C++17 <code>inline</code> 变量以及模板定义可以在多个翻译单元中分别出现（通常通过头文件共享），前提是它们在各个翻译单元中由<strong>完全一致的记号序列组成且每个名称查找绑定到相同实体</strong>。</li>
+</ol>
+<h3 id="典型错误：头文件中放置非内联定义"><a href="#典型错误：头文件中放置非内联定义" class="headerlink" title="典型错误：头文件中放置非内联定义"></a>典型错误：头文件中放置非内联定义</h3><p>初学者常误以为加上 <code>#pragma once</code> 就能在头文件里直接定义普通函数或全局变量：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// bad_counter.hpp（存在 ODR 违规风险）</span></span><br><span class="line"><span class="meta">#<span class="keyword">pragma</span> once</span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> global_count = <span class="number">0</span>;               <span class="comment">// 非 inline 全局变量定义</span></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">next_id</span><span class="params">()</span> </span>&#123; <span class="keyword">return</span> ++global_count; &#125; <span class="comment">// 非 inline 函数定义</span></span><br></pre></td></tr></table></figure>
 
-<p>语法错误、类型不匹配、访问控制错误和翻译单元内不可见的名称通常在这个阶段报告。</p>
-<h2 id="链接与符号解析"><a href="#链接与符号解析" class="headerlink" title="链接与符号解析"></a>链接与符号解析</h2><p>链接器读取目标文件和库，解析一个翻译单元对另一个翻译单元中符号的引用，并为代码和数据分配最终位置。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">main.obj</span><br><span class="line">utils.obj</span><br><span class="line">standard or third-party libraries</span><br><span class="line">-&gt; linker</span><br><span class="line">-&gt; executable file</span><br></pre></td></tr></table></figure>
+<p>当 <code>a.cpp</code> 和 <code>b.cpp</code> 同时 <code>#include &quot;bad_counter.hpp&quot;</code> 时，<code>#pragma once</code> 只保证 <code>a.cpp</code> 和 <code>b.cpp</code> 各自内部不重复包含，但 <code>a.obj</code> 和 <code>b.obj</code> 仍会各自导出强符号 <code>global_count</code> 与 <code>next_id</code>，最终在链接阶段触发 <code>LNK2005</code>（MSVC）或 <code>multiple definition</code>（GCC&#x2F;Clang）。</p>
+<p>根据实际设计意图，规范修复方式有三种：</p>
+<ul>
+<li><strong>声明与定义分离（最通用）</strong>：头文件只写 <code>extern int global_count;</code> 和 <code>int next_id();</code>，在唯一的 <code>counter.cpp</code> 中提供定义。</li>
+<li><strong>使用 <code>inline</code>（仅头文件库 &#x2F; 轻量工具）</strong>：头文件写 <code>inline int global_count = 0;</code>（C++17 起）和 <code>inline int next_id() &#123; ... &#125;</code>，编译器生成 COMDAT&#x2F;弱符号，由链接器折叠为全局唯一实体与唯一地址。</li>
+<li><strong>内部链接隔离（确认需要每 TU 独立副本）</strong>：将实体置于匿名命名空间（或标为 <code>static</code>），此时各翻译单元拥有彼此独立的对象地址，不共享状态（详见 <a href="/wiki/cpp/cpp-topic-namespaces-and-linkage/">命名空间、链接属性与跨文件可见性</a>）。</li>
+</ul>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>隐蔽的 ODR 违规（IFNDR）</p>
+</strong></div><div class="body"><p>若同一个类或 <code>inline</code> 函数在不同 <code>.cpp</code> 中因条件编译宏不同而展开出不同成员布局（例如 <code>a.cpp</code> 编译时定义了 <code>ENABLE_STATS</code> 使 <code>struct Context</code> 多出一个字段，而 <code>b.cpp</code> 未定义该宏），编译器分别独立编译无法察觉差异，链接器按 COMDAT 任意丢弃其中一份定义。标准将此类违规定义为 <strong>IFNDR（Ill-Formed, No Diagnostic Required）</strong>：程序能够顺利通过编译与链接，却在运行时因成员偏移量错位而发生静默内存踩踏。因此影响公开头文件布局的配置宏必须在构建系统（如 CMake <code>PUBLIC</code> 编译定义）中全目标统一传播。</p></div></div>
 
-<p>函数已有声明却没有任何定义、定义所在目标文件未加入构建、库搜索路径错误或同一符号被重复定义，都会导致链接错误。编译器允许调用一个只有声明的函数，因为它假设定义可以在其他翻译单元或库中提供；链接器负责验证这个假设。</p>
-<h2 id="静态库与动态库"><a href="#静态库与动态库" class="headerlink" title="静态库与动态库"></a>静态库与动态库</h2><p>静态库是目标文件的归档集合。链接静态库时，链接器把程序需要的部分纳入最终产物。动态库由独立文件提供实现，程序在装载或运行时解析相应依赖；Windows 常见 <code>.dll</code>，Linux 常见 <code>.so</code>。</p>
-<p>两种库都需要让编译器看到正确声明。动态库还涉及运行时搜索路径、导出符号和版本兼容，静态库则会影响最终文件大小和代码更新方式。具体行为受到平台 ABI 和工具链规则约束。</p>
-<h2 id="命令行中的分阶段构建"><a href="#命令行中的分阶段构建" class="headerlink" title="命令行中的分阶段构建"></a>命令行中的分阶段构建</h2><p>GCC 风格工具链可以显式分开编译和链接：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">g++ -std=c++20 -Wall -Wextra -c main.cpp -o main.o</span><br><span class="line">g++ -std=c++20 -Wall -Wextra -c utils.cpp -o utils.o</span><br><span class="line">g++ main.o utils.o -o app</span><br></pre></td></tr></table></figure>
+<h2 id="静态库与动态库的工程权衡"><a href="#静态库与动态库的工程权衡" class="headerlink" title="静态库与动态库的工程权衡"></a>静态库与动态库的工程权衡</h2><p>代码复用通常封装为静态库（Windows <code>.lib</code> &#x2F; Unix <code>.a</code>）或动态库（Windows <code>.dll</code> &#x2F; Linux <code>.so</code> &#x2F; macOS <code>.dylib</code>），二者在链接与运行机制上截然不同：</p>
+<ul>
+<li><strong>静态库</strong>：由多个 <code>.obj</code>&#x2F;<code>.o</code> 目标文件打包而成的归档文件。链接时，链接器只从中提取能满足当前未定义符号表的目标文件成员并复制进最终可执行文件。需要留意 Unix 传统链接器（GNU <code>ld</code>）按<strong>从左到右</strong>单遍扫描参数，因此依赖方必须写在被依赖静态库之前（如 <code>g++ main.o -lapp -lbase</code>）。</li>
+<li><strong>动态库</strong>：实现代码保存在独立共享库文件中，不并入主程序代码段。<ul>
+<li><strong>Windows <code>.dll</code> 模型</strong>：构建 DLL 时会同时生成对应的<strong>导入库（<code>.lib</code>）</strong>，仅记录导出函数桩信息；符号默认隐藏，需通过 <code>__declspec(dllexport)</code> &#x2F; <code>__declspec(dllimport)</code>（或 <code>.def</code> 文件）显式控制导出表；运行时由系统装载器按可执行文件目录与 <code>PATH</code> 搜索 <code>.dll</code>。</li>
+<li><strong>Linux <code>.so</code> 模型</strong>：目标文件需使用 <code>-fPIC</code> 编译为位置无关代码，主程序 ELF 记录 <code>DT_NEEDED</code> 依赖并在启动时由动态链接器（<code>ld-linux.so</code>）依据 <code>RPATH</code>&#x2F;<code>RUNPATH</code>、<code>/etc/ld.so.cache</code> 与 <code>LD_LIBRARY_PATH</code> 装载；工程上常配合 <code>-fvisibility=hidden</code> 仅导出公开 ABI 符号以减小 PLT&#x2F;GOT 表与符号冲突。</li>
+</ul>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>权衡维度</th>
+<th>静态库（<code>.lib</code> &#x2F; <code>.a</code>）</th>
+<th>动态库（<code>.dll</code> &#x2F; <code>.so</code>）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>可执行文件体积</td>
+<td>较大（所用代码直接打入主程序）</td>
+<td>主程序较小，公共代码保存在独立共享库</td>
+</tr>
+<tr>
+<td>部署与分发复杂度</td>
+<td>单文件分发，无运行时缺库或版本冲突问题</td>
+<td>需随程序部署匹配版本共享库并正确配置搜索路径</td>
+</tr>
+<tr>
+<td>多进程物理内存共享</td>
+<td>每个可执行文件各自包含代码副本</td>
+<td>操作系统可将只读 <code>.text</code> 物理页映射到多个进程共享</td>
+</tr>
+<tr>
+<td>安全补丁与热更新</td>
+<td>升级库必须重新链接并重新分发主程序</td>
+<td>维持 ABI 兼容前提下可独立替换动态库完成修复</td>
+</tr>
+<tr>
+<td>运行时调用开销</td>
+<td>直接跳转，可参与跨模块 LTO 与激进内联</td>
+<td>跨边界调用经 PLT&#x2F;GOT 或 IAT 间接跳转，阻断跨库内联</td>
+</tr>
+<tr>
+<td>ABI 敏感度</td>
+<td>相对宽松（所有模块随同一构建工具链重新链接）</td>
+<td>极高；导出 C++ 类、STL 或不同 CRT 配置极易引发运行时崩溃</td>
+</tr>
+</tbody></table>
+<h2 id="命令行分阶段构建示例"><a href="#命令行分阶段构建示例" class="headerlink" title="命令行分阶段构建示例"></a>命令行分阶段构建示例</h2><p>在命令行显式拆分编译与链接，可以直观区分两个阶段的职责边界。</p>
+<p>GCC &#x2F; Clang 分阶段构建：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 仅编译各翻译单元为目标文件</span></span><br><span class="line">g++ -std=c++20 -Wall -Wextra -Wpedantic -c main.cpp -o main.o</span><br><span class="line">g++ -std=c++20 -Wall -Wextra -Wpedantic -c math.cpp -o math.o</span><br><span class="line"></span><br><span class="line"><span class="comment"># 链接目标文件生成可执行程序</span></span><br><span class="line">g++ main.o math.o -o app</span><br></pre></td></tr></table></figure>
 
-<p>MSVC 可以在 Developer Command Prompt 中使用 <code>/c</code> 只编译不链接：</p>
-<figure class="highlight bat"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cl /std:c++<span class="number">20</span> /EHsc /c main.cpp utils.cpp</span><br><span class="line">link main.obj utils.obj /OUT:app.exe</span><br></pre></td></tr></table></figure>
+<p>MSVC 在 Developer Command Prompt 中分阶段构建：</p>
+<figure class="highlight bat"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cl /std:c++<span class="number">20</span> /permissive- /W4 /EHsc /utf-<span class="number">8</span> /c main.cpp math.cpp</span><br><span class="line">link main.obj math.obj /OUT:app.exe</span><br></pre></td></tr></table></figure>
 
-<p>构建系统会替项目生成并执行类似命令，同时追踪依赖、配置 Debug &#x2F; Release 参数并组织多个目标。IDE 的 Build 按钮通常只是这个过程的入口。</p>
-<h2 id="构建成功后的验证"><a href="#构建成功后的验证" class="headerlink" title="构建成功后的验证"></a>构建成功后的验证</h2><p>构建成功表示当前配置下通过了预处理、编译和链接，不表示程序逻辑正确。测试负责比较实际结果和预期结果，调试器负责观察一次运行中的状态，静态分析器和运行时检测工具则用于发现部分内存与未定义行为问题。</p>
-<p>出现错误时可以按阶段缩小范围：编译诊断先看当前翻译单元的语法和类型；链接诊断检查定义、目标文件与库；运行异常再结合输入、日志、测试和调试器分析。</p>
+<p>出现构建故障时，按流水线阶段缩小排查面最为高效：预处理和语法&#x2F;类型诊断只在当前翻译单元内查找；链接阶段报错（<code>LNK2019</code>、<code>LNK2005</code>、<code>undefined reference</code>）则检查符号表、目标文件清单、ODR 违规与库顺序（具体排查案例见 <a href="/wiki/cpp/cpp-note-08/">Visual Studio C++ 常见编译与链接问题</a> 与 <a href="/wiki/cpp/cpp-topic-translation-units/">多文件程序、头文件与预处理边界</a>）。</p>
 </article>
 <div class="article-footer">
 
@@ -149,28 +286,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E5%A4%84%E7%90%86%E4%B8%8E%E7%BF%BB%E8%AF%91%E5%8D%95%E5%85%83"><span class="toc-text">预处理与翻译单元</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E4%B8%8E%E7%9B%AE%E6%A0%87%E6%96%87%E4%BB%B6"><span class="toc-text">编译与目标文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%93%BE%E6%8E%A5%E4%B8%8E%E7%AC%A6%E5%8F%B7%E8%A7%A3%E6%9E%90"><span class="toc-text">链接与符号解析</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9D%99%E6%80%81%E5%BA%93%E4%B8%8E%E5%8A%A8%E6%80%81%E5%BA%93"><span class="toc-text">静态库与动态库</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%AD%E7%9A%84%E5%88%86%E9%98%B6%E6%AE%B5%E6%9E%84%E5%BB%BA"><span class="toc-text">命令行中的分阶段构建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E6%88%90%E5%8A%9F%E5%90%8E%E7%9A%84%E9%AA%8C%E8%AF%81"><span class="toc-text">构建成功后的验证</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E9%98%B6%E6%AE%B5%E6%9E%84%E5%BB%BA%E6%B5%81%E6%B0%B4%E7%BA%BF"><span class="toc-text">四阶段构建流水线</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E6%A0%87%E6%96%87%E4%BB%B6%E7%BB%93%E6%9E%84%E3%80%81%E7%AC%A6%E5%8F%B7%E8%A1%A8%E4%B8%8E%E9%87%8D%E5%AE%9A%E4%BD%8D"><span class="toc-text">目标文件结构、符号表与重定位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8D%95%E4%B8%80%E5%AE%9A%E4%B9%89%E8%A7%84%E5%88%99%EF%BC%88ODR%EF%BC%89%E4%B8%8E%E9%87%8D%E5%A4%8D%E7%AC%A6%E5%8F%B7%E6%95%85%E9%9A%9C"><span class="toc-text">单一定义规则（ODR）与重复符号故障</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B8%E5%9E%8B%E9%94%99%E8%AF%AF%EF%BC%9A%E5%A4%B4%E6%96%87%E4%BB%B6%E4%B8%AD%E6%94%BE%E7%BD%AE%E9%9D%9E%E5%86%85%E8%81%94%E5%AE%9A%E4%B9%89"><span class="toc-text">典型错误：头文件中放置非内联定义</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9D%99%E6%80%81%E5%BA%93%E4%B8%8E%E5%8A%A8%E6%80%81%E5%BA%93%E7%9A%84%E5%B7%A5%E7%A8%8B%E6%9D%83%E8%A1%A1"><span class="toc-text">静态库与动态库的工程权衡</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%88%86%E9%98%B6%E6%AE%B5%E6%9E%84%E5%BB%BA%E7%A4%BA%E4%BE%8B"><span class="toc-text">命令行分阶段构建示例</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -792,144 +927,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

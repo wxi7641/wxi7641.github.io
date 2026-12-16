@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记34-泛型入门 - Wxi's Blog</title>
 
   
-    <meta name="description" content="泛型把元素、参数和返回值的类型关系写入声明，由编译器检查不兼容的调用，并减少从 Object 取值后的强制转换。  泛型的声明形式集合的类型参数约束元素类型： 12345ArrayList&lt;String&gt; list &#x3D; new ArrayList&lt;&gt;();ArrayList&lt;Integer&gt; list1 &#x3D; new ArrayList&lt;&gt;();lis">
+    <meta name="description" content="Java 泛型声明体系、编译期类型擦除与合成桥接方法机制、泛型不变性与数组协变对比、PECS 通配符原则、堆污染与 @SafeVarargs，以及 TypeToken 运行期类型获取。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记34-泛型入门">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-34/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="泛型把元素、参数和返回值的类型关系写入声明，由编译器检查不兼容的调用，并减少从 Object 取值后的强制转换。  泛型的声明形式集合的类型参数约束元素类型： 12345ArrayList&lt;String&gt; list &#x3D; new ArrayList&lt;&gt;();ArrayList&lt;Integer&gt; list1 &#x3D; new ArrayList&lt;&gt;();lis">
+<meta property="og:description" content="Java 泛型声明体系、编译期类型擦除与合成桥接方法机制、泛型不变性与数组协变对比、PECS 通配符原则、堆污染与 @SafeVarargs，以及 TypeToken 运行期类型获取。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-05-23T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-05-23T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="泛型">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="IO与泛型">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-34/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记34-泛型入门","description":"泛型把元素、参数和返回值的类型关系写入声明，由编译器检查不兼容的调用，并减少从 Object 取值后的强制转换。\n\n泛型的声明形式集合的类型参数约束元素类型：\n12345ArrayList&lt;String&gt; list = new ArrayList&lt;&gt;();ArrayList&lt;Integer&gt; list1 = new ArrayList&lt;&gt;();...","url":"https://wxi7641.github.io/wiki/java/java-note-34/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-34/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记34-泛型入门","description":"Java 泛型声明体系、编译期类型擦除与合成桥接方法机制、泛型不变性与数组协变对比、PECS 通配符原则、堆污染与 @SafeVarargs，以及 TypeToken 运行期类型获取。","url":"https://wxi7641.github.io/wiki/java/java-note-34/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link active" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link active" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-23">2024-05-23</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-23T00:00:00.000Z">2024-05-23</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,96 +103,208 @@
     
   </div>
   </div>
-<article class="md-text content"><p>泛型把元素、参数和返回值的类型关系写入声明，由编译器检查不兼容的调用，并减少从 <code>Object</code> 取值后的强制转换。</p>
-<hr>
-<h2 id="泛型的声明形式"><a href="#泛型的声明形式" class="headerlink" title="泛型的声明形式"></a>泛型的声明形式</h2><p>集合的类型参数约束元素类型：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">ArrayList&lt;String&gt; list = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">ArrayList&lt;Integer&gt; list1 = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">list.add(<span class="string">&quot;111&quot;</span>);</span><br><span class="line">list1.add(<span class="number">111</span>);</span><br><span class="line"><span class="type">Object</span> <span class="variable">o1</span> <span class="operator">=</span> list.get(<span class="number">0</span>);</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>Java 泛型（JDK 5 引入）通过参数化类型将集合、接口与算法的类型约束前移到编译期校验，既避免取出 <code>Object</code> 后依赖人工强制转换导致的运行期 <code>ClassCastException</code>，又借助编译期<strong>类型擦除（Type Erasure）</strong>保持与旧版 JVM 字节码和原始类型类库的二进制兼容。</p>
+<h2 id="泛型的声明形式与作用域"><a href="#泛型的声明形式与作用域" class="headerlink" title="泛型的声明形式与作用域"></a>泛型的声明形式与作用域</h2><p>泛型类型参数可以声明在类、接口和方法三个层级，调用处可通过菱形运算符 <code>&lt;&gt;</code> 触发编译器类型推断：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.util.ArrayList;</span><br><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. 泛型接口</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">Repository</span>&lt;T, ID&gt; &#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">save</span><span class="params">(T entity)</span>;</span><br><span class="line">    T <span class="title function_">findById</span><span class="params">(ID id)</span>;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">update</span><span class="params">(T entity)</span>;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">deleteById</span><span class="params">(ID id)</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 实现类绑定具体实参类型（也可保留类型参数继续向子类透传）</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">UserRepository</span> <span class="keyword">implements</span> <span class="title class_">Repository</span>&lt;String, Long&gt; &#123;</span><br><span class="line">    <span class="meta">@Override</span> <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">save</span><span class="params">(String entity)</span> &#123;&#125;</span><br><span class="line">    <span class="meta">@Override</span> <span class="keyword">public</span> String <span class="title function_">findById</span><span class="params">(Long id)</span> &#123; <span class="keyword">return</span> <span class="string">&quot;user-&quot;</span> + id; &#125;</span><br><span class="line">    <span class="meta">@Override</span> <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">update</span><span class="params">(String entity)</span> &#123;&#125;</span><br><span class="line">    <span class="meta">@Override</span> <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">deleteById</span><span class="params">(Long id)</span> &#123;&#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 泛型类</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Box</span>&lt;E&gt; &#123;</span><br><span class="line">    <span class="keyword">private</span> E value;</span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">Box</span><span class="params">(E value)</span> &#123; <span class="built_in">this</span>.value = value; &#125;</span><br><span class="line">    <span class="keyword">public</span> E <span class="title function_">getValue</span><span class="params">()</span> &#123; <span class="keyword">return</span> value; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 泛型方法：类型参数 &lt;T&gt; 声明在修饰符与返回类型之间</span></span><br><span class="line"><span class="comment">// 静态方法无法引用所属泛型类的类型参数，必须声明独立的方法级类型参数</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">GenericUtils</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> &lt;T&gt; T <span class="title function_">firstOrNull</span><span class="params">(List&lt;T&gt; list)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> (list == <span class="literal">null</span> || list.isEmpty()) ? <span class="literal">null</span> : list.get(<span class="number">0</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> &lt;T <span class="keyword">extends</span> <span class="title class_">Comparable</span>&lt;? <span class="built_in">super</span> T&gt;&gt; T <span class="title function_">max</span><span class="params">(T a, T b)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> a.compareTo(b) &gt;= <span class="number">0</span> ? a : b;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p><code>ArrayList&lt;String&gt;</code> 和 <code>ArrayList&lt;Integer&gt;</code> 使用同一个泛型类，但允许写入的元素类型不同。<code>get()</code> 的返回类型也由类型参数确定，不必先接收为 <code>Object</code>。</p>
-<p>泛型接口在接口名后声明类型参数：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title class_">Data</span>&lt;T&gt; &#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">add</span><span class="params">(T t)</span>;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">delete</span><span class="params">(T t)</span>;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">updata</span><span class="params">(T t)</span>;</span><br><span class="line">    T <span class="title function_">query</span><span class="params">(<span class="type">int</span> id)</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>实现类可以为接口的类型参数指定具体类型：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">StudentDemo</span> <span class="keyword">implements</span> <span class="title class_">Data</span>&lt;Student&gt;&#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">add</span><span class="params">(Student student)</span> &#123;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">TeacherDemo</span> <span class="keyword">implements</span> <span class="title class_">Data</span>&lt;Teacher&gt;&#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">add</span><span class="params">(Teacher teacher)</span> &#123;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>调用 <code>Data&lt;Student&gt;</code> 的实现时，方法参数和返回值都会按 <code>Student</code> 检查：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">StudentDemo</span> <span class="variable">studentDemo</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">StudentDemo</span>();</span><br><span class="line">studentDemo.add(<span class="keyword">new</span> <span class="title class_">Student</span>());</span><br><span class="line">studentDemo.delete(<span class="keyword">new</span> <span class="title class_">Student</span>());</span><br><span class="line">studentDemo.updata(<span class="keyword">new</span> <span class="title class_">Student</span>());</span><br><span class="line"><span class="type">Student</span> <span class="variable">query</span> <span class="operator">=</span> studentDemo.query(<span class="number">1</span>);</span><br></pre></td></tr></table></figure>
-
-<p>泛型类在类名后声明类型参数：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Person</span>&lt;E&gt;&#123;</span><br><span class="line">    E s;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">Person</span><span class="params">(E s)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.s = s;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">show</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(s.getClass());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Person&lt;Integer&gt; p1 = <span class="keyword">new</span> <span class="title class_">Person</span>&lt;&gt;(<span class="number">111</span>);</span><br><span class="line">Person&lt;String&gt; p2 = <span class="keyword">new</span> <span class="title class_">Person</span>&lt;&gt;(<span class="string">&quot;111&quot;</span>);</span><br></pre></td></tr></table></figure>
-
-<p>泛型方法在返回类型前声明自己的类型参数：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> &lt;T&gt; <span class="keyword">void</span> <span class="title function_">printArray</span><span class="params">(T[] names)</span> &#123;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>泛型类型参数同样遵守继承关系，声明为父类型时可以接收子类对象：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">A</span>&#123;&#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">B</span> <span class="keyword">extends</span> <span class="title class_">A</span>&#123;&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">C</span>&lt;E&gt;&#123;</span><br><span class="line">    E name;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">C</span><span class="params">(E name)</span> &#123;</span><br><span class="line">        <span class="built_in">this</span>.name = name;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">f</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(name.getClass());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">C&lt;A&gt; ac = <span class="keyword">new</span> <span class="title class_">C</span>&lt;A&gt;(<span class="keyword">new</span> <span class="title class_">A</span>());</span><br><span class="line">ac.f();</span><br><span class="line"></span><br><span class="line">C&lt;A&gt; bc = <span class="keyword">new</span> <span class="title class_">C</span>&lt;A&gt;(<span class="keyword">new</span> <span class="title class_">B</span>());</span><br><span class="line">bc.f();</span><br></pre></td></tr></table></figure>
-
-<h2 id="类型擦除与泛型边界"><a href="#类型擦除与泛型边界" class="headerlink" title="类型擦除与泛型边界"></a>类型擦除与泛型边界</h2><p>Java 泛型主要通过类型擦除实现。编译器检查类型参数并在必要位置插入转换；运行时对象通常不保留实参类型，但类文件仍可能在签名等元数据中保存泛型信息，反射 API 可以读取其中一部分。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">ArrayList&lt;String&gt;</span><br><span class="line">ArrayList&lt;Integer&gt;</span><br><span class="line"> ↓ 编译检查</span><br><span class="line"> 运行期更接近同一种原始类型</span><br></pre></td></tr></table></figure>
-
-<p>因此，<code>new ArrayList&lt;String&gt;().getClass()</code> 与 <code>new ArrayList&lt;Integer&gt;().getClass()</code> 返回同一个 <code>Class</code> 对象。</p>
-<p>同时，泛型还存在一个很重要的限制：</p>
-<ul>
-<li><code>List&lt;String&gt;</code> 不能直接当成 <code>List&lt;Object&gt;</code>。</li>
-<li><code>T</code> 也不能随便拿去创建运行时类型未知的数组。</li>
-</ul>
-<p>这些限制用于维持编译期类型安全。</p>
-<h2 id="集合中的类型约束"><a href="#集合中的类型约束" class="headerlink" title="集合中的类型约束"></a>集合中的类型约束</h2><p>集合可以通过类型参数统一约束元素、键和值：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">HashSet&lt;Student&gt; students = <span class="keyword">new</span> <span class="title class_">HashSet</span>&lt;&gt;();</span><br><span class="line">students.add(<span class="keyword">new</span> <span class="title class_">Student</span>(<span class="string">&quot;张三&quot;</span>,<span class="number">16</span>));</span><br><span class="line">students.add(<span class="keyword">new</span> <span class="title class_">Student</span>(<span class="string">&quot;张四&quot;</span>,<span class="number">17</span>));</span><br><span class="line">students.add(<span class="keyword">new</span> <span class="title class_">Student</span>(<span class="string">&quot;张五&quot;</span>,<span class="number">18</span>));</span><br></pre></td></tr></table></figure>
-
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">HashMap&lt;String, Student&gt; sd = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line">sd.put(<span class="string">&quot;李四&quot;</span>,<span class="keyword">new</span> <span class="title class_">Student</span>(<span class="string">&quot;李四&quot;</span>,<span class="number">20</span>));</span><br><span class="line">sd.put(<span class="string">&quot;李三&quot;</span>,<span class="keyword">new</span> <span class="title class_">Student</span>(<span class="string">&quot;李三&quot;</span>,<span class="number">21</span>));</span><br><span class="line">sd.put(<span class="string">&quot;李二&quot;</span>,<span class="keyword">new</span> <span class="title class_">Student</span>(<span class="string">&quot;李二&quot;</span>,<span class="number">22</span>));</span><br></pre></td></tr></table></figure>
-
-<p>这样可以在编译阶段拒绝不兼容的写入，并让读取结果保留具体类型。</p>
-<p><strong>常见声明位置。</strong></p>
 <table>
 <thead>
 <tr>
-<th>泛型出现位置</th>
-<th>典型写法</th>
-<th>作用</th>
+<th>声明位置</th>
+<th>语法示例</th>
+<th>作用域与约束</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>泛型集合</td>
-<td><code>ArrayList&lt;String&gt;</code></td>
-<td>限制集合元素类型</td>
+<td>泛型类</td>
+<td><code>class Box&lt;E&gt;</code></td>
+<td>类型参数 <code>E</code> 可用于实例字段、实例方法与构造器，<strong>不可用于静态字段或静态方法</strong></td>
 </tr>
 <tr>
 <td>泛型接口</td>
-<td><code>Data&lt;T&gt;</code></td>
-<td>抽象一套与类型无关的操作规范</td>
-</tr>
-<tr>
-<td>泛型实现类</td>
-<td><code>StudentDemo implements Data&lt;Student&gt;</code></td>
-<td>把接口中的类型落地</td>
-</tr>
-<tr>
-<td>泛型类</td>
-<td><code>Person&lt;E&gt;</code></td>
-<td>让类本身支持不同类型</td>
+<td><code>interface Repository&lt;T, ID&gt;</code></td>
+<td>实现类既可固化为具体类型，也可继续声明为泛型类 <code>class BaseRepo&lt;T&gt;</code></td>
 </tr>
 <tr>
 <td>泛型方法</td>
-<td><code>&lt;T&gt; void printArray(T[] arr)</code></td>
-<td>让方法独立声明类型参数</td>
+<td><code>static &lt;T&gt; T firstOrNull(List&lt;T&gt;)</code></td>
+<td>类型参数仅在该方法签名与方法体内生效，调用时通常由实参自动推断</td>
+</tr>
+<tr>
+<td>类型上界</td>
+<td><code>&lt;T extends Number &amp; Comparable&lt;T&gt;&gt;</code></td>
+<td>多重上界用 <code>&amp;</code> 连接；若包含类边界，<strong>类必须排在第一位</strong>，其后只能跟接口</td>
 </tr>
 </tbody></table>
-<p>通配符用于描述调用位置的类型范围：<code>? extends T</code> 表示某个未知的 <code>T</code> 子类型，<code>? super T</code> 表示某个未知的 <code>T</code> 父类型。</p>
-<h2 id="类型边界"><a href="#类型边界" class="headerlink" title="类型边界"></a>类型边界</h2><p>泛型声明类型之间的约束关系，使不兼容调用在编译期暴露。类型擦除解释了运行时无法直接判断 <code>List&lt;String&gt;</code> 的限制；泛型不变性解释了 <code>List&lt;String&gt;</code> 不能赋给 <code>List&lt;Object&gt;</code>。需要表达只读生产者或只写消费者时，可分别使用 <code>? extends T</code> 和 <code>? super T</code>。</p>
-<p>通配符边界只改变接口允许的读写方向，不会改变集合对象本身的运行时类型。泛型 API 可以根据类型关系选择类级类型参数、方法级类型参数或带边界的通配符，避免退回不受检查的原始类型。</p>
+<h2 id="编译期类型擦除与合成桥接方法"><a href="#编译期类型擦除与合成桥接方法" class="headerlink" title="编译期类型擦除与合成桥接方法"></a>编译期类型擦除与合成桥接方法</h2><p>Java 泛型并非像 C++ 模板那样为每组实参生成独立机器码，也不同于 C# CLR 的运行期实化泛型（Reified Generics），而是由 <code>javac</code> 在编译阶段执行<strong>类型擦除</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">源码阶段：</span><br><span class="line">  Box&lt;String&gt; box = new Box&lt;&gt;(&quot;hello&quot;);</span><br><span class="line">  String s = box.getValue();</span><br><span class="line">        │</span><br><span class="line">        ▼  1. 编译期静态类型检查（拒绝 box.setValue(123)）</span><br><span class="line">        ▼  2. 类型擦除：无界 E -&gt; Object；有界 &lt;T extends Foo&gt; -&gt; Foo</span><br><span class="line">        ▼  3. 在读取返回值的调用点自动插入 checkcast 字节码指令</span><br><span class="line">字节码等效逻辑：</span><br><span class="line">  Box box = new Box(&quot;hello&quot;);</span><br><span class="line">  String s = (String) box.getValue();   // checkcast java/lang/String</span><br></pre></td></tr></table></figure>
+
+<h3 id="精确擦除规则"><a href="#精确擦除规则" class="headerlink" title="精确擦除规则"></a>精确擦除规则</h3><ol>
+<li><strong>无界类型参数</strong>（<code>&lt;T&gt;</code>）和无界通配符（<code>?</code>）擦除为 <code>java.lang.Object</code>。</li>
+<li><strong>有界类型参数</strong>（<code>&lt;T extends Number&gt;</code>）擦除为其<strong>最左侧的第一个边界</strong>（<code>Number</code>）。如果是多重边界 <code>&lt;T extends Serializable &amp; Comparable&lt;T&gt;&gt;</code>，擦除结果为 <code>Serializable</code>，调用 <code>Comparable</code> 方法时编译器在字节码中额外插入向 <code>Comparable</code> 的 <code>checkcast</code>。</li>
+<li>运行期堆中的对象不携带实参类型，因此 <code>new ArrayList&lt;String&gt;().getClass() == new ArrayList&lt;Integer&gt;().getClass()</code> 恒为 <code>true</code>，两者指向同一个 <code>ArrayList.class</code>。</li>
+</ol>
+<h3 id="合成桥接方法（Synthetic-Bridge-Method）"><a href="#合成桥接方法（Synthetic-Bridge-Method）" class="headerlink" title="合成桥接方法（Synthetic Bridge Method）"></a>合成桥接方法（Synthetic Bridge Method）</h3><p>类型擦除会与面向对象多态产生一个微妙冲突：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">Node</span>&lt;T&gt; &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setData</span><span class="params">(T data)</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;Node.setData: &quot;</span> + data);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">IntNode</span> <span class="keyword">extends</span> <span class="title class_">Node</span>&lt;Integer&gt; &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setData</span><span class="params">(Integer data)</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;IntNode.setData: &quot;</span> + data);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>擦除之后：</p>
+<ul>
+<li>父类 <code>Node</code> 的方法描述符变为 <code>setData(Ljava/lang/Object;)V</code>。</li>
+<li>子类 <code>IntNode</code> 的方法描述符为 <code>setData(Ljava/lang/Integer;)V</code>。</li>
+</ul>
+<p>按 JVM 字节码方法分派规则，参数描述符不同意味着这是<strong>重载（Overload）而非重写（Override）</strong>！若通过父类引用调用：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Node&lt;Integer&gt; node = <span class="keyword">new</span> <span class="title class_">IntNode</span>();</span><br><span class="line">node.setData(<span class="number">42</span>);</span><br></pre></td></tr></table></figure>
+
+<p>若没有特殊处理，<code>invokevirtual Node.setData:(Ljava/lang/Object;)V</code> 将直接路由回父类 <code>Node.setData</code>，彻底破坏多态。为此，<code>javac</code> 会自动在 <code>IntNode.class</code> 中生成一个不可见于源码的<strong>合成桥接方法（<code>ACC_BRIDGE | ACC_SYNTHETIC</code>）</strong>，用 <code>javap -c -p IntNode</code> 可看到等效字节码：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 编译器自动合成在 IntNode 中的桥接方法</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setData</span><span class="params">(Object data)</span> &#123;</span><br><span class="line">    <span class="comment">// 先执行 checkcast java/lang/Integer，再转发给真正的重写方法</span></span><br><span class="line">    <span class="built_in">this</span>.setData((Integer) data);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果有人绕过泛型检查用原始类型 <code>Node raw = new IntNode(); raw.setData(&quot;oops&quot;);</code>，正是这个桥接方法里的 <code>checkcast</code> 在运行期及时抛出 <code>ClassCastException</code>，防止非法类型溜进 <code>IntNode.setData(Integer)</code>。</p>
+<h2 id="类型擦除带来的语言限制"><a href="#类型擦除带来的语言限制" class="headerlink" title="类型擦除带来的语言限制"></a>类型擦除带来的语言限制</h2><p>因为参数化类型属于非实化类型（Non-Reifiable Type），运行期不可见，Java 明确禁止以下操作：</p>
+<table>
+<thead>
+<tr>
+<th>被禁止的写法</th>
+<th>编译期失败原因</th>
+<th>常见工程替代方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>new T()</code></td>
+<td>擦除后变为 <code>new Object()</code>，且无法验证 <code>T</code> 是否有无参构造器</td>
+<td>传入 <code>Supplier&lt;T&gt;</code> 工厂或 <code>Class&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td><code>obj instanceof List&lt;String&gt;</code></td>
+<td>运行期只有 <code>List</code>，无法验证元素类型</td>
+<td>改写为 <code>obj instanceof List&lt;?&gt;</code></td>
+</tr>
+<tr>
+<td><code>new T[10]</code> &#x2F; <code>new List&lt;String&gt;[10]</code></td>
+<td>数组协变会绕过运行期 <code>ArrayStoreException</code> 校验</td>
+<td>使用 <code>List&lt;T&gt;</code> &#x2F; <code>List&lt;List&lt;String&gt;&gt;</code>，或在集合内部用 <code>Object[]</code> 封装（如 <code>ArrayList</code>）</td>
+</tr>
+<tr>
+<td><code>void f(List&lt;String&gt;)</code> 与 <code>void f(List&lt;Integer&gt;)</code> 同类重载</td>
+<td>擦除后两者签名均为 <code>f(Ljava/util/List;)V</code>，冲突</td>
+<td>修改方法名，或合并参数模型</td>
+</tr>
+<tr>
+<td><code>List&lt;int&gt;</code></td>
+<td>擦除边界最低为 <code>Object</code>，基本类型不继承 <code>Object</code></td>
+<td>使用包装类型 <code>List&lt;Integer&gt;</code> 或专用基本类型集合（如 <code>IntStream</code>、Eclipse Collections）</td>
+</tr>
+<tr>
+<td><code>class MyEx&lt;T&gt; extends Exception</code></td>
+<td><code>catch</code> 子句依赖运行期异常类匹配，擦除后无法区分 <code>MyEx&lt;A&gt;</code> 与 <code>MyEx&lt;B&gt;</code></td>
+<td>异常类不可带类型参数（但 <code>throws T</code> 允许在泛型方法中抛出已声明的异常类型参数）</td>
+</tr>
+</tbody></table>
+<h3 id="禁止创建泛型数组的深层推理"><a href="#禁止创建泛型数组的深层推理" class="headerlink" title="禁止创建泛型数组的深层推理"></a>禁止创建泛型数组的深层推理</h3><p>数组在运行期会记录自身的元素类型，并在写入不兼容对象时抛出 <code>ArrayStoreException</code>。假设 Java 允许创建 <code>new List&lt;String&gt;[1]</code>，结合数组协变就会出现以下类型安全缺口：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 推演反例（实际无法通过编译）：</span></span><br><span class="line"><span class="comment">// 1. List&lt;String&gt;[] stringLists = new List&lt;String&gt;[1];</span></span><br><span class="line"><span class="comment">// 2. Object[] objects = stringLists;          // 数组协变合法</span></span><br><span class="line"><span class="comment">// 3. objects[0] = List.of(42);                // 擦除后数组运行时类型是 List[]，List.of(42) 也是 List，ArrayStoreException 不会触发！</span></span><br><span class="line"><span class="comment">// 4. String s = stringLists[0].get(0);        // 取出 Integer 并在隐式 checkcast 处抛出 ClassCastException</span></span><br></pre></td></tr></table></figure>
+
+<p>在没有任何强制转换与未检查警告的情况下，程序在读取位置突发 <code>ClassCastException</code>，直接违背泛型的编译期安全承诺。因此语言规范直接禁止创建具体参数化类型的数组（仅允许创建无界通配符数组 <code>new List&lt;?&gt;[10]</code>）。</p>
+<h2 id="数组协变与泛型不变性"><a href="#数组协变与泛型不变性" class="headerlink" title="数组协变与泛型不变性"></a>数组协变与泛型不变性</h2><p>即使 <code>Integer</code> 是 <code>Number</code> 的子类，<code>Integer[]</code> 与 <code>List&lt;Integer&gt;</code> 在继承关系上遵循完全相反的型变规则：</p>
+<table>
+<thead>
+<tr>
+<th>类型构造器</th>
+<th>型变特性</th>
+<th><code>Integer</code> -&gt; <code>Number</code> 赋值关系</th>
+<th>类型错误暴露时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数组 <code>T[]</code></td>
+<td><strong>协变（Covariant）</strong></td>
+<td><code>Number[] arr = new Integer[3];</code> 合法</td>
+<td>运行期写入 <code>arr[0] = 3.14</code> 时抛出 <code>ArrayStoreException</code></td>
+</tr>
+<tr>
+<td>泛型 <code>List&lt;T&gt;</code></td>
+<td><strong>不变（Invariant）</strong></td>
+<td><code>List&lt;Number&gt; list = new ArrayList&lt;Integer&gt;();</code> <strong>编译报错</strong></td>
+<td>编译期直接拦截</td>
+</tr>
+</tbody></table>
+<p>假设允许 <code>List&lt;Number&gt; nums = new ArrayList&lt;Integer&gt;()</code>，后续调用 <code>nums.add(3.14)</code> 在语法上完全符合 <code>List&lt;Number&gt;</code> 契约，却会把 <code>Double</code> 塞进底层 <code>ArrayList&lt;Integer&gt;</code>。泛型默认保持<strong>不变性</strong>，将这类集合污染风险彻底封杀在编译期。</p>
+<h2 id="通配符与-PECS-原则"><a href="#通配符与-PECS-原则" class="headerlink" title="通配符与 PECS 原则"></a>通配符与 PECS 原则</h2><p>泛型不变性保证安全的同时也限制了 API 复用（例如 <code>void printAll(List&lt;Number&gt;)</code> 无法接收 <code>List&lt;Integer&gt;</code>）。通配符（Wildcard）通过限制集合的<strong>读写方向</strong>，在不牺牲类型安全的前提下恢复了受控协变与逆变。</p>
+<h3 id="extends-T-与-super-T-的读写边界"><a href="#extends-T-与-super-T-的读写边界" class="headerlink" title="? extends T 与 ? super T 的读写边界"></a><code>? extends T</code> 与 <code>? super T</code> 的读写边界</h3><ul>
+<li><strong>上界通配符 <code>? extends T</code>（受控协变 &#x2F; 只读生产者）</strong>：代表“某个未知的 <code>T</code> 或 <code>T</code> 的子类型”。<ul>
+<li><strong>读安全</strong>：无论实际是 <code>List&lt;Integer&gt;</code> 还是 <code>List&lt;Double&gt;</code>，取出的元素必然是 <code>Number</code>，可直接赋给 <code>T</code>。</li>
+<li><strong>写受限</strong>：除了 <code>null</code> 之外<strong>禁止写入任何对象</strong>——因为编译器不知道底层究竟是 <code>List&lt;Integer&gt;</code> 还是 <code>List&lt;Double&gt;</code>，写入任意 <code>Number</code> 子类都可能破坏底层类型。</li>
+</ul>
+</li>
+<li><strong>下界通配符 <code>? super T</code>（受控逆变 &#x2F; 可写消费者）</strong>：代表“某个未知的 <code>T</code> 或 <code>T</code> 的父类型”。<ul>
+<li><strong>写安全</strong>：无论底层是 <code>List&lt;Integer&gt;</code>、<code>List&lt;Number&gt;</code> 还是 <code>List&lt;Object&gt;</code>，写入 <code>Integer</code> 或其子类都必然合法。</li>
+<li><strong>读受限</strong>：读取出的元素只能以最宽泛的 <code>Object</code> 接收，因为无法确定实际父类型层级。</li>
+</ul>
+</li>
+<li><strong>无界通配符 <code>?</code> vs 原始类型（Raw Type）</strong>：<code>List&lt;?&gt;</code> 表示“某种未知确定类型的集合”，禁止写入非 <code>null</code> 元素，保持类型安全；而原始类型 <code>List</code> 完全关闭泛型检查，仅用于兼容 JDK 5 之前的遗留代码，新代码严禁使用。</li>
+</ul>
+<h3 id="PECS-原则与-Collections-copy-案例"><a href="#PECS-原则与-Collections-copy-案例" class="headerlink" title="PECS 原则与 Collections.copy 案例"></a>PECS 原则与 <code>Collections.copy</code> 案例</h3><p>Joshua Bloch 在 <em>Effective Java</em> 中将其归纳为 <strong>PECS（Producer Extends, Consumer Super）</strong>：参数用于对外提供（生产）<code>T</code> 实例时使用 <code>? extends T</code>；参数用于接收（消费）<code>T</code> 实例时使用 <code>? super T</code>。</p>
+<p>标准库 <code>java.util.Collections.copy</code> 的签名是 PECS 的教科书范例：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> &lt;T&gt; <span class="keyword">void</span> <span class="title function_">copy</span><span class="params">(List&lt;? <span class="built_in">super</span> T&gt; dest, List&lt;? extends T&gt; src)</span> &#123;</span><br><span class="line">    <span class="type">int</span> <span class="variable">srcSize</span> <span class="operator">=</span> src.size();</span><br><span class="line">    <span class="keyword">if</span> (srcSize &gt; dest.size()) &#123;</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IndexOutOfBoundsException</span>(<span class="string">&quot;Source does not fit in dest&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; srcSize; i++) &#123;</span><br><span class="line">        <span class="type">T</span> <span class="variable">item</span> <span class="operator">=</span> src.get(i); <span class="comment">// src 是生产者：安全读出 T</span></span><br><span class="line">        dest.set(i, item);   <span class="comment">// dest 是消费者：安全写入 T</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>借助这两个通配符边界，可以直接把 <code>List&lt;Integer&gt;</code>（<code>? extends Number</code>）安全复制到 <code>List&lt;Number&gt;</code> 或 <code>List&lt;Object&gt;</code>（<code>? super Number</code>）中，而无需复制成相同精确类型：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">List&lt;Integer&gt; src = List.of(<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>);</span><br><span class="line">List&lt;Number&gt; dest = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;(List.of(<span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>));</span><br><span class="line">Collections.copy(dest, src); <span class="comment">// T 推断为 Number（或 Integer），完全类型安全</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>场景需求</th>
+<th>推荐声明方式</th>
+<th>允许读取为</th>
+<th>允许写入</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>既读又写同一精确类型</td>
+<td><code>List&lt;T&gt;</code></td>
+<td><code>T</code></td>
+<td><code>T</code> 及其子类</td>
+</tr>
+<tr>
+<td>仅从容器中读取元素（生产者）</td>
+<td><code>List&lt;? extends T&gt;</code></td>
+<td><code>T</code></td>
+<td>仅 <code>null</code></td>
+</tr>
+<tr>
+<td>仅向容器中写入元素（消费者）</td>
+<td><code>List&lt;? super T&gt;</code></td>
+<td><code>Object</code></td>
+<td><code>T</code> 及其子类</td>
+</tr>
+<tr>
+<td>仅依赖 <code>Object</code> 方法或 <code>size()</code> &#x2F; <code>clear()</code></td>
+<td><code>List&lt;?&gt;</code></td>
+<td><code>Object</code></td>
+<td>仅 <code>null</code></td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>不要在方法返回类型中滥用通配符</p>
+</strong></div><div class="body"><p>方法返回值若声明为 <code>List&lt;? extends Number&gt;</code>，会迫使所有调用方自己也写出通配符声明，且无法直接操作返回集合。返回类型通常应直接声明为具体类型参数 <code>List&lt;T&gt;</code> 或明确类型 <code>List&lt;Number&gt;</code>，通配符主要用在<strong>方法形参</strong>以拓宽调用兼容性。</p></div></div>
+
+<h2 id="堆污染与-SafeVarargs"><a href="#堆污染与-SafeVarargs" class="headerlink" title="堆污染与 @SafeVarargs"></a>堆污染与 <code>@SafeVarargs</code></h2><p>当一个参数化类型的变量指向了非该参数化类型的对象时，称为<strong>堆污染（Heap Pollution）</strong>。最常见的来源是将可变参数（Varargs，<code>T...</code>，编译后底层创建 <code>T[]</code> 数组）与非实化泛型混用：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 危险示例：堆污染（编译器发出 Possible heap pollution 警告）</span></span><br><span class="line"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">dangerous</span><span class="params">(List&lt;String&gt;... stringLists)</span> &#123;</span><br><span class="line">    Object[] array = stringLists;          <span class="comment">// 合法：数组协变</span></span><br><span class="line">    array[<span class="number">0</span>] = List.of(<span class="number">42</span>);                <span class="comment">// 发生堆污染！List&lt;Integer&gt; 混入了 List&lt;String&gt;[]</span></span><br><span class="line">    <span class="type">String</span> <span class="variable">s</span> <span class="operator">=</span> stringLists[<span class="number">0</span>].get(<span class="number">0</span>);      <span class="comment">// 运行期抛出 ClassCastException</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>当可变参数方法满足以下全部安全前提时，可使用 <code>@SafeVarargs</code> 向编译器和调用方承诺不会引发堆污染（抑制调用点的 unchecked 警告）：</p>
+<ol>
+<li>方法内部<strong>不向可变参数数组写入任何元素</strong>（只读取元素）。</li>
+<li>方法内部<strong>不把可变参数数组的引用暴露</strong>给外部不可信代码或作为返回值逃逸。</li>
+<li>方法必须是不可被子类重写的：<code>static</code>、<code>final</code>、构造器或（JDK 9+）<code>private</code> 实例方法（否则子类重写时可能破坏安全承诺）。标准库中的 <code>Arrays.asList(T...)</code> 与 <code>List.of(...)</code> 均依赖该契约。</li>
+</ol>
+<h2 id="运行期保留泛型元数据：ParameterizedType-与-TypeToken"><a href="#运行期保留泛型元数据：ParameterizedType-与-TypeToken" class="headerlink" title="运行期保留泛型元数据：ParameterizedType 与 TypeToken"></a>运行期保留泛型元数据：<code>ParameterizedType</code> 与 TypeToken</h2><p>一个高频误解是“类型擦除会抹掉所有泛型信息”。实际上，类型擦除只抹除<strong>堆中普通对象实例</strong>的实参类型，而类文件字节码的 <strong><code>Signature</code> 属性</strong>仍完整保留类继承关系、接口实现、字段声明以及方法签名中的泛型元数据，反射 API 可在运行期读取。</p>
+<p>Jackson 的 <code>TypeReference&lt;T&gt;</code>、Gson 的 <code>TypeToken&lt;T&gt;</code> 与 Spring 的 <code>ParameterizedTypeReference&lt;T&gt;</code> 都基于这一机制（Super Type Token 模式）：通过创建匿名内部子类，将具体类型实参固化进匿名子类的父类 <code>Signature</code> 元数据中：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.lang.reflect.ParameterizedType;</span><br><span class="line"><span class="keyword">import</span> java.lang.reflect.Type;</span><br><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"><span class="keyword">import</span> java.util.Map;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title class_">TypeToken</span>&lt;T&gt; &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> Type type;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">protected</span> <span class="title function_">TypeToken</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="type">Type</span> <span class="variable">superClass</span> <span class="operator">=</span> getClass().getGenericSuperclass();</span><br><span class="line">        <span class="keyword">if</span> (!(superClass <span class="keyword">instanceof</span> ParameterizedType pt)) &#123;</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">IllegalStateException</span>(<span class="string">&quot;TypeToken must be instantiated with concrete type arguments&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="built_in">this</span>.type = pt.getActualTypeArguments()[<span class="number">0</span>];</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> Type <span class="title function_">getType</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> type;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="comment">// 注意末尾的 &#123;&#125; 创建了 TypeToken&lt;Map&lt;String, List&lt;Integer&gt;&gt;&gt; 的匿名子类</span></span><br><span class="line">        TypeToken&lt;Map&lt;String, List&lt;Integer&gt;&gt;&gt; token = <span class="keyword">new</span> <span class="title class_">TypeToken</span>&lt;&gt;() &#123;&#125;;</span><br><span class="line">        System.out.println(token.getType());</span><br><span class="line">        <span class="comment">// 输出: java.util.Map&lt;java.lang.String, java.util.List&lt;java.lang.Integer&gt;&gt;</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>正是依靠这一机制，JSON 反序列化框架才能在运行期还原任意嵌套深度的 <code>Map&lt;String, List&lt;Order&gt;&gt;</code> 结构，弥补实例化类型擦除的限制。</p>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-33/">Java笔记33-字符流读写文件</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-35/">Java笔记35-线程创建方式</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-33/">Java笔记33-字符流读写文件</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-17/">Java笔记17-线程学习实验记录</a></div></section></div>
 
 
 
@@ -200,28 +314,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%9B%E5%9E%8B%E7%9A%84%E5%A3%B0%E6%98%8E%E5%BD%A2%E5%BC%8F"><span class="toc-text">泛型的声明形式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B%E6%93%A6%E9%99%A4%E4%B8%8E%E6%B3%9B%E5%9E%8B%E8%BE%B9%E7%95%8C"><span class="toc-text">类型擦除与泛型边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9B%86%E5%90%88%E4%B8%AD%E7%9A%84%E7%B1%BB%E5%9E%8B%E7%BA%A6%E6%9D%9F"><span class="toc-text">集合中的类型约束</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B%E8%BE%B9%E7%95%8C"><span class="toc-text">类型边界</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B3%9B%E5%9E%8B%E7%9A%84%E5%A3%B0%E6%98%8E%E5%BD%A2%E5%BC%8F%E4%B8%8E%E4%BD%9C%E7%94%A8%E5%9F%9F"><span class="toc-text">泛型的声明形式与作用域</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E8%AF%91%E6%9C%9F%E7%B1%BB%E5%9E%8B%E6%93%A6%E9%99%A4%E4%B8%8E%E5%90%88%E6%88%90%E6%A1%A5%E6%8E%A5%E6%96%B9%E6%B3%95"><span class="toc-text">编译期类型擦除与合成桥接方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B2%BE%E7%A1%AE%E6%93%A6%E9%99%A4%E8%A7%84%E5%88%99"><span class="toc-text">精确擦除规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%88%E6%88%90%E6%A1%A5%E6%8E%A5%E6%96%B9%E6%B3%95%EF%BC%88Synthetic-Bridge-Method%EF%BC%89"><span class="toc-text">合成桥接方法（Synthetic Bridge Method）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B1%BB%E5%9E%8B%E6%93%A6%E9%99%A4%E5%B8%A6%E6%9D%A5%E7%9A%84%E8%AF%AD%E8%A8%80%E9%99%90%E5%88%B6"><span class="toc-text">类型擦除带来的语言限制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A6%81%E6%AD%A2%E5%88%9B%E5%BB%BA%E6%B3%9B%E5%9E%8B%E6%95%B0%E7%BB%84%E7%9A%84%E6%B7%B1%E5%B1%82%E6%8E%A8%E7%90%86"><span class="toc-text">禁止创建泛型数组的深层推理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E7%BB%84%E5%8D%8F%E5%8F%98%E4%B8%8E%E6%B3%9B%E5%9E%8B%E4%B8%8D%E5%8F%98%E6%80%A7"><span class="toc-text">数组协变与泛型不变性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9A%E9%85%8D%E7%AC%A6%E4%B8%8E-PECS-%E5%8E%9F%E5%88%99"><span class="toc-text">通配符与 PECS 原则</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#extends-T-%E4%B8%8E-super-T-%E7%9A%84%E8%AF%BB%E5%86%99%E8%BE%B9%E7%95%8C"><span class="toc-text">? extends T 与 ? super T 的读写边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PECS-%E5%8E%9F%E5%88%99%E4%B8%8E-Collections-copy-%E6%A1%88%E4%BE%8B"><span class="toc-text">PECS 原则与 Collections.copy 案例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A0%86%E6%B1%A1%E6%9F%93%E4%B8%8E-SafeVarargs"><span class="toc-text">堆污染与 @SafeVarargs</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E6%9C%9F%E4%BF%9D%E7%95%99%E6%B3%9B%E5%9E%8B%E5%85%83%E6%95%B0%E6%8D%AE%EF%BC%9AParameterizedType-%E4%B8%8E-TypeToken"><span class="toc-text">运行期保留泛型元数据：ParameterizedType 与 TypeToken</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -843,144 +955,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

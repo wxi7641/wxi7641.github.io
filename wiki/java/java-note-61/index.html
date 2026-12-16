@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记61-SpringBoot配置文件与多环境思路 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Spring Boot 将端口、数据源、日志、上传限制和应用自定义参数纳入统一的外部配置体系。配置需要按职责、环境和敏感级别分层。 应用配置入口常见的 Spring Boot 配置通常会集中在这里： 123456789101112spring.application.name&#x3D;SpringBootserver.port&#x3D;8081spring.datasource.driver-class-name">
+    <meta name="description" content="梳理 application.yml 与 properties 格式差异及 YAML 解析陷阱、外部化配置优先级、Spring Profiles 多环境策略、@ConfigurationProperties 类型安全校验与密钥卫生规范。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记61-SpringBoot配置文件与多环境思路">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-61/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Spring Boot 将端口、数据源、日志、上传限制和应用自定义参数纳入统一的外部配置体系。配置需要按职责、环境和敏感级别分层。 应用配置入口常见的 Spring Boot 配置通常会集中在这里： 123456789101112spring.application.name&#x3D;SpringBootserver.port&#x3D;8081spring.datasource.driver-class-name">
+<meta property="og:description" content="梳理 application.yml 与 properties 格式差异及 YAML 解析陷阱、外部化配置优先级、Spring Profiles 多环境策略、@ConfigurationProperties 类型安全校验与密钥卫生规范。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-08-02T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-08-02T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="Spring Boot">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Spring Boot">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-61/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记61-SpringBoot配置文件与多环境思路","description":"Spring Boot 将端口、数据源、日志、上传限制和应用自定义参数纳入统一的外部配置体系。配置需要按职责、环境和敏感级别分层。\n应用配置入口常见的 Spring Boot 配置通常会集中在这里：\n123456789101112spring.application.name=SpringBootserver.port=8081spring.datasource.driver-class-n...","url":"https://wxi7641.github.io/wiki/java/java-note-61/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-61/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记61-SpringBoot配置文件与多环境思路","description":"梳理 application.yml 与 properties 格式差异及 YAML 解析陷阱、外部化配置优先级、Spring Profiles 多环境策略、@ConfigurationProperties 类型安全校验与密钥卫生规范。","url":"https://wxi7641.github.io/wiki/java/java-note-61/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link active" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link active" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-08-02">2024-08-02</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-08-02T00:00:00.000Z">2024-08-02</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,117 +103,235 @@
     
   </div>
   </div>
-<article class="md-text content"><p>Spring Boot 将端口、数据源、日志、上传限制和应用自定义参数纳入统一的外部配置体系。配置需要按职责、环境和敏感级别分层。</p>
-<h2 id="应用配置入口"><a href="#应用配置入口" class="headerlink" title="应用配置入口"></a>应用配置入口</h2><p>常见的 Spring Boot 配置通常会集中在这里：</p>
-<figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring.application.name</span>=<span class="string">SpringBoot</span></span><br><span class="line"><span class="attr">server.port</span>=<span class="string">8081</span></span><br><span class="line"></span><br><span class="line"><span class="attr">spring.datasource.driver-class-name</span>=<span class="string">com.mysql.cj.jdbc.Driver</span></span><br><span class="line"><span class="attr">spring.datasource.url</span>=<span class="string">jdbc:mysql://&lt;db-host&gt;:&lt;db-port&gt;/&lt;db-name&gt;?useSSL=false&amp;characterEncoding=utf8</span></span><br><span class="line"><span class="attr">spring.datasource.username</span>=<span class="string">$&#123;DB_USERNAME&#125;</span></span><br><span class="line"><span class="attr">spring.datasource.password</span>=<span class="string">$&#123;DB_PASSWORD&#125;</span></span><br><span class="line"></span><br><span class="line"><span class="attr">mybatis.type-aliases-package</span>=<span class="string">com.java.springboot.pojo</span></span><br><span class="line"><span class="attr">mybatis.mapper-locations</span>=<span class="string">classpath:mapper/*Mapper.xml</span></span><br><span class="line"><span class="attr">mybatis.configuration.map-underscore-to-camel-case</span>=<span class="string">true</span></span><br><span class="line"><span class="attr">mybatis.configuration.log-impl</span>=<span class="string">org.apache.ibatis.logging.stdout.StdOutImpl</span></span><br></pre></td></tr></table></figure>
-
-<p>配置项可以按功能分组：</p>
+<article class="md-text content"><p>Spring Boot 的外部化配置（Externalized Configuration）体系允许同一份编译产物（JAR&#x2F;容器镜像）不经重新打包，在不同部署环境中通过外部配置源动态调整端口、数据源、日志级别与业务参数。管好配置需要同时把握四件事：格式解析边界、配置源覆盖优先级、多环境 Profile 拆分策略，以及类型安全绑定与敏感密钥隔离。</p>
+<h2 id="application-yml-与-application-properties-格式对比"><a href="#application-yml-与-application-properties-格式对比" class="headerlink" title="application.yml 与 application.properties 格式对比"></a><code>application.yml</code> 与 <code>application.properties</code> 格式对比</h2><p>Spring Boot 原生支持 <code>.properties</code> 与 <code>.yml</code> &#x2F; <code>.yaml</code> 两种配置文件格式，二者最终都会被解析为扁平化的键值对注入 <code>Environment</code>：</p>
 <table>
 <thead>
 <tr>
-<th>配置分组</th>
-<th>说明</th>
+<th>对比维度</th>
+<th><code>application.properties</code></th>
+<th><code>application.yml</code> &#x2F; <code>.yaml</code></th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>spring.application.*</code></td>
-<td>应用基础标识</td>
+<td><strong>语法结构</strong></td>
+<td>扁平 <code>key=value</code>，前缀重复较多</td>
+<td>树形缩进结构，层级表达紧凑</td>
 </tr>
 <tr>
-<td><code>server.*</code></td>
-<td>Web 端口、上下文等服务器参数</td>
+<td><strong>列表与嵌套对象</strong></td>
+<td>需写下标 <code>app.hosts[0]=a</code>，嵌套深时可读性差</td>
+<td>原生支持 <code>- item</code> 列表与嵌套映射，结构清晰</td>
 </tr>
 <tr>
-<td><code>spring.datasource.*</code></td>
-<td>数据库连接信息</td>
+<td><strong>多文档拆分</strong></td>
+<td>需使用 <code>#---</code> 注释分隔符（Boot 2.4+）</td>
+<td>原生支持 <code>---</code> 多文档语法，适合单文件管理多 Profile</td>
 </tr>
 <tr>
-<td><code>mybatis.*</code></td>
-<td>MyBatis 的映射、别名、日志、驼峰转换</td>
+<td><strong>同目录优先级</strong></td>
+<td><strong>高于</strong>同目录下的 <code>application.yml</code></td>
+<td>低于同目录的 <code>application.properties</code></td>
+</tr>
+<tr>
+<td><strong>编码约定</strong></td>
+<td>Boot 2.x&#x2F;3.x 默认按 UTF-8 解析（旧版 Java <code>Properties</code> 曾用 ISO-8859-1）</td>
+<td>强制 UTF-8</td>
 </tr>
 </tbody></table>
-<p>配置集中并不等于全部写入同一文件；公共默认值、环境差异和密钥应使用不同来源。</p>
-<h2 id="运行环境参数"><a href="#运行环境参数" class="headerlink" title="运行环境参数"></a>运行环境参数</h2><p>端口、数据库地址、日志级别、上传目录这些内容都有一个共同点：它们不是业务逻辑本身，而是应用在某个环境里运行时需要的外部条件。把它们写进配置文件，能让同一套代码在不同机器、不同数据库、不同端口下运行。</p>
-<p>环境差异适合外部化，复杂业务规则仍应保留在可测试的代码中。配置开关也要有明确的默认值、所有者和失效策略。</p>
-<h2 id="敏感配置"><a href="#敏感配置" class="headerlink" title="敏感配置"></a>敏感配置</h2><p>数据库连接和第三方服务凭据不应以真实值写入示例或代码仓库。以下信息应使用占位符、环境变量或 Secret：</p>
-<ol>
-<li>数据库地址和库名</li>
-<li>用户名与密码</li>
-<li>第三方服务密钥</li>
+<p>工程中应在同一目录内<strong>只选一种主格式</strong>，避免同时维护 <code>application.properties</code> 与 <code>application.yml</code> 引发难以察觉的覆盖冲突。</p>
+<h3 id="YAML-生产高频解析陷阱"><a href="#YAML-生产高频解析陷阱" class="headerlink" title="YAML 生产高频解析陷阱"></a>YAML 生产高频解析陷阱</h3><p>Spring Boot 内置的 SnakeYAML 解析器遵循 <strong>YAML 1.1 规范</strong>，未加引号的标量值存在多类隐式类型转换陷阱：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 危险写法：YAML 1.1 隐式类型转换陷阱</span></span><br><span class="line"><span class="attr">app:</span></span><br><span class="line">  <span class="attr">country-code:</span> <span class="literal">NO</span>          <span class="comment"># 被解析为布尔值 false！（yes/no/on/off/y/n 均会转为 boolean）</span></span><br><span class="line">  <span class="attr">feature-flag:</span> <span class="string">on</span>          <span class="comment"># 被解析为布尔值 true</span></span><br><span class="line">  <span class="attr">zip-code:</span> <span class="number">0123</span>            <span class="comment"># 前导 0 被当作八进制解析为十进制 83！</span></span><br><span class="line">  <span class="attr">api-version:</span> <span class="number">1.10</span>         <span class="comment"># 被解析为浮点数 1.1，末尾 0 丢失！</span></span><br><span class="line">  <span class="attr">cron:</span> <span class="number">0</span> <span class="number">0</span> <span class="string">*</span> <span class="string">*</span> <span class="string">*</span>           <span class="comment"># 星号 * 在 YAML 中是别名引用符号，直接触发解析报错！</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 安全写法：版本号、编码、密码、表达式与含特殊字符的字符串一律加引号</span></span><br><span class="line"><span class="attr">app:</span></span><br><span class="line">  <span class="attr">country-code:</span> <span class="string">&quot;NO&quot;</span></span><br><span class="line">  <span class="attr">feature-flag:</span> <span class="string">&quot;on&quot;</span></span><br><span class="line">  <span class="attr">zip-code:</span> <span class="string">&quot;0123&quot;</span></span><br><span class="line">  <span class="attr">api-version:</span> <span class="string">&quot;1.10&quot;</span></span><br><span class="line">  <span class="attr">cron:</span> <span class="string">&quot;0 0 * * *&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>此外，YAML <strong>严禁使用 Tab 制表符缩进</strong>（只能使用空格），且 <code>key:</code> 冒号之后必须紧跟至少一个空格。缩进错位两格不会总是报错，而是静默将属性挂到错误的父节点下，导致配置完全不生效。</p>
+<h2 id="外部化配置优先级与加载顺序"><a href="#外部化配置优先级与加载顺序" class="headerlink" title="外部化配置优先级与加载顺序"></a>外部化配置优先级与加载顺序</h2><p>Spring Boot 启动时会将来自命令行、环境变量、外部文件与类路径内部的多个 <code>PropertySource</code> 按确定顺序叠加到 <code>Environment</code> 中。<strong>排在前面的配置源覆盖排在后面的同名配置</strong>（以 Spring Boot 2.4+ &#x2F; 3.x 标准顺序为准，从高到低）：</p>
+<table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>配置来源</th>
+<th>示例 &#x2F; 说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1（最高）</strong></td>
+<td>命令行参数</td>
+<td><code>java -jar app.jar --server.port=9090 --spring.profiles.active=prod</code></td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><code>SPRING_APPLICATION_JSON</code></td>
+<td>嵌入环境变量或系统属性中的内联 JSON 配置</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>ServletConfig &#x2F; ServletContext 初始化参数</td>
+<td>传统外部 Servlet 容器部署时传入</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td>JNDI 属性（<code>java:comp/env</code>）</td>
+<td>企业应用服务器托管资源</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>JVM 系统属性</td>
+<td><code>java -Dserver.port=9090 -jar app.jar</code></td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td><strong>操作系统环境变量</strong></td>
+<td><code>SERVER_PORT=9090</code>、<code>SPRING_DATASOURCE_PASSWORD=...</code>（容器化与 CI&#x2F;CD 首选）</td>
+</tr>
+<tr>
+<td><strong>7</strong></td>
+<td>JAR 包外部的 Profile 专属配置</td>
+<td><code>./config/*/</code> &gt; <code>./config/</code> &gt; <code>./</code> 目录下的 <code>application-&#123;profile&#125;.yml</code></td>
+</tr>
+<tr>
+<td><strong>8</strong></td>
+<td>JAR 包内部的 Profile 专属配置</td>
+<td><code>classpath:/config/</code> &gt; <code>classpath:/</code> 下的 <code>application-&#123;profile&#125;.yml</code></td>
+</tr>
+<tr>
+<td><strong>9</strong></td>
+<td>JAR 包外部的默认配置</td>
+<td><code>./config/*/</code> &gt; <code>./config/</code> &gt; <code>./</code> 目录下的 <code>application.yml</code></td>
+</tr>
+<tr>
+<td><strong>10</strong></td>
+<td>JAR 包内部的默认配置</td>
+<td><code>classpath:/config/</code> &gt; <code>classpath:/</code> 下的 <code>application.yml</code></td>
+</tr>
+<tr>
+<td><strong>11</strong></td>
+<td><code>@Configuration</code> 类上的 <code>@PropertySource</code></td>
+<td>仅支持 <code>.properties</code>，默认不支持 <code>.yml</code></td>
+</tr>
+<tr>
+<td><strong>12（最低）</strong></td>
+<td>默认属性</td>
+<td><code>SpringApplication.setDefaultProperties(...)</code></td>
+</tr>
+</tbody></table>
+<h3 id="Boot-2-4-spring-config-import-显式导入"><a href="#Boot-2-4-spring-config-import-显式导入" class="headerlink" title="Boot 2.4+ spring.config.import 显式导入"></a>Boot 2.4+ <code>spring.config.import</code> 显式导入</h3><p>Spring Boot 2.4 引入了 <code>spring.config.import</code>，允许在主配置中按需引入外部文件、配置中心或 Kubernetes 挂载的密钥目录树：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">config:</span></span><br><span class="line">    <span class="attr">import:</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">optional:file:./config/local-override.yml</span></span><br><span class="line">      <span class="bullet">-</span> <span class="string">optional:configtree:/etc/secrets/</span></span><br></pre></td></tr></table></figure>
+
+<p>使用 <code>configtree:</code> 时，Spring Boot 会将 <code>/etc/secrets/</code> 目录下的每个文件名映射为属性键、文件内容映射为属性值（例如 <code>/etc/secrets/spring.datasource.password</code> 直接绑定至 <code>spring.datasource.password</code>），天然契合 Docker Secrets 与 Kubernetes Secret Volume 挂载模式。</p>
+<h2 id="Spring-Profiles-多环境隔离策略"><a href="#Spring-Profiles-多环境隔离策略" class="headerlink" title="Spring Profiles 多环境隔离策略"></a>Spring Profiles 多环境隔离策略</h2><p>开发（<code>dev</code>）、测试（<code>test</code>）与生产（<code>prod</code>）环境在数据库连接、日志级别、第三方沙箱地址和限流阈值上存在差异。Spring Profiles 提供两种组织方式：</p>
+<h3 id="方式一：按环境拆分为独立文件（中大型项目推荐）"><a href="#方式一：按环境拆分为独立文件（中大型项目推荐）" class="headerlink" title="方式一：按环境拆分为独立文件（中大型项目推荐）"></a>方式一：按环境拆分为独立文件（中大型项目推荐）</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">src/main/resources/</span><br><span class="line">├── application.yml       &lt;-- 公共基线配置（应用名、MyBatis 驼峰规则、Jackson 时区等）</span><br><span class="line">├── application-dev.yml   &lt;-- 本地开发差异（端口、SQL 调试日志、开发库占位符）</span><br><span class="line">├── application-test.yml  &lt;-- 测试环境差异</span><br><span class="line">└── application-prod.yml  &lt;-- 生产环境差异（WARN/INFO 日志级别、生产连接池参数）</span><br></pre></td></tr></table></figure>
+
+<h3 id="方式二：单文件多文档-YAML（小型服务适用）"><a href="#方式二：单文件多文档-YAML（小型服务适用）" class="headerlink" title="方式二：单文件多文档 YAML（小型服务适用）"></a>方式二：单文件多文档 YAML（小型服务适用）</h3><p>使用 <code>---</code> 分隔逻辑文档，并通过 <code>spring.config.activate.on-profile</code> 声明生效条件（Boot 2.4 引入，旧属性 <code>spring.profiles</code> 已在 Boot 3.0 移除）：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">application:</span></span><br><span class="line">    <span class="attr">name:</span> <span class="string">order-service</span></span><br><span class="line">  <span class="attr">profiles:</span></span><br><span class="line">    <span class="attr">default:</span> <span class="string">dev</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">config:</span></span><br><span class="line">    <span class="attr">activate:</span></span><br><span class="line">      <span class="attr">on-profile:</span> <span class="string">dev</span></span><br><span class="line"><span class="attr">server:</span></span><br><span class="line">  <span class="attr">port:</span> <span class="number">8081</span></span><br><span class="line"><span class="attr">logging:</span></span><br><span class="line">  <span class="attr">level:</span></span><br><span class="line">    <span class="attr">com.example.order:</span> <span class="string">debug</span></span><br><span class="line"></span><br><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">config:</span></span><br><span class="line">    <span class="attr">activate:</span></span><br><span class="line">      <span class="attr">on-profile:</span> <span class="string">prod</span></span><br><span class="line"><span class="attr">server:</span></span><br><span class="line">  <span class="attr">port:</span> <span class="number">8080</span></span><br><span class="line"><span class="attr">logging:</span></span><br><span class="line">  <span class="attr">level:</span></span><br><span class="line">    <span class="attr">com.example.order:</span> <span class="string">info</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Profile-激活规范与分组"><a href="#Profile-激活规范与分组" class="headerlink" title="Profile 激活规范与分组"></a>Profile 激活规范与分组</h3><ul>
+<li><strong>运行期注入优先</strong>：不要把 <code>spring.profiles.active: prod</code> 硬编码提交进仓库；推荐在 <code>application.yml</code> 中仅配置 <code>spring.profiles.default: dev</code> 作为本地回退，生产部署时通过环境变量 <code>SPRING_PROFILES_ACTIVE=prod</code> 或启动参数 <code>--spring.profiles.active=prod</code> 显式激活。</li>
+<li><strong>Profile 分组（<code>spring.profiles.group</code>）</strong>：当生产环境需要同时激活多个模块化子配置时，可用分组避免冗长列表：</li>
+</ul>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">profiles:</span></span><br><span class="line">    <span class="attr">group:</span></span><br><span class="line">      <span class="attr">prod:</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">prod-db</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">prod-cache</span></span><br><span class="line">        <span class="bullet">-</span> <span class="string">prod-metrics</span></span><br></pre></td></tr></table></figure>
+
+<p>激活 <code>prod</code> 时，框架会自动按顺序叠加 <code>application-prod-db.yml</code>、<code>application-prod-cache.yml</code> 与 <code>application-prod-metrics.yml</code>。</p>
+<h2 id="Value-与类型安全-ConfigurationProperties"><a href="#Value-与类型安全-ConfigurationProperties" class="headerlink" title="@Value 与类型安全 @ConfigurationProperties"></a><code>@Value</code> 与类型安全 <code>@ConfigurationProperties</code></h2><p>在代码中读取自定义配置时，Spring 提供 <code>@Value</code> 与 <code>@ConfigurationProperties</code> 两种机制，二者能力边界差异明显：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th><code>@Value(&quot;$&#123;app.upload.max-size&#125;&quot;)</code></th>
+<th><code>@ConfigurationProperties(prefix = &quot;app.upload&quot;)</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>绑定粒度</strong></td>
+<td>逐字段零散注入</td>
+<td>按前缀批量绑定整个对象、嵌套类、<code>List</code> 与 <code>Map</code></td>
+</tr>
+<tr>
+<td><strong>松散绑定（Relaxed Binding）</strong></td>
+<td><strong>不支持</strong>（必须与配置键严格同名）</td>
+<td><strong>原生支持</strong>（kebab-case &#x2F; camelCase &#x2F; 环境变量大写下划线自动映射）</td>
+</tr>
+<tr>
+<td><strong>SpEL 表达式</strong></td>
+<td>支持（如 <code>#&#123;24 * 60&#125;</code>）</td>
+<td>不支持（专注声明式纯数据绑定）</td>
+</tr>
+<tr>
+<td><strong>JSR-380 启动校验</strong></td>
+<td>不支持内置分组与复杂对象级校验</td>
+<td>配合 <code>@Validated</code> 在<strong>启动阶段快速失败（Fail-Fast）</strong></td>
+</tr>
+<tr>
+<td><strong>不可变对象与构造绑定</strong></td>
+<td>需手写冗长构造参数</td>
+<td>Boot 3.x 单构造器或 Java <code>record</code> 自动支持不可变构造绑定</td>
+</tr>
+<tr>
+<td><strong>IDE 自动补全元数据</strong></td>
+<td>无</td>
+<td>引入 <code>spring-boot-configuration-processor</code> 自动生成提示与文档</td>
+</tr>
+</tbody></table>
+<h3 id="松散绑定映射规则"><a href="#松散绑定映射规则" class="headerlink" title="松散绑定映射规则"></a>松散绑定映射规则</h3><p><code>@ConfigurationProperties</code> 允许用多种外部命名风格绑定同一个 Java 属性 <code>maxRetryCount</code>：</p>
+<table>
+<thead>
+<tr>
+<th>外部配置来源与写法</th>
+<th>绑定目标属性</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app.http.max-retry-count</code>（YAML &#x2F; Properties 推荐的短横线风格）</td>
+<td><code>maxRetryCount</code></td>
+</tr>
+<tr>
+<td><code>app.http.maxRetryCount</code>（驼峰风格）</td>
+<td><code>maxRetryCount</code></td>
+</tr>
+<tr>
+<td><code>app.http.max_retry_count</code>（下划线风格）</td>
+<td><code>maxRetryCount</code></td>
+</tr>
+<tr>
+<td><code>APP_HTTP_MAX_RETRY_COUNT</code>（操作系统环境变量风格）</td>
+<td><code>maxRetryCount</code></td>
+</tr>
+</tbody></table>
+<h3 id="不可变配置类与启动期校验示例"><a href="#不可变配置类与启动期校验示例" class="headerlink" title="不可变配置类与启动期校验示例"></a>不可变配置类与启动期校验示例</h3><p>结合 Java 17 <code>record</code>、<code>@ConfigurationProperties</code> 与 Jakarta Bean Validation（需引入 <code>spring-boot-starter-validation</code>），可在应用启动时立即拦截缺失或非法配置：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.example.app.config;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> jakarta.validation.constraints.Max;</span><br><span class="line"><span class="keyword">import</span> jakarta.validation.constraints.Min;</span><br><span class="line"><span class="keyword">import</span> jakarta.validation.constraints.NotBlank;</span><br><span class="line"><span class="keyword">import</span> jakarta.validation.constraints.NotNull;</span><br><span class="line"><span class="keyword">import</span> java.time.Duration;</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.context.properties.ConfigurationProperties;</span><br><span class="line"><span class="keyword">import</span> org.springframework.validation.annotation.Validated;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Validated</span></span><br><span class="line"><span class="meta">@ConfigurationProperties(prefix = &quot;app.storage&quot;)</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">StorageProperties</span><span class="params">(</span></span><br><span class="line"><span class="params">        @NotBlank(message = &quot;上传根目录 app.storage.upload-dir 不能为空&quot;)</span></span><br><span class="line">        String uploadDir,</span><br><span class="line"></span><br><span class="line">        <span class="meta">@NotBlank(message = &quot;公开访问前缀不能为空&quot;)</span></span><br><span class="line">        String publicPathPrefix,</span><br><span class="line"></span><br><span class="line">        <span class="meta">@Min(1)</span> <span class="meta">@Max(100)</span></span><br><span class="line">        <span class="type">int</span> maxFilesPerRequest,</span><br><span class="line"></span><br><span class="line">        <span class="meta">@NotNull</span></span><br><span class="line">        Duration presignTtl</span><br><span class="line">) &#123;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在启动类或配置类上添加 <code>@ConfigurationPropertiesScan</code>（或 <code>@EnableConfigurationProperties(StorageProperties.class)</code>）即可完成注册。对应的 <code>application.yml</code> 中 <code>Duration</code> 支持直观的单位后缀（如 <code>15m</code>、<code>30s</code>、<code>2h</code>）：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">app:</span></span><br><span class="line">  <span class="attr">storage:</span></span><br><span class="line">    <span class="attr">upload-dir:</span> <span class="string">$&#123;UPLOAD_DIR:/var/app/uploads&#125;</span></span><br><span class="line">    <span class="attr">public-path-prefix:</span> <span class="string">/files</span></span><br><span class="line">    <span class="attr">max-files-per-request:</span> <span class="number">5</span></span><br><span class="line">    <span class="attr">presign-ttl:</span> <span class="string">15m</span></span><br></pre></td></tr></table></figure>
+
+<p>若生产环境遗漏了必填项或配置了 <code>max-files-per-request: 500</code>，应用会在启动阶段立即抛出 <code>BindValidationException</code> 并中止启动，而不是拖延到线上收到请求时才抛出空指针异常。</p>
+<h2 id="敏感凭据与密钥卫生规范"><a href="#敏感凭据与密钥卫生规范" class="headerlink" title="敏感凭据与密钥卫生规范"></a>敏感凭据与密钥卫生规范</h2><p>数据库账号密码、JWT 签名密钥、对象存储 AccessKey&#x2F;SecretKey、支付私钥等机密信息<strong>严禁以明文形式提交至任何 Git 仓库</strong>（即便后续通过新提交删除，Git 历史对象库中依然永久残留明文，需强制重写历史并立即吊销轮换泄漏凭据）。</p>
+<h3 id="分环境密钥管理基线"><a href="#分环境密钥管理基线" class="headerlink" title="分环境密钥管理基线"></a>分环境密钥管理基线</h3><table>
+<thead>
+<tr>
+<th>运行阶段</th>
+<th>推荐凭据供给方式</th>
+<th>禁止做法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>本地开发</strong></td>
+<td>在 <code>.gitignore</code> 中忽略 <code>application-local.yml</code>，通过 <code>spring.config.import: optional:file:./application-local.yml</code> 或 IDE Run Configuration 环境变量加载</td>
+<td>将真实测试库密码、个人 OSS 密钥写入已跟踪的 <code>application-dev.yml</code></td>
+</tr>
+<tr>
+<td><strong>测试 &#x2F; 生产</strong></td>
+<td>CI&#x2F;CD 机密注入环境变量、Docker&#x2F;Kubernetes Secrets 配合 <code>configtree:</code> 挂载、或 HashiCorp Vault &#x2F; 云厂商 KMS 动态拉取</td>
+<td>在 <code>application-prod.yml</code> 中写明文密码，或为生产密码提供弱默认值（如 <code>$&#123;DB_PASSWORD:123456&#125;</code>）</td>
+</tr>
+</tbody></table>
+<h3 id="生产占位符契约与运行时防泄漏"><a href="#生产占位符契约与运行时防泄漏" class="headerlink" title="生产占位符契约与运行时防泄漏"></a>生产占位符契约与运行时防泄漏</h3><ol>
+<li><strong>生产必填凭据不设不安全默认值</strong>：写作 <code>password: $&#123;DB_PASSWORD&#125;</code> 而非 <code>$&#123;DB_PASSWORD:root&#125;</code>。当部署编排遗漏该环境变量时，Spring Boot 会在启动时立即报错，防止应用带着弱默认密码启动。</li>
+<li><strong>禁止在日志与诊断端点输出明文配置</strong>：<ul>
+<li>不要把 <code>DataSourceProperties</code>、<code>JwtProperties</code> 等对象直接打印到启动日志中。</li>
+<li>Spring Boot 3 默认将 <code>/actuator/env</code> 和 <code>/actuator/configprops</code> 的属性值全部脱敏为 <code>******</code>（<code>management.endpoint.env.show-values=never</code>），生产环境切勿改为 <code>always</code>，且 Actuator 端口应隔离在内网管理网段。</li>
+</ul>
+</li>
+<li><strong>环境变量并非绝对保险箱</strong>：容器内具备进程查看权限的账号仍可读取 <code>/proc/&lt;pid&gt;/environ</code>，高敏业务（金融、支付、核心密钥）应优先采用挂载内存文件系统（tmpfs）的 Secret 文件或专门的 KMS 托管解密方案，并建立定期密钥轮换流程。</li>
 </ol>
-<p>更稳妥的配置通常像这样：</p>
-<figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring.datasource.url</span>=<span class="string">$&#123;DB_URL&#125;</span></span><br><span class="line"><span class="attr">spring.datasource.username</span>=<span class="string">$&#123;DB_USERNAME&#125;</span></span><br><span class="line"><span class="attr">spring.datasource.password</span>=<span class="string">$&#123;DB_PASSWORD&#125;</span></span><br></pre></td></tr></table></figure>
-
-<p>或者：</p>
-<figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring.datasource.url</span>=<span class="string">jdbc:mysql://&lt;db-host&gt;:&lt;db-port&gt;/&lt;db-name&gt;</span></span><br><span class="line"><span class="attr">spring.datasource.username</span>=<span class="string">&lt;db-username&gt;</span></span><br><span class="line"><span class="attr">spring.datasource.password</span>=<span class="string">&lt;db-password&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>环境变量只避免把密钥写入仓库，不代表进程环境本身是密钥保险库；生产环境可以使用部署平台的 Secret 或专门的密钥管理服务。</p>
-<h2 id="Properties-与-YAML"><a href="#Properties-与-YAML" class="headerlink" title="Properties 与 YAML"></a>Properties 与 YAML</h2><p>两者都能完成 Spring Boot 配置，但写法风格不同。</p>
-<table>
-<thead>
-<tr>
-<th>格式</th>
-<th>特点</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>.properties</code></td>
-<td>直白、兼容性好、单行配置清晰</td>
-</tr>
-<tr>
-<td><code>.yml</code> &#x2F; <code>.yaml</code></td>
-<td>层级表达更自然，复杂配置更好读</td>
-</tr>
-</tbody></table>
-<p>例如同一段数据源配置如果写成 YAML，通常会是：</p>
-<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring:</span></span><br><span class="line">  <span class="attr">datasource:</span></span><br><span class="line">    <span class="attr">driver-class-name:</span> <span class="string">com.mysql.cj.jdbc.Driver</span></span><br><span class="line">    <span class="attr">url:</span> <span class="string">jdbc:mysql://&lt;db-host&gt;:&lt;db-port&gt;/&lt;db-name&gt;</span></span><br><span class="line">    <span class="attr">username:</span> <span class="string">$&#123;DB_USERNAME&#125;</span></span><br><span class="line">    <span class="attr">password:</span> <span class="string">$&#123;DB_PASSWORD&#125;</span></span><br></pre></td></tr></table></figure>
-
-<p>YAML 对缩进敏感，缩进错误会改变属性层级；同一位置不应同时维护含义冲突的 properties 与 YAML 配置。</p>
-<h2 id="多环境配置"><a href="#多环境配置" class="headerlink" title="多环境配置"></a>多环境配置</h2><p>即使是个人练手项目，也经常会遇到下面这些情况：</p>
-<ul>
-<li>本地开发库和线上库不一样</li>
-<li>开发端口与部署端口不一样</li>
-<li>日志等级在不同环境下应该不同</li>
-</ul>
-<p>可以按 Profile 拆分配置：</p>
-<figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">spring.profiles.active</span>=<span class="string">dev</span></span><br></pre></td></tr></table></figure>
-
-<p>再配合：</p>
-<ul>
-<li><code>application-dev.properties</code></li>
-<li><code>application-test.properties</code></li>
-<li><code>application-prod.properties</code></li>
-</ul>
-<p>激活生产 Profile 更适合由命令行、环境变量或部署平台提供，避免把 <code>spring.profiles.active</code> 固定提交为某个环境。</p>
-<h2 id="配置来源优先级"><a href="#配置来源优先级" class="headerlink" title="配置来源优先级"></a>配置来源优先级</h2><p>Spring Boot 可以从多个位置读取配置，例如项目内配置文件、命令行参数、系统环境变量等。越靠近运行环境的配置，越适合承载差异化信息。</p>
-<p>比如数据库密码、JWT 密钥、上传目录这类内容，放在环境变量或部署平台的配置中心里会更稳妥；而 MyBatis 驼峰映射、应用名、默认分页大小这类通用项，则可以保留在项目配置文件中。</p>
-<p><code>$&#123;DB_USERNAME&#125;</code>、<code>$&#123;DB_PASSWORD&#125;</code> 把值留给外部来源。是否允许缺省值以及缺失时是否阻止启动，应由配置契约明确。</p>
-<h2 id="配置边界"><a href="#配置边界" class="headerlink" title="配置边界"></a>配置边界</h2><p>一个配置文件如果没有边界意识，常见问题会很快出现：</p>
-<table>
-<thead>
-<tr>
-<th>问题</th>
-<th>表现</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>安全配置与普通配置混在一起</td>
-<td>密钥容易泄露</td>
-</tr>
-<tr>
-<td>本地路径写死</td>
-<td>换机器就失效</td>
-</tr>
-<tr>
-<td>环境差异不分离</td>
-<td>开发、测试、生产互相污染</td>
-</tr>
-<tr>
-<td>业务开关散落</td>
-<td>排查行为变化非常困难</td>
-</tr>
-</tbody></table>
-<p>应用启动时可以使用类型安全的 <code>@ConfigurationProperties</code> 绑定自定义配置，并配合校验尽早发现缺失或非法值。</p>
 </article>
 <div class="article-footer">
 
@@ -227,28 +347,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E9%85%8D%E7%BD%AE%E5%85%A5%E5%8F%A3"><span class="toc-text">应用配置入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83%E5%8F%82%E6%95%B0"><span class="toc-text">运行环境参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%8F%E6%84%9F%E9%85%8D%E7%BD%AE"><span class="toc-text">敏感配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Properties-%E4%B8%8E-YAML"><span class="toc-text">Properties 与 YAML</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%9A%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE"><span class="toc-text">多环境配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E6%9D%A5%E6%BA%90%E4%BC%98%E5%85%88%E7%BA%A7"><span class="toc-text">配置来源优先级</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AE%E8%BE%B9%E7%95%8C"><span class="toc-text">配置边界</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#application-yml-%E4%B8%8E-application-properties-%E6%A0%BC%E5%BC%8F%E5%AF%B9%E6%AF%94"><span class="toc-text">application.yml 与 application.properties 格式对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#YAML-%E7%94%9F%E4%BA%A7%E9%AB%98%E9%A2%91%E8%A7%A3%E6%9E%90%E9%99%B7%E9%98%B1"><span class="toc-text">YAML 生产高频解析陷阱</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A4%96%E9%83%A8%E5%8C%96%E9%85%8D%E7%BD%AE%E4%BC%98%E5%85%88%E7%BA%A7%E4%B8%8E%E5%8A%A0%E8%BD%BD%E9%A1%BA%E5%BA%8F"><span class="toc-text">外部化配置优先级与加载顺序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Boot-2-4-spring-config-import-%E6%98%BE%E5%BC%8F%E5%AF%BC%E5%85%A5"><span class="toc-text">Boot 2.4+ spring.config.import 显式导入</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Spring-Profiles-%E5%A4%9A%E7%8E%AF%E5%A2%83%E9%9A%94%E7%A6%BB%E7%AD%96%E7%95%A5"><span class="toc-text">Spring Profiles 多环境隔离策略</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F%E4%B8%80%EF%BC%9A%E6%8C%89%E7%8E%AF%E5%A2%83%E6%8B%86%E5%88%86%E4%B8%BA%E7%8B%AC%E7%AB%8B%E6%96%87%E4%BB%B6%EF%BC%88%E4%B8%AD%E5%A4%A7%E5%9E%8B%E9%A1%B9%E7%9B%AE%E6%8E%A8%E8%8D%90%EF%BC%89"><span class="toc-text">方式一：按环境拆分为独立文件（中大型项目推荐）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F%E4%BA%8C%EF%BC%9A%E5%8D%95%E6%96%87%E4%BB%B6%E5%A4%9A%E6%96%87%E6%A1%A3-YAML%EF%BC%88%E5%B0%8F%E5%9E%8B%E6%9C%8D%E5%8A%A1%E9%80%82%E7%94%A8%EF%BC%89"><span class="toc-text">方式二：单文件多文档 YAML（小型服务适用）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Profile-%E6%BF%80%E6%B4%BB%E8%A7%84%E8%8C%83%E4%B8%8E%E5%88%86%E7%BB%84"><span class="toc-text">Profile 激活规范与分组</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Value-%E4%B8%8E%E7%B1%BB%E5%9E%8B%E5%AE%89%E5%85%A8-ConfigurationProperties"><span class="toc-text">@Value 与类型安全 @ConfigurationProperties</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%BE%E6%95%A3%E7%BB%91%E5%AE%9A%E6%98%A0%E5%B0%84%E8%A7%84%E5%88%99"><span class="toc-text">松散绑定映射规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8D%E5%8F%AF%E5%8F%98%E9%85%8D%E7%BD%AE%E7%B1%BB%E4%B8%8E%E5%90%AF%E5%8A%A8%E6%9C%9F%E6%A0%A1%E9%AA%8C%E7%A4%BA%E4%BE%8B"><span class="toc-text">不可变配置类与启动期校验示例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%8F%E6%84%9F%E5%87%AD%E6%8D%AE%E4%B8%8E%E5%AF%86%E9%92%A5%E5%8D%AB%E7%94%9F%E8%A7%84%E8%8C%83"><span class="toc-text">敏感凭据与密钥卫生规范</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E7%8E%AF%E5%A2%83%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86%E5%9F%BA%E7%BA%BF"><span class="toc-text">分环境密钥管理基线</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%94%9F%E4%BA%A7%E5%8D%A0%E4%BD%8D%E7%AC%A6%E5%A5%91%E7%BA%A6%E4%B8%8E%E8%BF%90%E8%A1%8C%E6%97%B6%E9%98%B2%E6%B3%84%E6%BC%8F"><span class="toc-text">生产占位符契约与运行时防泄漏</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -870,144 +988,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

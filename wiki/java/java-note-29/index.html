@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记29-Map接口与遍历视图 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Map&lt;K, V&gt; 建立键到值的映射。键用于定位值，同一个键再次写入时会替换旧值；键是否相同由具体实现的比较规则决定。 Map 的操作与视图1234567Map&lt;String, Integer&gt; scores &#x3D; new HashMap&lt;&gt;();scores.put(&quot;Alice&quot;, 90);scores.put(&quot;Bob&amp;quot">
+    <meta name="description" content="Map 契约与三大双向绑定视图、entrySet 与 forEach 遍历性能对比、Java 8+ 函数式复合方法与重入陷阱，以及 LinkedHashMap&#x2F;TreeMap&#x2F;IdentityHashMap&#x2F;WeakHashMap 选型。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记29-Map接口与遍历视图">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-29/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Map&lt;K, V&gt; 建立键到值的映射。键用于定位值，同一个键再次写入时会替换旧值；键是否相同由具体实现的比较规则决定。 Map 的操作与视图1234567Map&lt;String, Integer&gt; scores &#x3D; new HashMap&lt;&gt;();scores.put(&quot;Alice&quot;, 90);scores.put(&quot;Bob&amp;quot">
+<meta property="og:description" content="Map 契约与三大双向绑定视图、entrySet 与 forEach 遍历性能对比、Java 8+ 函数式复合方法与重入陷阱，以及 LinkedHashMap&#x2F;TreeMap&#x2F;IdentityHashMap&#x2F;WeakHashMap 选型。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-05-15T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-05-15T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="集合">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Java集合">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-29/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记29-Map接口与遍历视图","description":"Map&lt;K, V&gt; 建立键到值的映射。键用于定位值，同一个键再次写入时会替换旧值；键是否相同由具体实现的比较规则决定。\nMap 的操作与视图1234567Map&lt;String, Integer&gt; scores = new HashMap&lt;&gt;();scores.put(&quot;Alice&quot;, 90);scores.put(&quot;Bob&q...","url":"https://wxi7641.github.io/wiki/java/java-note-29/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-29/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记29-Map接口与遍历视图","description":"Map 契约与三大双向绑定视图、entrySet 与 forEach 遍历性能对比、Java 8+ 函数式复合方法与重入陷阱，以及 LinkedHashMap/TreeMap/IdentityHashMap/WeakHashMap 选型。","url":"https://wxi7641.github.io/wiki/java/java-note-29/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link active" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link active" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-15">2024-05-15</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-15T00:00:00.000Z">2024-05-15</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,28 +103,190 @@
     
   </div>
   </div>
-<article class="md-text content"><p><code>Map&lt;K, V&gt;</code> 建立键到值的映射。键用于定位值，同一个键再次写入时会替换旧值；键是否相同由具体实现的比较规则决定。</p>
-<h2 id="Map-的操作与视图"><a href="#Map-的操作与视图" class="headerlink" title="Map 的操作与视图"></a><code>Map</code> 的操作与视图</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Map&lt;String, Integer&gt; scores = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line">scores.put(<span class="string">&quot;Alice&quot;</span>, <span class="number">90</span>);</span><br><span class="line">scores.put(<span class="string">&quot;Bob&quot;</span>, <span class="number">85</span>);</span><br><span class="line"></span><br><span class="line"><span class="type">Integer</span> <span class="variable">score</span> <span class="operator">=</span> scores.get(<span class="string">&quot;Alice&quot;</span>);</span><br><span class="line"><span class="type">Integer</span> <span class="variable">removed</span> <span class="operator">=</span> scores.remove(<span class="string">&quot;Bob&quot;</span>);</span><br><span class="line"><span class="type">boolean</span> <span class="variable">contains</span> <span class="operator">=</span> scores.containsKey(<span class="string">&quot;Alice&quot;</span>);</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p><code>Map&lt;K, V&gt;</code> 定义键到值的单值映射契约，独立于 <code>Collection</code> 体系之外。业务代码围绕 <code>Map</code> 常见的性能损耗与隐蔽缺陷，集中在视图双向修改副作用、错误遍历方式引发的双倍查找、<code>computeIfAbsent</code> 在 JDK 8 中的递归重入陷阱，以及有序映射与特殊映射的比较器&#x2F;引用契约误用。</p>
+<h2 id="Map-契约与-null-值判定边界"><a href="#Map-契约与-null-值判定边界" class="headerlink" title="Map&lt;K, V&gt; 契约与 null 值判定边界"></a><code>Map&lt;K, V&gt;</code> 契约与 <code>null</code> 值判定边界</h2><p><code>Map</code> 的核心读写契约包括 <code>put(k, v)</code>（写入并返回旧值，键此前不存在则返回 <code>null</code>）、<code>get(k)</code>、<code>remove(k)</code>、<code>containsKey(k)</code> 与 <code>containsValue(v)</code>。其中 <code>containsValue(v)</code> 在通用哈希或树映射中缺少值索引，需要全表扫描，复杂度为 <code>O(n)</code>。</p>
+<p>对于允许存储 <code>null</code> 值的实现（如 <code>HashMap</code>、<code>LinkedHashMap</code>、<code>TreeMap</code>），<code>map.get(key)</code> 返回 <code>null</code> 存在<strong>双重语义</strong>：</p>
+<ol>
+<li>键 <code>key</code> 根本不在映射中；</li>
+<li>键 <code>key</code> 存在于映射中，但其关联的值显式为 <code>null</code>。</li>
+</ol>
+<p>在单线程场景下，需借助 <code>containsKey(key)</code> 区分二者；更稳健的工程实践是在业务契约层避免往 <code>Map</code> 中写入 <code>null</code> 值（或以 <code>Optional</code>&#x2F;哨兵对象显式表达缺省语义）。在并发映射中，<code>get()</code> 与 <code>containsKey()</code> 之间存在竞态窗口，因此 <code>ConcurrentHashMap</code> 直接禁止 <code>null</code> 键与 <code>null</code> 值。</p>
+<p>此外，所有基于哈希或排序的映射都要求<strong>键对象的比较状态在存入后保持不可变</strong>（推荐 <code>String</code>、枚举、<code>Integer</code>&#x2F;<code>Long</code> 或 Java 16+ <code>record</code>）：一旦在入表后修改参与 <code>hashCode()</code>&#x2F;<code>equals()</code> 或 <code>compareTo()</code> 的字段，该键值对将在原桶位或原树路径下彻底失联。</p>
+<h2 id="三大集合视图与遍历性能对比"><a href="#三大集合视图与遍历性能对比" class="headerlink" title="三大集合视图与遍历性能对比"></a>三大集合视图与遍历性能对比</h2><p><code>Map</code> 本身未实现 <code>Iterable</code>，而是提供三组集合视图将键值对映射回 <code>Collection</code> 生态：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">Map&lt;String, Integer&gt; scores = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line">scores.put(<span class="string">&quot;Alice&quot;</span>, <span class="number">90</span>);</span><br><span class="line">scores.put(<span class="string">&quot;Bob&quot;</span>, <span class="number">85</span>);</span><br><span class="line"></span><br><span class="line">Set&lt;String&gt; keys = scores.keySet();                    <span class="comment">// 键集合视图（键唯一 -&gt; Set）</span></span><br><span class="line">Collection&lt;Integer&gt; values = scores.values();          <span class="comment">// 值集合视图（值可重复 -&gt; Collection）</span></span><br><span class="line">Set&lt;Map.Entry&lt;String, Integer&gt;&gt; entries = scores.entrySet(); <span class="comment">// 键值对视图</span></span><br></pre></td></tr></table></figure>
 
-<p><code>get()</code> 返回 <code>null</code> 可能表示键不存在，也可能表示该键映射到空值。需要区分时使用 <code>containsKey()</code>，或避免在该映射中保存空值。</p>
-<p><strong>三种集合视图。</strong></p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Set&lt;String&gt; keys = scores.keySet();</span><br><span class="line">Collection&lt;Integer&gt; values = scores.values();</span><br><span class="line">Set&lt;Map.Entry&lt;String, Integer&gt;&gt; entries = scores.entrySet();</span><br></pre></td></tr></table></figure>
+<h3 id="视图与原映射的双向绑定规则"><a href="#视图与原映射的双向绑定规则" class="headerlink" title="视图与原映射的双向绑定规则"></a>视图与原映射的双向绑定规则</h3><p>这三组返回值都是<strong>由原 <code>Map</code> 实时支撑的视图（backed view），不是独立快照副本</strong>：</p>
+<ul>
+<li><strong>删除写透到原映射</strong>：调用 <code>keys.remove(&quot;Bob&quot;)</code>、<code>values.remove(85)</code>、<code>entries.clear()</code>、<code>iterator.remove()</code> 或 <code>entries.removeIf(...)</code>，都会<strong>直接删除底层 <code>Map</code> 中的对应条目</strong>。原映射的增删也会立刻反映在视图上。</li>
+<li><strong>拒绝新增操作</strong>：试图向视图调用 <code>add()</code> 或 <code>addAll()</code> 会统一抛出 <code>UnsupportedOperationException</code>（仅凭单个键或单个值无法拼凑完整映射条目）。</li>
+<li><strong>就地修改值</strong>：通过 <code>entry.setValue(newValue)</code> 可直接改写底层节点的值，不改变结构，不触发 <code>modCount</code> 递增。</li>
+<li><strong>独立副本需求</strong>：如需把键集合传出方法且与原映射解耦，必须显式复制：<code>new ArrayList&lt;&gt;(scores.keySet())</code> 或 <code>Set.copyOf(scores.keySet())</code>。</li>
+</ul>
+<h3 id="entrySet-、forEach-与-keySet-双倍查找对比"><a href="#entrySet-、forEach-与-keySet-双倍查找对比" class="headerlink" title="entrySet()、forEach() 与 keySet() 双倍查找对比"></a><code>entrySet()</code>、<code>forEach()</code> 与 <code>keySet()</code> 双倍查找对比</h3><p>需要同时读取键与值时，遍历方式直接决定查找次数与复杂度：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例：遍历 keySet() 再反查 get(k) —— 每轮额外执行一次完整查找</span></span><br><span class="line"><span class="keyword">for</span> (String key : scores.keySet()) &#123;</span><br><span class="line">    <span class="type">Integer</span> <span class="variable">score</span> <span class="operator">=</span> scores.get(key);</span><br><span class="line">    System.out.printf(<span class="string">&quot;%s=%d%n&quot;</span>, key, score);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 正例 1：直接遍历 entrySet()，单次遍历同时拿到 key 与 value</span></span><br><span class="line"><span class="keyword">for</span> (Map.Entry&lt;String, Integer&gt; entry : scores.entrySet()) &#123;</span><br><span class="line">    System.out.printf(<span class="string">&quot;%s=%d%n&quot;</span>, entry.getKey(), entry.getValue());</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 正例 2（Java 8+）：Map.forEach() 直接在底层桶数组/树上循环回调，省去 Iterator 对象分配</span></span><br><span class="line">scores.forEach((key, score) -&gt; System.out.printf(<span class="string">&quot;%s=%d%n&quot;</span>, key, score));</span><br><span class="line"></span><br><span class="line"><span class="comment">// 遍历期间按条件删除条目：使用 removeIf() 或显式 Iterator.remove()</span></span><br><span class="line">scores.entrySet().removeIf(entry -&gt; entry.getValue() &lt; <span class="number">60</span>);</span><br></pre></td></tr></table></figure>
 
-<p>这些对象是映射的视图，不是独立副本。通过支持的视图操作删除元素会反映到原映射，原映射的修改也会影响视图。</p>
-<p>同时访问键和值时直接遍历 <code>entrySet()</code>：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (Map.Entry&lt;String, Integer&gt; entry : scores.entrySet()) &#123;</span><br><span class="line">    System.out.printf(<span class="string">&quot;%s=%d%n&quot;</span>, entry.getKey(), entry.getValue());</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p><code>keySet() + get(key)</code> 的代价不仅在 <code>HashMap</code> 上多做一倍哈希定位与 <code>equals()</code> 比对，在 <code>TreeMap</code> 上更会把原本 <code>O(n)</code> 的线性中序遍历退化为每次 <code>O(log n)</code> 树查找、总计 <strong><code>O(n log n)</code></strong> 的高昂开销。仅当业务确实只需要键而无需值时，才应遍历 <code>keySet()</code>。</p>
+<h2 id="Java-8-函数式复合操作与重入边界"><a href="#Java-8-函数式复合操作与重入边界" class="headerlink" title="Java 8+ 函数式复合操作与重入边界"></a>Java 8+ 函数式复合操作与重入边界</h2><p>Java 8 为 <code>Map</code> 接口引入了一组默认复合方法，将常见的“判空取值、缺失初始化、累加归并”压缩为单次哈希定位，并在 <code>ConcurrentHashMap</code> 中进一步赋予原子语义（而在普通 <code>HashMap</code> 中仅用于简化单线程代码，<strong>不提供线程安全</strong>）。</p>
+<h3 id="getOrDefault、putIfAbsent、computeIfAbsent-与-merge-语义对照"><a href="#getOrDefault、putIfAbsent、computeIfAbsent-与-merge-语义对照" class="headerlink" title="getOrDefault、putIfAbsent、computeIfAbsent 与 merge 语义对照"></a><code>getOrDefault</code>、<code>putIfAbsent</code>、<code>computeIfAbsent</code> 与 <code>merge</code> 语义对照</h3><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>键不存在时的行为</th>
+<th>键存在但值为 <code>null</code> 时</th>
+<th>键存在且值非 <code>null</code> 时</th>
+<th>返回值</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getOrDefault(k, def)</code></td>
+<td>返回 <code>def</code>（不写入）</td>
+<td>返回 **<code>null</code>**（不返回 <code>def</code>）</td>
+<td>返回现有值</td>
+<td>查得值或默认值</td>
+<td>只读安全取缺省值</td>
+</tr>
+<tr>
+<td><code>putIfAbsent(k, v)</code></td>
+<td>插入 <code>(k, v)</code>；注意 <code>v</code> 会提前求值</td>
+<td>用 <code>v</code> 覆盖 <code>null</code></td>
+<td>不修改</td>
+<td><strong>旧值</strong>（新插返回 <code>null</code>）</td>
+<td>廉价常量缺省写入</td>
+</tr>
+<tr>
+<td><code>computeIfAbsent(k, fn)</code></td>
+<td>懒调用 <code>fn(k)</code>；结果非 <code>null</code> 才写入</td>
+<td>懒调用 <code>fn(k)</code> 并覆盖 <code>null</code></td>
+<td>**不调用 <code>fn</code>**，不修改</td>
+<td><strong>当前有效值</strong>（新值或旧值）</td>
+<td>分组容器初始化、缓存懒加载</td>
+</tr>
+<tr>
+<td><code>merge(k, val, remappingFn)</code></td>
+<td>直接写入 <code>(k, val)</code>（不调用函数）</td>
+<td>写入 <code>(k, val)</code></td>
+<td>调用 <code>fn(oldVal, val)</code>；若返回 <code>null</code> 则<strong>删除该键</strong></td>
+<td><strong>合并后的新值</strong>（或删除后返回 <code>null</code>）</td>
+<td>频次计数、数值累加与聚合</td>
+</tr>
+</tbody></table>
+<p>实际编码中的典型惯用法：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 分组映射（懒初始化 List，仅在键缺失时才 new ArrayList）</span></span><br><span class="line">Map&lt;String, List&lt;String&gt;&gt; deptMembers = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line">deptMembers.computeIfAbsent(<span class="string">&quot;backend&quot;</span>, k -&gt; <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;()).add(<span class="string">&quot;Alice&quot;</span>);</span><br><span class="line">deptMembers.computeIfAbsent(<span class="string">&quot;backend&quot;</span>, k -&gt; <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;()).add(<span class="string">&quot;Bob&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 词频统计 / 数值累加（比 get + 判空 + put 少一次哈希定位）</span></span><br><span class="line">Map&lt;String, Integer&gt; wordCounts = <span class="keyword">new</span> <span class="title class_">HashMap</span>&lt;&gt;();</span><br><span class="line"><span class="keyword">for</span> (String word : List.of(<span class="string">&quot;java&quot;</span>, <span class="string">&quot;sql&quot;</span>, <span class="string">&quot;java&quot;</span>)) &#123;</span><br><span class="line">    wordCounts.merge(word, <span class="number">1</span>, Integer::sum);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 避免 putIfAbsent 的急切求值浪费：即使键已存在，new ArrayList&lt;&gt;() 也会白白分配对象</span></span><br><span class="line"><span class="comment">// deptMembers.putIfAbsent(&quot;backend&quot;, new ArrayList&lt;&gt;()); // 不如 computeIfAbsent</span></span><br></pre></td></tr></table></figure>
 
-<p><strong>默认方法。</strong></p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">scores.putIfAbsent(<span class="string">&quot;Carol&quot;</span>, <span class="number">0</span>);</span><br><span class="line">scores.computeIfAbsent(<span class="string">&quot;Dave&quot;</span>, key -&gt; loadScore(key));</span><br><span class="line">scores.merge(<span class="string">&quot;Alice&quot;</span>, <span class="number">5</span>, Integer::sum);</span><br></pre></td></tr></table></figure>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>JDK 8 中 <code>computeIfAbsent</code> 的递归死锁与重入陷阱</p>
+</strong></div><div class="body"><p>在 <strong>JDK 8</strong> 中，严禁在 <code>computeIfAbsent</code>、<code>compute</code> 或 <code>merge</code> 的 Lambda 表达式内部**递归修改同一个 <code>Map</code>**（例如在缓存回调里间接再次对同一张 <code>Map</code> 调用 <code>computeIfAbsent</code>）：</p><ul><li><strong><code>ConcurrentHashMap</code>（JDK 8，JDK-8062841）</strong>：若递归操作的另一个键恰好哈希到同一桶位，线程会在 <code>ReservationNode</code> 的桶锁或自旋循环中永久死锁&#x2F;活锁（CPU 飙升或线程永久阻塞）。<strong>JDK 9+ 已修复</strong>为快速检测并抛出 <code>IllegalStateException(&quot;Recursive update&quot;)</code>。</li><li><strong><code>HashMap</code>（JDK 8）</strong>：Lambda 内部触发扩容或改写桶结构后，外层 <code>computeIfAbsent</code> 可能写回已废弃的旧桶数组或静默丢失更新；<strong>JDK 9+</strong> 会在回调结束后校验 <code>modCount</code> 并抛出 <code>ConcurrentModificationException</code>。</li></ul><p><strong>工程准则</strong>：传入 <code>compute*</code> 与 <code>merge</code> 的映射函数必须保持简短、无阻塞 I&#x2F;O，且绝不回调修改同一 <code>Map</code> 实例。</p></div></div>
 
-<p><code>putIfAbsent()</code>、<code>computeIfAbsent()</code> 和 <code>merge()</code> 可以减少显式的“读取后再写入”代码。它们在并发映射上的原子性由具体实现文档规定，不能把 <code>HashMap</code> 的调用自动视为线程安全。</p>
-<h2 id="键的稳定性"><a href="#键的稳定性" class="headerlink" title="键的稳定性"></a>键的稳定性</h2><p>哈希映射的键必须保持 <code>equals()</code> 和 <code>hashCode()</code> 相关状态稳定。修改可变键后，映射可能无法从原桶位置找到它。字符串、枚举、记录值对象等稳定类型更适合作为键。</p>
+<h2 id="有序与特化-Map-实现剖析"><a href="#有序与特化-Map-实现剖析" class="headerlink" title="有序与特化 Map 实现剖析"></a>有序与特化 <code>Map</code> 实现剖析</h2><h3 id="LinkedHashMap-与-LRU-缓存实现"><a href="#LinkedHashMap-与-LRU-缓存实现" class="headerlink" title="LinkedHashMap 与 LRU 缓存实现"></a><code>LinkedHashMap</code> 与 LRU 缓存实现</h3><p><code>LinkedHashMap</code> 直接继承自 <code>HashMap</code>，在保留完整哈希桶结构的同时，把所有节点 <code>LinkedHashMap.Entry</code>（在 <code>Node</code> 基础上增加 <code>before</code>、<code>after</code> 双向指针）串成一条全局双向链表，因此查找维持均摊 <code>O(1)</code>，而迭代顺序稳定可预测：</p>
+<ul>
+<li><strong><code>accessOrder = false</code>（默认：插入顺序）</strong>：遍历顺序严格按首次插入先后排列；对已有键再次 <code>put()</code> 更新值不会改变其链表位置。</li>
+<li><strong><code>accessOrder = true</code>（访问顺序）</strong>：每次调用 <code>get()</code>、<code>getOrDefault()</code>、<code>put()</code> 或 <code>compute*()</code> 命中节点后，都会经由 <code>afterNodeAccess(e)</code> 将该节点移至链表尾部（最近使用端），链表头部自然沉淀为最久未访问节点（LRU）。需特别留意：在 <code>accessOrder = true</code> 模式下，**连 <code>get()</code> 都会修改双向链表结构并递增 <code>modCount</code>**，因此在遍历期间调用 <code>get()</code> 会抛出 <code>ConcurrentModificationException</code>。</li>
+</ul>
+<p>重写 <code>removeEldestEntry(Map.Entry&lt;K, V&gt; eldest)</code> 钩子（在每次插入新节点后的 <code>afterNodeInsertion</code> 阶段触发），只需十几行代码即可构造单线程固定容量的 LRU 缓存：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="title class_">LruCache</span>&lt;K, V&gt; <span class="keyword">extends</span> <span class="title class_">LinkedHashMap</span>&lt;K, V&gt; &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">int</span> maxEntries;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="title function_">LruCache</span><span class="params">(<span class="type">int</span> maxEntries)</span> &#123;</span><br><span class="line">        <span class="comment">// 初始容量按 0.75 负载因子预留，第 3 个参数 true 启用访问顺序</span></span><br><span class="line">        <span class="built_in">super</span>((<span class="type">int</span>) Math.ceil(maxEntries / <span class="number">0.75</span>), <span class="number">0.75f</span>, <span class="literal">true</span>);</span><br><span class="line">        <span class="built_in">this</span>.maxEntries = maxEntries;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">protected</span> <span class="type">boolean</span> <span class="title function_">removeEldestEntry</span><span class="params">(Map.Entry&lt;K, V&gt; eldest)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> size() &gt; maxEntries;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="TreeMap-红黑树排序与比较器一致性"><a href="#TreeMap-红黑树排序与比较器一致性" class="headerlink" title="TreeMap 红黑树排序与比较器一致性"></a><code>TreeMap</code> 红黑树排序与比较器一致性</h3><p><code>TreeMap</code> 底层为红黑树，实现 <code>NavigableMap</code>，全部基本操作（<code>get</code>&#x2F;<code>put</code>&#x2F;<code>remove</code>）时间复杂度为 <code>O(log n)</code>，支持按范围切分（<code>subMap</code>&#x2F;<code>headMap</code>&#x2F;<code>tailMap</code>）及邻近定位（<code>floorEntry</code>&#x2F;<code>ceilingEntry</code>&#x2F;<code>firstKey</code>&#x2F;<code>lastKey</code>）。</p>
+<p><code>TreeMap</code> 按键的自然顺序（<code>Comparable</code>）或构造时传入的 <code>Comparator</code> 维护有序性，在使用时需严格防范两项边界：</p>
+<ol>
+<li><strong>键相等性由比较结果 <code>== 0</code> 而非 <code>equals()</code> 决定</strong>：如果传入的 <code>Comparator</code> 仅按业务对象的部分字段排序（例如只按 <code>User::age</code> 比较），两个不同用户恰好同龄时 <code>compare(u1, u2) == 0</code>，<code>TreeMap</code> 会将二者判定为同一个键，后一次 <code>put()</code> 直接覆盖前一个用户的数据。因此比较器应保证与 <code>equals()</code> 一致（或附加唯一主键作为二级决胜条件：<code>Comparator.comparingInt(User::age).thenComparingLong(User::id)</code>）。经典标准库案例是 <code>BigDecimal</code>：<code>new BigDecimal(&quot;1.0&quot;).equals(new BigDecimal(&quot;1.00&quot;))</code> 为 <code>false</code>，但 <code>compareTo()</code> 返回 <code>0</code>，二者在 <code>TreeMap</code> 中会被合并为同一个键。</li>
+<li><strong><code>null</code> 键约束</strong>：未提供支持 <code>null</code> 的定制 <code>Comparator</code>（如 <code>Comparator.nullsFirst(...)</code>）时，插入 <code>null</code> 键会触发 <code>NullPointerException</code>。</li>
+</ol>
+<h3 id="IdentityHashMap-与-WeakHashMap-的特殊契约"><a href="#IdentityHashMap-与-WeakHashMap-的特殊契约" class="headerlink" title="IdentityHashMap 与 WeakHashMap 的特殊契约"></a><code>IdentityHashMap</code> 与 <code>WeakHashMap</code> 的特殊契约</h3><ul>
+<li><strong><code>IdentityHashMap</code><strong>：有意违背通用 <code>Map</code> 的 <code>equals()</code> 契约，完全基于</strong>引用地址相等 <code>k1 == k2</code></strong> 与 <code>System.identityHashCode(k)</code> 判定键是否相同；底层不采用拉链法，而是使用线性探测开放寻址数组（<code>Object[] table</code> 交替存放键与值）。主要用于对象图深度拷贝、序列化框架维护“已访问对象实例表”或代理元数据映射，避免两个内容相等的独立对象实例互相覆盖。</li>
+<li><strong><code>WeakHashMap</code><strong>：内部条目 <code>Entry</code> 继承自 <code>WeakReference&lt;Object&gt;</code>，仅对</strong>键（Key）</strong>保持弱引用（值仍是强引用），并关联 <code>ReferenceQueue</code>。当某个键在映射之外不再有任何强引用可达时，GC 会回收该键并将失效条目排入队列，随后在 <code>WeakHashMap</code> 下次读写或调用 <code>size()</code> 时经 <code>expungeStaleEntries()</code> 懒清理。典型陷阱有二：其一，若<strong>值对象内部反向持有了键对象的强引用</strong>，键将永远无法被 GC 回收，造成隐蔽内存泄漏；其二，切勿把字符串字面量或缓存范围内的小整数（<code>-128 ~ 127</code>）作为 <code>WeakHashMap</code> 的键，因为常量池与装箱缓存会永久强引用它们，使条目永不失效。</li>
+</ul>
+<h2 id="现代-Map-家族选型对比"><a href="#现代-Map-家族选型对比" class="headerlink" title="现代 Map 家族选型对比"></a>现代 <code>Map</code> 家族选型对比</h2><table>
+<thead>
+<tr>
+<th>实现类</th>
+<th>底层结构</th>
+<th>遍历顺序</th>
+<th><code>null</code> 键 &#x2F; <code>null</code> 值</th>
+<th>典型复杂度</th>
+<th>线程安全</th>
+<th>核心适用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>HashMap</code></td>
+<td>数组 + 链表 + 红黑树</td>
+<td>无序</td>
+<td>允许 1 个 &#x2F; 允许多个</td>
+<td>均摊 <code>O(1)</code></td>
+<td>否</td>
+<td>通用非并发键值映射（默认首选）</td>
+</tr>
+<tr>
+<td><code>LinkedHashMap</code></td>
+<td><code>HashMap</code> + 全局双向链表</td>
+<td>插入序或访问序</td>
+<td>允许 1 个 &#x2F; 允许多个</td>
+<td>均摊 <code>O(1)</code></td>
+<td>否</td>
+<td>保留录入顺序、单线程 LRU 缓存</td>
+</tr>
+<tr>
+<td><code>TreeMap</code></td>
+<td>红黑树</td>
+<td>键排序（自然序&#x2F;比较器）</td>
+<td>默认拒绝 &#x2F; 允许多个</td>
+<td><code>O(log n)</code></td>
+<td>否</td>
+<td>范围查询、有序输出、前后驱定位</td>
+</tr>
+<tr>
+<td><code>EnumMap</code></td>
+<td>枚举 <code>ordinal</code> 索引数组</td>
+<td>枚举声明顺序</td>
+<td>禁止 &#x2F; 允许多个</td>
+<td><code>O(1)</code> 无哈希</td>
+<td>否</td>
+<td>键为枚举类型，空间与速度最优</td>
+</tr>
+<tr>
+<td><code>IdentityHashMap</code></td>
+<td>线性探测开放寻址数组</td>
+<td>无序</td>
+<td>允许 &#x2F; 允许</td>
+<td>均摊 <code>O(1)</code></td>
+<td>否</td>
+<td>按对象引用身份去重（序列化、拓扑图）</td>
+</tr>
+<tr>
+<td><code>WeakHashMap</code></td>
+<td>哈希表 + 键 <code>WeakReference</code></td>
+<td>无序</td>
+<td>允许 &#x2F; 允许</td>
+<td>均摊 <code>O(1)</code></td>
+<td>否</td>
+<td>随键生命周期自动释放的临时元数据缓存</td>
+</tr>
+<tr>
+<td><code>ConcurrentHashMap</code></td>
+<td><code>Node[]</code> + CAS + 桶头锁 + 红黑树</td>
+<td>弱一致、无序</td>
+<td><strong>均禁止</strong></td>
+<td>均摊 <code>O(1)</code></td>
+<td>是</td>
+<td>高并发读写共享映射</td>
+</tr>
+<tr>
+<td><code>ConcurrentSkipListMap</code></td>
+<td>无锁并发跳表（SkipList）</td>
+<td>键排序</td>
+<td><strong>均禁止</strong></td>
+<td><code>O(log n)</code></td>
+<td>是</td>
+<td>高并发下的有序映射与范围查询</td>
+</tr>
+</tbody></table>
+<p>关于 <code>HashMap</code> 的 2 次幂容量位运算、泊松树化、高低位扩容拆分与并发故障模式，见 <a href="/wiki/java/java-note-29-hashmap/">Java笔记29补充-HashMap底层结构、扩容与并发边界</a>；关于 <code>Hashtable</code> 与 <code>ConcurrentHashMap</code> 的并发实现细节，见 <a href="/wiki/java/java-note-28/">Java笔记28-Hashtable与现代映射实现</a>。</p>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-28/">Java笔记28-Hashtable与现代映射实现</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-15/">Java笔记15-HashSet插入过程源码跟踪</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-15/">Java笔记15-HashSet插入过程源码跟踪</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-29-hashmap/">Java笔记29补充-HashMap底层结构、扩容与并发边界</a></div></section></div>
 
 
 
@@ -132,28 +296,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Map-%E7%9A%84%E6%93%8D%E4%BD%9C%E4%B8%8E%E8%A7%86%E5%9B%BE"><span class="toc-text">Map 的操作与视图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%94%AE%E7%9A%84%E7%A8%B3%E5%AE%9A%E6%80%A7"><span class="toc-text">键的稳定性</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Map-%E5%A5%91%E7%BA%A6%E4%B8%8E-null-%E5%80%BC%E5%88%A4%E5%AE%9A%E8%BE%B9%E7%95%8C"><span class="toc-text">Map&lt;K, V&gt; 契约与 null 值判定边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E5%A4%A7%E9%9B%86%E5%90%88%E8%A7%86%E5%9B%BE%E4%B8%8E%E9%81%8D%E5%8E%86%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94"><span class="toc-text">三大集合视图与遍历性能对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A7%86%E5%9B%BE%E4%B8%8E%E5%8E%9F%E6%98%A0%E5%B0%84%E7%9A%84%E5%8F%8C%E5%90%91%E7%BB%91%E5%AE%9A%E8%A7%84%E5%88%99"><span class="toc-text">视图与原映射的双向绑定规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#entrySet-%E3%80%81forEach-%E4%B8%8E-keySet-%E5%8F%8C%E5%80%8D%E6%9F%A5%E6%89%BE%E5%AF%B9%E6%AF%94"><span class="toc-text">entrySet()、forEach() 与 keySet() 双倍查找对比</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Java-8-%E5%87%BD%E6%95%B0%E5%BC%8F%E5%A4%8D%E5%90%88%E6%93%8D%E4%BD%9C%E4%B8%8E%E9%87%8D%E5%85%A5%E8%BE%B9%E7%95%8C"><span class="toc-text">Java 8+ 函数式复合操作与重入边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#getOrDefault%E3%80%81putIfAbsent%E3%80%81computeIfAbsent-%E4%B8%8E-merge-%E8%AF%AD%E4%B9%89%E5%AF%B9%E7%85%A7"><span class="toc-text">getOrDefault、putIfAbsent、computeIfAbsent 与 merge 语义对照</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%89%E5%BA%8F%E4%B8%8E%E7%89%B9%E5%8C%96-Map-%E5%AE%9E%E7%8E%B0%E5%89%96%E6%9E%90"><span class="toc-text">有序与特化 Map 实现剖析</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#LinkedHashMap-%E4%B8%8E-LRU-%E7%BC%93%E5%AD%98%E5%AE%9E%E7%8E%B0"><span class="toc-text">LinkedHashMap 与 LRU 缓存实现</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#TreeMap-%E7%BA%A2%E9%BB%91%E6%A0%91%E6%8E%92%E5%BA%8F%E4%B8%8E%E6%AF%94%E8%BE%83%E5%99%A8%E4%B8%80%E8%87%B4%E6%80%A7"><span class="toc-text">TreeMap 红黑树排序与比较器一致性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#IdentityHashMap-%E4%B8%8E-WeakHashMap-%E7%9A%84%E7%89%B9%E6%AE%8A%E5%A5%91%E7%BA%A6"><span class="toc-text">IdentityHashMap 与 WeakHashMap 的特殊契约</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%B0%E4%BB%A3-Map-%E5%AE%B6%E6%97%8F%E9%80%89%E5%9E%8B%E5%AF%B9%E6%AF%94"><span class="toc-text">现代 Map 家族选型对比</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -775,144 +937,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

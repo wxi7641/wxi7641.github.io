@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记41-MavenWeb工程 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Maven 管理工程目录、依赖解析、类路径资源、测试和打包。接入 MyBatis、Servlet、日志与测试框架后，这些构建问题会集中体现在 pom.xml 中。  pom.xml 的工程信息最基础的项目信息通常都写在 pom.xml 里： 123456&lt;modelVersion&gt;4.0.0&lt;&#x2F;modelVersion&gt;&lt;groupId&gt;java.com&lt;">
+    <meta name="description" content="Maven Web 工程参考手册与构建机制解析：GAV 坐标与标准 WAR 目录、三大生命周期阶段、六种依赖范围全表、传递依赖仲裁与冲突排查，以及 settings.xml 镜像与可复现构建治理。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记41-MavenWeb工程">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-41/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Maven 管理工程目录、依赖解析、类路径资源、测试和打包。接入 MyBatis、Servlet、日志与测试框架后，这些构建问题会集中体现在 pom.xml 中。  pom.xml 的工程信息最基础的项目信息通常都写在 pom.xml 里： 123456&lt;modelVersion&gt;4.0.0&lt;&#x2F;modelVersion&gt;&lt;groupId&gt;java.com&lt;">
+<meta property="og:description" content="Maven Web 工程参考手册与构建机制解析：GAV 坐标与标准 WAR 目录、三大生命周期阶段、六种依赖范围全表、传递依赖仲裁与冲突排查，以及 settings.xml 镜像与可复现构建治理。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-07-08T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-07-08T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="Maven">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="JavaWeb">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-41/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记41-MavenWeb工程","description":"Maven 管理工程目录、依赖解析、类路径资源、测试和打包。接入 MyBatis、Servlet、日志与测试框架后，这些构建问题会集中体现在 pom.xml 中。\n\npom.xml 的工程信息最基础的项目信息通常都写在 pom.xml 里：\n123456&lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;&lt;groupId&gt;java.com&...","url":"https://wxi7641.github.io/wiki/java/java-note-41/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-41/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记41-MavenWeb工程","description":"Maven Web 工程参考手册与构建机制解析：GAV 坐标与标准 WAR 目录、三大生命周期阶段、六种依赖范围全表、传递依赖仲裁与冲突排查，以及 settings.xml 镜像与可复现构建治理。","url":"https://wxi7641.github.io/wiki/java/java-note-41/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link active" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link active" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-08">2024-07-08</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-08T00:00:00.000Z">2024-07-08</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,215 +103,214 @@
     
   </div>
   </div>
-<article class="md-text content"><p>Maven 管理工程目录、依赖解析、类路径资源、测试和打包。接入 MyBatis、Servlet、日志与测试框架后，这些构建问题会集中体现在 <code>pom.xml</code> 中。</p>
-<hr>
-<h2 id="pom-xml-的工程信息"><a href="#pom-xml-的工程信息" class="headerlink" title="pom.xml 的工程信息"></a><code>pom.xml</code> 的工程信息</h2><p>最基础的项目信息通常都写在 <code>pom.xml</code> 里：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">modelVersion</span>&gt;</span>4.0.0<span class="tag">&lt;/<span class="name">modelVersion</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">groupId</span>&gt;</span>java.com<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>MavenDemo<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">packaging</span>&gt;</span>war<span class="tag">&lt;/<span class="name">packaging</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">version</span>&gt;</span>1.0-SNAPSHOT<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">name</span>&gt;</span>MavenDemo Maven Webapp<span class="tag">&lt;/<span class="name">name</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>Maven 通过约定的工程目录、基于坐标的依赖解析、可组合的构建生命周期以及插件体系，统一管理 Java Web 项目的编译、类路径资源装配、单元测试与 WAR 打包部署。</p>
+<h2 id="POM-坐标（GAV）与打包类型"><a href="#POM-坐标（GAV）与打包类型" class="headerlink" title="POM 坐标（GAV）与打包类型"></a>POM 坐标（GAV）与打包类型</h2><p>每个 Maven 构件在仓库中的唯一身份由 <code>groupId</code>、<code>artifactId</code>、<code>version</code>（合称 <strong>GAV</strong>）决定，并可辅以 <code>packaging</code> 与 <code>classifier</code>：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">project</span> <span class="attr">xmlns</span>=<span class="string">&quot;http://maven.apache.org/POM/4.0.0&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">xmlns:xsi</span>=<span class="string">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">xsi:schemaLocation</span>=<span class="string">&quot;http://maven.apache.org/POM/4.0.0</span></span></span><br><span class="line"><span class="string"><span class="tag">                             https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">modelVersion</span>&gt;</span>4.0.0<span class="tag">&lt;/<span class="name">modelVersion</span>&gt;</span></span><br><span class="line"></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>com.example<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>brand-webapp<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.0.0-SNAPSHOT<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">packaging</span>&gt;</span>war<span class="tag">&lt;/<span class="name">packaging</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">project</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>这些字段共同描述构件身份和打包类型：</p>
 <table>
 <thead>
 <tr>
-<th>标签</th>
-<th>作用</th>
+<th>坐标元素</th>
+<th>约束与仓库映射语义</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>groupId</code></td>
-<td>项目所属组织或公司标识</td>
+<td>组织或项目域名反写（如 <code>com.example</code>），映射到仓库目录路径 <code>com/example/</code></td>
 </tr>
 <tr>
 <td><code>artifactId</code></td>
-<td>当前模块或项目名称</td>
+<td>当前模块唯一名称（如 <code>brand-webapp</code>）</td>
 </tr>
 <tr>
 <td><code>version</code></td>
-<td>当前版本</td>
+<td>版本号；带 <code>-SNAPSHOT</code> 后缀代表开发中快照，Maven 按策略定期检查远端更新；正式发布版本（Release）一旦入库不可原地覆盖</td>
 </tr>
 <tr>
 <td><code>packaging</code></td>
-<td>打包方式，如 <code>jar</code>、<code>war</code></td>
+<td>产物类型：<code>jar</code>（默认类库或 Spring Boot 可执行包）、<code>war</code>（传统 Servlet 容器部署包）、<code>pom</code>（父工程或聚合模块）</td>
+</tr>
+<tr>
+<td><code>classifier</code></td>
+<td>附属构件区分符（如 <code>sources</code>、<code>javadoc</code>、<code>linux-x86_64</code>）</td>
 </tr>
 </tbody></table>
-<p>这里的 <code>packaging</code> 是 <code>war</code>，这就说明整个工程是按 Web 应用来组织的，而不是普通的命令行 Java 程序。</p>
-<h2 id="Maven-坐标"><a href="#Maven-坐标" class="headerlink" title="Maven 坐标"></a>Maven 坐标</h2><p><code>groupId</code>、<code>artifactId</code>、<code>version</code> 合在一起，才构成一个依赖坐标。Maven 仓库里不是按文件名随便找 jar，而是按这三个信息定位构件。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">groupId -&gt; 组织或包域名</span><br><span class="line">artifactId -&gt; 项目或模块名</span><br><span class="line">version -&gt; 具体版本</span><br></pre></td></tr></table></figure>
-
-<p>不同版本对应不同坐标。Maven 根据坐标解析直接依赖和传递依赖，并构造项目的依赖树。</p>
-<h2 id="标准目录与类路径"><a href="#标准目录与类路径" class="headerlink" title="标准目录与类路径"></a>标准目录与类路径</h2><p>传统 Maven Web 工程通常包含以下目录：</p>
+<p>构件在本地仓库 <code>~/.m2/repository</code> 中的确定性路径为：<code>&lt;groupId 路径&gt;/&lt;artifactId&gt;/&lt;version&gt;/&lt;artifactId&gt;-&lt;version&gt;.&lt;packaging&gt;</code>。</p>
+<h2 id="标准-Maven-Web-目录与类路径装配"><a href="#标准-Maven-Web-目录与类路径装配" class="headerlink" title="标准 Maven Web 目录与类路径装配"></a>标准 Maven Web 目录与类路径装配</h2><p>Maven 按“约定优于配置”划分源码、类路径资源、Web 根目录与输出产物：</p>
 <table>
 <thead>
 <tr>
 <th>目录</th>
-<th>用途</th>
+<th>职责与构建后去向</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>src/main/java</code></td>
-<td>放正式 Java 源码</td>
+<td>生产 Java 源码，编译至 <code>target/classes/</code>，打包进 WAR 的 <code>WEB-INF/classes/</code></td>
 </tr>
 <tr>
 <td><code>src/main/resources</code></td>
-<td>放配置文件、映射文件等类路径资源</td>
+<td>生产配置文件（<code>db.properties</code>、<code>mybatis-config.xml</code>、<code>mapper/*.xml</code>），原样复制至 <code>target/classes/</code>，进入运行时类路径</td>
 </tr>
 <tr>
 <td><code>src/main/webapp</code></td>
-<td>放 JSP、静态资源、<code>WEB-INF</code></td>
+<td>Web 根目录（静态资源 <code>static/</code>、JSP 页面、<code>WEB-INF/web.xml</code>），直接映射为 WAR 包根结构</td>
 </tr>
 <tr>
 <td><code>src/test/java</code></td>
-<td>放测试代码</td>
+<td>单元测试源码，编译至 <code>target/test-classes/</code>，<strong>不会打入最终 WAR&#x2F;JAR</strong></td>
 </tr>
 <tr>
-<td><code>target</code></td>
-<td>构建输出目录</td>
+<td><code>src/test/resources</code></td>
+<td>测试专用配置，仅在测试类路径生效，可覆盖主配置便于隔离测试库</td>
+</tr>
+<tr>
+<td><code>target/</code></td>
+<td>全部构建产物目录（<code>classes/</code>、<code>test-classes/</code>、<code>brand-webapp-1.0.0-SNAPSHOT.war</code>），纳入 <code>.gitignore</code></td>
 </tr>
 </tbody></table>
-<p>例如，Java 类、类路径资源、Web 资源和测试分别位于对应目录：</p>
-<ul>
-<li><code>Brand.java</code>、<code>MyBatisUtil.java</code> 放在 <code>src/main/java</code></li>
-<li><code>mybatis.xml</code>、<code>mapper/BrandMapper.xml</code> 放在 <code>src/main/resources</code></li>
-<li><code>index.jsp</code>、<code>WEB-INF/web.xml</code> 放在 <code>src/main/webapp</code></li>
-<li><code>MybatisTest.java</code> 放在 <code>src/test/java</code></li>
-</ul>
-<p><code>src/main/resources</code> 的内容会复制到运行时类路径，因此可以按资源名读取：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">String</span> <span class="variable">resource</span> <span class="operator">=</span> <span class="string">&quot;mybatis.xml&quot;</span>;</span><br><span class="line"><span class="type">InputStream</span> <span class="variable">inputStream</span> <span class="operator">=</span> Resources.getResourceAsStream(resource);</span><br></pre></td></tr></table></figure>
+<p>打包成 WAR 后，运行时读取 <code>Resources.getResourceAsStream(&quot;mybatis-config.xml&quot;)</code> 或 <code>ClassLoader.getResourceAsStream(&quot;db.properties&quot;)</code> 时，查找基准即为 <code>WEB-INF/classes/</code>（对应开发态的 <code>target/classes/</code>）。若误把 Mapper XML 放进 <code>src/main/java</code> 下而未在 <code>&lt;build&gt;&lt;resources&gt;</code> 中额外声明，Maven 默认不会将其复制进 <code>target/classes</code>，运行时就会报 <code>Resource not found</code>。</p>
+<h3 id="传统-web-xml-的-Servlet-版本陷阱"><a href="#传统-web-xml-的-Servlet-版本陷阱" class="headerlink" title="传统 web.xml 的 Servlet 版本陷阱"></a>传统 <code>web.xml</code> 的 Servlet 版本陷阱</h3><p>使用旧版 <code>maven-archetype-webapp</code> 生成工程时，模板默认写入的是非常陈旧的 <strong>Servlet 2.3 DTD</strong>：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!-- 过时模板：Servlet 2.3 默认禁用 JSP EL 表达式（isELIgnored=true） --&gt;</span></span><br><span class="line"><span class="meta">&lt;!DOCTYPE <span class="keyword">web-app</span> <span class="keyword">PUBLIC</span></span></span><br><span class="line"><span class="meta">  <span class="string">&quot;-//Sun Microsystems, Inc.//DTD Web Application 2.3//EN&quot;</span></span></span><br><span class="line"><span class="meta">  <span class="string">&quot;http://java.sun.com/dtd/web-app_2_3.dtd&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>原因就在于 <code>mybatis.xml</code> 被放进了 <code>src/main/resources</code>，构建后会自动进入类路径。</p>
-<h2 id="依赖管理"><a href="#依赖管理" class="headerlink" title="依赖管理"></a>依赖管理</h2><p>只看这一段依赖，就已经能看出工程的技术栈了：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.mybatis<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>mybatis<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>3.5.5<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>mysql<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>mysql-connector-java<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>8.0.31<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>javax.servlet<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>javax.servlet-api<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>3.1.0<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">scope</span>&gt;</span>provided<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<p>在 Servlet 2.3 声明下，JSP 中的 <code>$&#123;pageContext.request.contextPath&#125;</code> 会被当作普通纯文本原样输出而不求值。新建传统 WAR 工程应直接替换为对应容器的 XSD 声明（例如 Tomcat 9 使用 Servlet 4.0，Tomcat 10+ 使用 Jakarta Servlet 5.0&#x2F;6.0）：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?xml version=<span class="string">&quot;1.0&quot;</span> encoding=<span class="string">&quot;UTF-8&quot;</span>?&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">web-app</span> <span class="attr">xmlns</span>=<span class="string">&quot;http://xmlns.jcp.org/xml/ns/javaee&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">xmlns:xsi</span>=<span class="string">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">xsi:schemaLocation</span>=<span class="string">&quot;http://xmlns.jcp.org/xml/ns/javaee</span></span></span><br><span class="line"><span class="string"><span class="tag">                             http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">version</span>=<span class="string">&quot;4.0&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">display-name</span>&gt;</span>brand-webapp<span class="tag">&lt;/<span class="name">display-name</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">web-app</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p>从这几段依赖就能直接读出：</p>
-<ul>
-<li>用 <code>mybatis</code> 做持久层</li>
-<li>用 <code>mysql-connector-java</code> 连接 MySQL</li>
-<li>用 <code>javax.servlet-api</code> 支撑 Web 层</li>
-</ul>
-<p><code>scope</code> 控制依赖参与哪些构建阶段：</p>
+<h2 id="三大构建生命周期与核心阶段"><a href="#三大构建生命周期与核心阶段" class="headerlink" title="三大构建生命周期与核心阶段"></a>三大构建生命周期与核心阶段</h2><p>Maven 定义了三条<strong>彼此独立</strong>的生命周期，同一生命周期内的阶段按固定顺序累积执行，执行靠后阶段时会自动依次触发前置全部阶段：</p>
 <table>
 <thead>
 <tr>
-<th>依赖范围</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>默认 <code>compile</code></td>
-<td>编译、测试、运行都参与</td>
-</tr>
-<tr>
-<td><code>test</code></td>
-<td>只在测试阶段可用</td>
-</tr>
-<tr>
-<td><code>provided</code></td>
-<td>编译时需要，但运行时由外部容器提供</td>
-</tr>
-</tbody></table>
-<p><code>servlet-api</code> 通常使用 <code>provided</code>，因为外部 Tomcat 等容器在运行时提供 Servlet API。若使用嵌入式容器，依赖组织方式由对应框架插件和打包方式决定。</p>
-<h2 id="构建生命周期"><a href="#构建生命周期" class="headerlink" title="构建生命周期"></a>构建生命周期</h2><p>Maven 常见命令背后是一条生命周期：</p>
-<table>
-<thead>
-<tr>
-<th>阶段</th>
+<th>生命周期</th>
+<th>阶段顺序</th>
 <th>作用</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>compile</code></td>
-<td>编译正式源码</td>
+<td><code>clean</code></td>
+<td><code>pre-clean</code> -&gt; <code>clean</code> -&gt; <code>post-clean</code></td>
+<td>清理 <code>target/</code> 构建输出目录</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td><code>validate</code> -&gt; <code>compile</code> -&gt; <code>test</code> -&gt; <code>package</code> -&gt; <code>verify</code> -&gt; <code>install</code> -&gt; <code>deploy</code></td>
+<td>完成校验、编译、测试、打包、集成验证及入库发布</td>
+</tr>
+<tr>
+<td><code>site</code></td>
+<td><code>pre-site</code> -&gt; <code>site</code> -&gt; <code>post-site</code> -&gt; <code>site-deploy</code></td>
+<td>生成项目文档与质量报告站点</td>
+</tr>
+</tbody></table>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">mvn clean package 执行轨迹：</span><br><span class="line">  [clean 生命周期]   pre-clean ──► clean (清空 target/)</span><br><span class="line">  [default 生命周期] validate ──► compile ──► test ──► package (产出 .war)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>阶段（Phase）与插件目标（Goal）的关系</strong>：生命周期阶段本身只是抽象插槽，实际工作由绑定到该阶段的插件目标完成（例如 <code>compile</code> 阶段绑定 <code>maven-compiler-plugin:compile</code>，<code>package</code> 在 <code>war</code> 工程中绑定 <code>maven-war-plugin:war</code>）。</li>
+<li><strong><code>install</code> 与 <code>deploy</code> 的区别</strong>：<code>mvn install</code> 仅将构件安装到本机 <code>~/.m2/repository</code> 供本机多模块引用；<code>mvn deploy</code> 才会将构件上传至团队私有仓库（Nexus &#x2F; Artifactory）供他人或 CI 拉取。</li>
+</ul>
+<h2 id="六种依赖范围（scope）完整对照"><a href="#六种依赖范围（scope）完整对照" class="headerlink" title="六种依赖范围（scope）完整对照"></a>六种依赖范围（<code>scope</code>）完整对照</h2><p><code>&lt;scope&gt;</code> 精确控制依赖参与哪些阶段的类路径、是否打入 <code>WEB-INF/lib</code> 以及是否向下游传递：</p>
+<table>
+<thead>
+<tr>
+<th><code>scope</code></th>
+<th>编译类路径</th>
+<th>测试类路径</th>
+<th>运行 &#x2F; 打入 WAR</th>
+<th>向下传递</th>
+<th>典型依赖示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>compile</code>（默认）</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td><code>org.mybatis:mybatis</code>、业务公共工具库</td>
+</tr>
+<tr>
+<td><code>provided</code></td>
+<td>是</td>
+<td>是</td>
+<td><strong>否</strong>（由外部容器或编译器提供）</td>
+<td>否</td>
+<td><code>javax.servlet:javax.servlet-api</code>、<code>jakarta.servlet:jakarta.servlet-api</code></td>
+</tr>
+<tr>
+<td><code>runtime</code></td>
+<td>否</td>
+<td>是</td>
+<td>是</td>
+<td>是</td>
+<td><code>com.mysql:mysql-connector-j</code>（编码只面向 <code>java.sql</code> 接口，运行时由 SPI 加载实现）</td>
 </tr>
 <tr>
 <td><code>test</code></td>
-<td>执行测试</td>
+<td>否</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+<td><code>org.junit.jupiter:junit-jupiter</code>、<code>org.mockito:mockito-core</code></td>
 </tr>
 <tr>
-<td><code>package</code></td>
-<td>打包成 <code>jar</code> 或 <code>war</code></td>
+<td><code>system</code></td>
+<td>是</td>
+<td>是</td>
+<td>否（需配合 <code>&lt;systemPath&gt;</code>）</td>
+<td>否</td>
+<td><strong>已废弃&#x2F;不推荐</strong>：硬编码本机绝对路径会彻底破坏跨机器可复现构建</td>
 </tr>
 <tr>
-<td><code>install</code></td>
-<td>安装到本地仓库</td>
+<td><code>import</code></td>
+<td>仅用于 <code>&lt;dependencyManagement&gt;</code></td>
+<td>—</td>
+<td>—</td>
+<td>导入目标 POM 的版本清单</td>
+<td>导入 <code>spring-boot-dependencies</code> 等 BOM（Bill of Materials），<code>type</code> 须为 <code>pom</code></td>
 </tr>
 </tbody></table>
-<p>这意味着执行靠后的阶段时，前面的阶段通常也会被带着执行。例如执行 <code>package</code>，通常会先完成编译和测试，再生成最终包。</p>
-<h2 id="从-pom-xml-识别工程能力"><a href="#从-pom-xml-识别工程能力" class="headerlink" title="从 pom.xml 识别工程能力"></a>从 <code>pom.xml</code> 识别工程能力</h2><p>继续往下看依赖，会发现这份配置已经远不只是“跑一个 Java 程序”：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>jstl<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>jstl<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.2<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.projectlombok<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>lombok<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.18.20<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>junit<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>junit<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>4.12<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">scope</span>&gt;</span>test<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这说明工程已经同时考虑到了：</p>
+<p>关于依赖声明的三条实用规范：</p>
 <ul>
-<li>JSP 页面标签库</li>
-<li>实体类简化</li>
-<li>单元测试</li>
-<li>数据库访问</li>
-<li>Web 容器部署</li>
+<li>Servlet API 必须设为 <code>provided</code>，若错设为 <code>compile</code> 打入 <code>WEB-INF/lib</code>，运行时会与 Tomcat 自带的 Servlet API 发生类加载冲突。</li>
+<li>MySQL 官方驱动在 8.0.31+ 后已将坐标由 <code>mysql:mysql-connector-java</code> 迁移至 <code>com.mysql:mysql-connector-j</code>，升级时避免新旧两个坐标同时出现在依赖树中。</li>
+<li><code>lombok</code> 仅在编译期参与注解处理生成字节码，通常配置 <code>&lt;optional&gt;true&lt;/optional&gt;</code> 或 <code>&lt;scope&gt;provided&lt;/scope&gt;</code>，防止将其传播给依赖当前模块的下游项目。</li>
 </ul>
-<p>这些依赖分别提供标签库、代码生成、测试、数据库访问和 Servlet API；Maven 同时负责它们的作用域与版本解析。</p>
-<h2 id="resources-与类路径资源"><a href="#resources-与类路径资源" class="headerlink" title="resources 与类路径资源"></a><code>resources</code> 与类路径资源</h2><p>类路径配置应放在 <code>src/main/resources</code>，Web 根目录资源应放在 <code>src/main/webapp</code>。</p>
-<p>MyBatis 配置文件本身就说明了 <code>resources</code> 目录的重要性：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">configuration</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">settings</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">setting</span> <span class="attr">name</span>=<span class="string">&quot;mapUnderscoreToCamelCase&quot;</span> <span class="attr">value</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">settings</span>&gt;</span></span><br><span class="line"></span><br><span class="line">  <span class="tag">&lt;<span class="name">typeAliases</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">package</span> <span class="attr">name</span>=<span class="string">&quot;com.java.pojo&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">typeAliases</span>&gt;</span></span><br><span class="line"></span><br><span class="line">  <span class="tag">&lt;<span class="name">mappers</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">mapper</span> <span class="attr">resource</span>=<span class="string">&quot;mapper/BrandMapper.xml&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">mappers</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">configuration</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这里涉及两层资源：</p>
+<h2 id="传递依赖仲裁与冲突治理"><a href="#传递依赖仲裁与冲突治理" class="headerlink" title="传递依赖仲裁与冲突治理"></a>传递依赖仲裁与冲突治理</h2><p>Maven 会递归解析所有直接依赖所引入的传递依赖，当同一 <code>groupId:artifactId</code> 在依赖图中出现多个版本时，Maven <strong>不会把两个版本的 JAR 同时放入类路径</strong>，而是严格按两条内置仲裁规则保留唯一版本：</p>
 <ol>
-<li><code>mybatis.xml</code> 自己作为类路径资源被加载</li>
-<li><code>mybatis.xml</code> 再继续去加载 <code>mapper/BrandMapper.xml</code></li>
+<li><strong>最短路径优先（Nearest Definition Wins）</strong>：在依赖树中距离当前项目跳数最少的声明胜出。</li>
+<li><strong>第一声明优先（First Declaration Wins）</strong>：当两个版本路径长度完全相同时，在当前 <code>pom.xml</code> <code>&lt;dependencies&gt;</code> 中排在前面的直接依赖胜出。</li>
 </ol>
-<p>如果这些文件不在 <code>resources</code> 下，就很容易出现“运行时找不到配置”的问题。</p>
-<h2 id="测试代码目录"><a href="#测试代码目录" class="headerlink" title="测试代码目录"></a>测试代码目录</h2><p>测试代码放在 <code>src/test/java</code> 下：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">SqlSession</span> <span class="variable">sqlSession</span> <span class="operator">=</span> MyBatisUtil.getSqlSession();</span><br><span class="line"><span class="type">Brand</span> <span class="variable">brand</span> <span class="operator">=</span> sqlSession.selectOne(<span class="string">&quot;brand.selectById&quot;</span>, <span class="number">1</span>);</span><br><span class="line">System.out.println(brand);</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">规则 1（最短路径优先）：</span><br><span class="line">  MyApp ──► A ──► B ──► slf4j-api:1.7.36   (深度 3)</span><br><span class="line">  MyApp ──► C ──► slf4j-api:2.0.12         (深度 2)  ◄── 胜出！最终类路径仅保留 2.0.12</span><br><span class="line"></span><br><span class="line">规则 2（路径等长，声明顺序优先）：</span><br><span class="line">  MyApp ──► A (声明在第 1 位) ──► guava:31.1-jre  (深度 2)  ◄── 胜出！</span><br><span class="line">  MyApp ──► B (声明在第 2 位) ──► guava:33.0-jre  (深度 2)</span><br></pre></td></tr></table></figure>
 
-<p>把测试放在单独目录的好处很实际：</p>
-<ul>
-<li>不会混进正式打包产物</li>
-<li>测试依赖只在测试阶段参与</li>
-<li>代码职责更清楚</li>
-</ul>
-<p>JUnit 通常使用 <code>test</code> 作用域，避免进入主程序的运行时依赖。</p>
-<h2 id="target-构建产物"><a href="#target-构建产物" class="headerlink" title="target 构建产物"></a><code>target</code> 构建产物</h2><p>Maven 构建后，<code>target</code> 目录里已经可以看到这些内容：</p>
-<ul>
-<li><code>classes</code></li>
-<li><code>test-classes</code></li>
-<li>打包后的资源</li>
-</ul>
-<p>这说明 Maven 做的不只是下载依赖，还包括：</p>
-<ol>
-<li>编译源码</li>
-<li>复制资源文件</li>
-<li>区分正式类和测试类</li>
-<li>准备最终可打包内容</li>
+<p>若仲裁选中的版本过低（缺少新方法）或存在二方包不兼容，运行期会抛出 <code>NoSuchMethodError</code>、<code>ClassNotFoundException</code> 或 <code>LinkageError</code>；若是不同坐标承载了相同接口的多种实现（例如同时存在 <code>slf4j-reload4j</code> 与 <code>logback-classic</code>），则会出现多日志实现绑定冲突。</p>
+<h3 id="冲突排查与解决手段"><a href="#冲突排查与解决手段" class="headerlink" title="冲突排查与解决手段"></a>冲突排查与解决手段</h3><ol>
+<li><strong>导出完整冲突树</strong>：使用 <code>-Dverbose</code> 查看被仲裁丢弃的节点（<code>omitted for conflict with ...</code>）：</li>
 </ol>
-<p>例如 <code>src/main/resources/mapper/BrandMapper.xml</code> 最终会出现在：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">target/classes/mapper/BrandMapper.xml</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mvn dependency:tree -Dverbose -Dincludes=org.slf4j</span><br></pre></td></tr></table></figure>
 
-<p>运行时从 <code>target/classes</code> 读取这些资源，因此资源路径相对于 <code>src/main/resources</code> 根目录书写。</p>
-<h2 id="传统-Web-工程的-web-xml"><a href="#传统-Web-工程的-web-xml" class="headerlink" title="传统 Web 工程的 web.xml"></a>传统 Web 工程的 <code>web.xml</code></h2><p><code>src/main/webapp/WEB-INF/web.xml</code> 在这类工程里依然很常见：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;!DOCTYPE <span class="keyword">web-app</span> <span class="keyword">PUBLIC</span></span></span><br><span class="line"><span class="meta"><span class="string">&quot;-//Sun Microsystems, Inc.//DTD Web Application 2.3//EN&quot;</span></span></span><br><span class="line"><span class="meta"><span class="string">&quot;http://java.sun.com/dtd/web-app_2_3.dtd&quot;</span> &gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">web-app</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">display-name</span>&gt;</span>Archetype Created Web Application<span class="tag">&lt;/<span class="name">display-name</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">web-app</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<ol start="2">
+<li><strong>使用 <code>&lt;exclusions&gt;</code> 精准排除多余传递依赖</strong>（例如排除冲突日志实现或旧版传递库）：</li>
+</ol>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>com.example<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>legacy-sdk<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">version</span>&gt;</span>1.4.0<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">exclusions</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">exclusion</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>commons-logging<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>commons-logging<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">exclusion</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">exclusions</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
 
-<p><code>web.xml</code> 描述 Servlet、Filter、Listener 等 Web 组件。Servlet 3.0+ 可以使用注解或程序化配置替代其中一部分声明，但是否需要部署描述符取决于应用和容器版本。</p>
-<p>Spring MVC 与 Spring Boot 的工程组织方式有所变化，但 <code>webapp</code>、<code>WEB-INF</code> 和 <code>war</code> 仍是理解传统容器部署结构的基础。</p>
-<h2 id="工程配置习惯"><a href="#工程配置习惯" class="headerlink" title="工程配置习惯"></a>工程配置习惯</h2><p>例如这份依赖里同时出现了：</p>
+<ol start="3">
+<li><strong>使用 <code>&lt;dependencyManagement&gt;</code> 集中锁定版本</strong>：在父 POM 或当前 POM 的 <code>&lt;dependencyManagement&gt;</code> 中声明版本号（或 <code>scope=import</code> 引入 BOM），可<strong>覆盖传递依赖的版本选择</strong>，且仅起到版本约束作用——不会自动把该包加入实际依赖列表，子模块仍需按需在 <code>&lt;dependencies&gt;</code> 中声明坐标（无需再写 <code>&lt;version&gt;</code>）。</li>
+</ol>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependencyManagement</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.junit<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>junit-bom<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">version</span>&gt;</span>5.10.2<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">type</span>&gt;</span>pom<span class="tag">&lt;/<span class="name">type</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">scope</span>&gt;</span>import<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>com.google.guava<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>guava<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">version</span>&gt;</span>33.2.1-jre<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependencyManagement</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<ol start="4">
+<li><strong>CI 阶段自动门禁</strong>：在 <code>&lt;build&gt;&lt;plugins&gt;</code> 中引入 <code>maven-enforcer-plugin</code> 并启用 <code>dependencyConvergence</code> 或 <code>banDuplicateClasses</code> 规则，可在打包阶段提前阻断隐蔽的依赖分叉。</li>
+</ol>
+<h2 id="仓库层级、settings-xml-与可复现构建"><a href="#仓库层级、settings-xml-与可复现构建" class="headerlink" title="仓库层级、settings.xml 与可复现构建"></a>仓库层级、<code>settings.xml</code> 与可复现构建</h2><p>Maven 解析依赖的查找顺序为：<strong>本地仓库（<code>~/.m2/repository</code>） -&gt; <code>settings.xml</code> 镜像 &#x2F; 私服（Nexus&#x2F;Artifactory） -&gt; Maven Central</strong>。配置 <code>~/.m2/settings.xml</code> 与 <code>pom.xml</code> 时需守住四项工程卫生原则：</p>
 <ul>
-<li><code>junit 4.12</code></li>
-<li><code>junit 4.11</code></li>
+<li>**慎用 <code>&lt;mirrorOf&gt;*&lt;/mirrorOf&gt;</code>**：将镜像匹配符写为 <code>*</code> 会把所有远端仓库请求（包括项目内配置的私有 Nexus 仓库）强行重定向到公共镜像，导致内部二方包全部解析失败。若仅加速公网中央仓库，应写为 <code>&lt;mirrorOf&gt;central&lt;/mirrorOf&gt;</code> 或 <code>&lt;mirrorOf&gt;external:*,!my-private-repo&lt;/mirrorOf&gt;</code>。</li>
+<li><strong>凭据与代码彻底隔离</strong>：私服认证账号密码写入本机 <code>~/.m2/settings.xml</code> 的 <code>&lt;servers&gt;&lt;server&gt;&lt;id&gt;...&lt;/id&gt;&lt;/server&gt;&lt;/servers&gt;</code>（并通过 <code>mvn --encrypt-password</code> 加密），绝不可将用户名、密码或个人环境路径写入提交进 Git 的 <code>pom.xml</code>。</li>
+<li><strong>显式锁定编译目标版本与源码编码</strong>：未指定 JDK 目标版本时，旧版 <code>maven-compiler-plugin</code> 默认以极低版本编译，源码编码也会退回操作系统默认编码（Windows 下为 GBK 导致中文注释乱码）。应在 <code>pom.xml</code> 中显式声明：</li>
 </ul>
-<p>日志相关依赖也同时出现了多种实现。</p>
-<p>同一依赖出现多个版本或同时引入多套日志实现时，需要检查最终依赖树。</p>
-<p>做项目时，通常还要继续关注：</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">properties</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">project.build.sourceEncoding</span>&gt;</span>UTF-8<span class="tag">&lt;/<span class="name">project.build.sourceEncoding</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">maven.compiler.release</span>&gt;</span>17<span class="tag">&lt;/<span class="name">maven.compiler.release</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">properties</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">build</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">plugins</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">plugin</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.maven.plugins<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>maven-compiler-plugin<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">version</span>&gt;</span>3.13.0<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">plugin</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">plugin</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.apache.maven.plugins<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>maven-war-plugin<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">      <span class="tag">&lt;<span class="name">version</span>&gt;</span>3.4.0<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">plugin</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">plugins</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">build</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
 <ul>
-<li>是否有重复依赖</li>
-<li>是否存在版本冲突</li>
-<li>是否混用了多套日志实现</li>
-<li>依赖范围是否写得准确</li>
-<li>传递依赖是否引入了不需要的包</li>
+<li><strong>锁定插件版本并固定 Maven Wrapper（<code>mvnw</code>）</strong>：为构建插件显式指定版本号，避免不同开发机或 CI 节点因拉取不同版本插件而产出不一致的构建结果。</li>
 </ul>
-<p>可以使用 <code>mvn dependency:tree</code> 查看版本仲裁和传递依赖，并通过 <code>dependencyManagement</code> 统一多模块版本。</p>
-<h2 id="构建边界"><a href="#构建边界" class="headerlink" title="构建边界"></a>构建边界</h2><ul>
-<li>引入框架坐标靠 <code>pom.xml</code></li>
-<li>配置文件进入类路径靠标准目录</li>
-<li>Web 项目部署靠 <code>war</code> 结构</li>
-<li>测试类与正式类分离靠标准目录约定</li>
-</ul>
-<p>构建插件版本、编译目标版本和依赖版本同样属于可复现构建的一部分，应在 <code>pom.xml</code> 或父 POM 中显式管理。</p>
 </article>
 <div class="article-footer">
 
@@ -325,28 +326,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#pom-xml-%E7%9A%84%E5%B7%A5%E7%A8%8B%E4%BF%A1%E6%81%AF"><span class="toc-text">pom.xml 的工程信息</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Maven-%E5%9D%90%E6%A0%87"><span class="toc-text">Maven 坐标</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E7%9B%AE%E5%BD%95%E4%B8%8E%E7%B1%BB%E8%B7%AF%E5%BE%84"><span class="toc-text">标准目录与类路径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%9D%E8%B5%96%E7%AE%A1%E7%90%86"><span class="toc-text">依赖管理</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">构建生命周期</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-pom-xml-%E8%AF%86%E5%88%AB%E5%B7%A5%E7%A8%8B%E8%83%BD%E5%8A%9B"><span class="toc-text">从 pom.xml 识别工程能力</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#resources-%E4%B8%8E%E7%B1%BB%E8%B7%AF%E5%BE%84%E8%B5%84%E6%BA%90"><span class="toc-text">resources 与类路径资源</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%8B%E8%AF%95%E4%BB%A3%E7%A0%81%E7%9B%AE%E5%BD%95"><span class="toc-text">测试代码目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#target-%E6%9E%84%E5%BB%BA%E4%BA%A7%E7%89%A9"><span class="toc-text">target 构建产物</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%A0%E7%BB%9F-Web-%E5%B7%A5%E7%A8%8B%E7%9A%84-web-xml"><span class="toc-text">传统 Web 工程的 web.xml</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E7%A8%8B%E9%85%8D%E7%BD%AE%E4%B9%A0%E6%83%AF"><span class="toc-text">工程配置习惯</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9E%84%E5%BB%BA%E8%BE%B9%E7%95%8C"><span class="toc-text">构建边界</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#POM-%E5%9D%90%E6%A0%87%EF%BC%88GAV%EF%BC%89%E4%B8%8E%E6%89%93%E5%8C%85%E7%B1%BB%E5%9E%8B"><span class="toc-text">POM 坐标（GAV）与打包类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86-Maven-Web-%E7%9B%AE%E5%BD%95%E4%B8%8E%E7%B1%BB%E8%B7%AF%E5%BE%84%E8%A3%85%E9%85%8D"><span class="toc-text">标准 Maven Web 目录与类路径装配</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BC%A0%E7%BB%9F-web-xml-%E7%9A%84-Servlet-%E7%89%88%E6%9C%AC%E9%99%B7%E9%98%B1"><span class="toc-text">传统 web.xml 的 Servlet 版本陷阱</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E5%A4%A7%E6%9E%84%E5%BB%BA%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E6%A0%B8%E5%BF%83%E9%98%B6%E6%AE%B5"><span class="toc-text">三大构建生命周期与核心阶段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E7%A7%8D%E4%BE%9D%E8%B5%96%E8%8C%83%E5%9B%B4%EF%BC%88scope%EF%BC%89%E5%AE%8C%E6%95%B4%E5%AF%B9%E7%85%A7"><span class="toc-text">六种依赖范围（scope）完整对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%A0%E9%80%92%E4%BE%9D%E8%B5%96%E4%BB%B2%E8%A3%81%E4%B8%8E%E5%86%B2%E7%AA%81%E6%B2%BB%E7%90%86"><span class="toc-text">传递依赖仲裁与冲突治理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%B2%E7%AA%81%E6%8E%92%E6%9F%A5%E4%B8%8E%E8%A7%A3%E5%86%B3%E6%89%8B%E6%AE%B5"><span class="toc-text">冲突排查与解决手段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%93%E5%BA%93%E5%B1%82%E7%BA%A7%E3%80%81settings-xml-%E4%B8%8E%E5%8F%AF%E5%A4%8D%E7%8E%B0%E6%9E%84%E5%BB%BA"><span class="toc-text">仓库层级、settings.xml 与可复现构建</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -968,144 +967,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

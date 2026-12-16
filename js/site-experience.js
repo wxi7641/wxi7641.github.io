@@ -13,10 +13,6 @@
     return Math.min(max, Math.max(min, value));
   }
 
-  function escapeRegExp(value) {
-    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
-
   onReady(function () {
     var root = document.documentElement;
     var systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -313,126 +309,9 @@
       window.addEventListener('resize', updatePath, { passive: true });
     }
 
-    function enhanceSearch() {
-      var wrapper = document.getElementById('search-wrapper');
-      var input = document.getElementById('search-input');
-      var result = document.getElementById('search-result');
-      if (!wrapper || !input || !result) {
-        return;
-      }
-
-      var selectedIndex = -1;
-      var decorateFrame = 0;
-
-      function highlightTitle(title, query) {
-        if (!title.dataset.rawTitle) {
-          title.dataset.rawTitle = title.textContent || '';
-        }
-        if (title.dataset.highlightQuery === query) {
-          return;
-        }
-
-        var rawTitle = title.dataset.rawTitle;
-        title.dataset.highlightQuery = query;
-        title.textContent = '';
-        if (!query) {
-          title.textContent = rawTitle;
-          return;
-        }
-
-        var keywords = query.split(/\s+/).filter(Boolean).map(escapeRegExp);
-        if (!keywords.length) {
-          title.textContent = rawTitle;
-          return;
-        }
-
-        var regex = new RegExp('(' + keywords.join('|') + ')', 'gi');
-        rawTitle.split(regex).forEach(function (part) {
-          if (part && regex.test(part)) {
-            var mark = document.createElement('mark');
-            mark.className = 'search-keyword';
-            mark.textContent = part;
-            title.appendChild(mark);
-          } else if (part) {
-            title.appendChild(document.createTextNode(part));
-          }
-          regex.lastIndex = 0;
-        });
-      }
-
-      function decorateResults() {
-        decorateFrame = 0;
-        var query = input.value.trim().toLowerCase();
-        var anchors = Array.prototype.slice.call(result.querySelectorAll('.search-result-list li a'));
-        var count = String(anchors.length);
-        if (!query) {
-          result.removeAttribute('data-result-count');
-        } else if (result.getAttribute('data-result-count') !== count) {
-          result.setAttribute('data-result-count', count);
-        }
-
-        anchors.forEach(function (anchor, index) {
-          var title = anchor.querySelector('.search-result-title');
-          if (title) {
-            highlightTitle(title, query);
-          }
-          anchor.classList.toggle('is-selected', index === selectedIndex);
-        });
-
-        if (selectedIndex >= anchors.length) {
-          selectedIndex = anchors.length - 1;
-        }
-      }
-
-      function scheduleDecorate() {
-        if (!decorateFrame) {
-          decorateFrame = window.requestAnimationFrame(decorateResults);
-        }
-      }
-
-      new MutationObserver(scheduleDecorate).observe(result, {
-        childList: true,
-        subtree: true
-      });
-
-      input.addEventListener('input', function () {
-        selectedIndex = -1;
-        scheduleDecorate();
-      });
-
-      input.addEventListener('keydown', function (event) {
-        var anchors = Array.prototype.slice.call(result.querySelectorAll('.search-result-list li a'));
-        if (!anchors.length) {
-          return;
-        }
-
-        if (event.key === 'ArrowDown') {
-          event.preventDefault();
-          selectedIndex = (selectedIndex + 1) % anchors.length;
-        } else if (event.key === 'ArrowUp') {
-          event.preventDefault();
-          selectedIndex = selectedIndex <= 0 ? anchors.length - 1 : selectedIndex - 1;
-        } else if (event.key === 'Enter' && selectedIndex >= 0) {
-          event.preventDefault();
-          window.location.href = anchors[selectedIndex].href;
-          return;
-        } else {
-          return;
-        }
-
-        anchors.forEach(function (anchor, index) {
-          anchor.classList.toggle('is-selected', index === selectedIndex);
-        });
-        anchors[selectedIndex].scrollIntoView({ block: 'nearest' });
-      });
-
-      scheduleDecorate();
-    }
-
     createThemeTransition();
     createReadingControl();
     enhanceHeadings();
     enhanceWikiTree();
-    enhanceSearch();
   });
 })();

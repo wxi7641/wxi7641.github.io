@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记31-File类基础 - Wxi's Blog</title>
 
   
-    <meta name="description" content="java.io.File 表示文件系统中的路径名，可用于查询路径状态以及创建、重命名和删除文件或目录。文件内容的读写由流或 NIO API 负责。  File 的路径构造File 提供三种常见的路径构造方式： 123456789File file &#x3D; new File(&quot;D:&#x2F;FileDemo&#x2F;demo03.doc&quot;);File parentFile &#x3D; new File(&amp;q">
+    <meta name="description" content="java.io.File 路径抽象与静默布尔失败陷阱、递归遍历中的符号链接环路风险，以及现代 NIO.2 Path&#x2F;Files API 与路径穿越防御契约。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记31-File类基础">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-31/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="java.io.File 表示文件系统中的路径名，可用于查询路径状态以及创建、重命名和删除文件或目录。文件内容的读写由流或 NIO API 负责。  File 的路径构造File 提供三种常见的路径构造方式： 123456789File file &#x3D; new File(&quot;D:&#x2F;FileDemo&#x2F;demo03.doc&quot;);File parentFile &#x3D; new File(&amp;q">
+<meta property="og:description" content="java.io.File 路径抽象与静默布尔失败陷阱、递归遍历中的符号链接环路风险，以及现代 NIO.2 Path&#x2F;Files API 与路径穿越防御契约。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-05-19T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-05-19T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="IO">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="IO与泛型">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-31/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记31-File类基础","description":"java.io.File 表示文件系统中的路径名，可用于查询路径状态以及创建、重命名和删除文件或目录。文件内容的读写由流或 NIO API 负责。\n\nFile 的路径构造File 提供三种常见的路径构造方式：\n123456789File file = new File(&quot;D:/FileDemo/demo03.doc&quot;);File parentFile = new File...","url":"https://wxi7641.github.io/wiki/java/java-note-31/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-31/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记31-File类基础","description":"java.io.File 路径抽象与静默布尔失败陷阱、递归遍历中的符号链接环路风险，以及现代 NIO.2 Path/Files API 与路径穿越防御契约。","url":"https://wxi7641.github.io/wiki/java/java-note-31/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link active" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link active" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-19">2024-05-19</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-19T00:00:00.000Z">2024-05-19</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,113 +103,180 @@
     
   </div>
   </div>
-<article class="md-text content"><p><code>java.io.File</code> 表示文件系统中的路径名，可用于查询路径状态以及创建、重命名和删除文件或目录。文件内容的读写由流或 NIO API 负责。</p>
-<hr>
-<h2 id="File-的路径构造"><a href="#File-的路径构造" class="headerlink" title="File 的路径构造"></a><code>File</code> 的路径构造</h2><p><code>File</code> 提供三种常见的路径构造方式：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">File</span> <span class="variable">file</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(<span class="string">&quot;D:/FileDemo/demo03.doc&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="type">File</span> <span class="variable">parentFile</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(<span class="string">&quot;D:/FileDemo&quot;</span>);</span><br><span class="line"><span class="type">String</span> <span class="variable">childFile</span> <span class="operator">=</span> <span class="string">&quot;demo04.txt&quot;</span>;</span><br><span class="line"><span class="type">File</span> <span class="variable">file1</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(parentFile, childFile);</span><br><span class="line"></span><br><span class="line"><span class="type">String</span> <span class="variable">parentFile_</span> <span class="operator">=</span> <span class="string">&quot;D:/FileDemo&quot;</span>;</span><br><span class="line"><span class="type">String</span> <span class="variable">childFile_</span> <span class="operator">=</span> <span class="string">&quot;demo06.txt&quot;</span>;</span><br><span class="line"><span class="type">File</span> <span class="variable">file3</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(parentFile_, childFile_);</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p><code>java.io.File</code> 是 JDK 1.0 引入的文件系统路径抽象，用于描述文件或目录路径并执行元数据查询、创建、重命名与删除操作，而不负责读写文件内容（内容 I&#x2F;O 由字节流、字符流或 NIO <code>Channel</code> 承担）。在现代 Java 工程中，新代码通常优先使用 JDK 7 引入的 NIO.2 API（<code>java.nio.file.Path</code> 与 <code>Files</code>），而理解传统 <code>File</code> 的接口契约与缺陷有助于维护历史代码并规避常见生产隐患。</p>
+<h2 id="File-路径构造与解析语义"><a href="#File-路径构造与解析语义" class="headerlink" title="File 路径构造与解析语义"></a><code>File</code> 路径构造与解析语义</h2><p>构造 <code>File</code> 实例只是在 JVM 堆中创建一个不可变的路径名对象，<strong>不会触及磁盘或创建物理文件</strong>。只有显式调用 <code>createNewFile()</code>、<code>mkdir()</code>、<code>mkdirs()</code>、<code>delete()</code> 等方法时，才会向操作系统发起文件系统调用。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.io.File;</span><br><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">FilePathDemo</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">        <span class="type">File</span> <span class="variable">direct</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(<span class="string">&quot;/var/data/demo/report.txt&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="type">File</span> <span class="variable">parentDir</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(<span class="string">&quot;/var/data/demo&quot;</span>);</span><br><span class="line">        <span class="type">File</span> <span class="variable">fromParentObj</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(parentDir, <span class="string">&quot;summary.txt&quot;</span>);</span><br><span class="line">        <span class="type">File</span> <span class="variable">fromParentStr</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(<span class="string">&quot;/var/data/demo&quot;</span>, <span class="string">&quot;archive.log&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 相对路径按进程当前工作目录 (user.dir) 解析</span></span><br><span class="line">        <span class="type">File</span> <span class="variable">relative</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(<span class="string">&quot;../demo/./report.txt&quot;</span>);</span><br><span class="line">        System.out.println(<span class="string">&quot;getPath:          &quot;</span> + relative.getPath());</span><br><span class="line">        System.out.println(<span class="string">&quot;getAbsolutePath:  &quot;</span> + relative.getAbsolutePath());</span><br><span class="line">        System.out.println(<span class="string">&quot;getCanonicalPath: &quot;</span> + relative.getCanonicalPath());</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<table>
+<h3 id="构造方法与路径表示对比"><a href="#构造方法与路径表示对比" class="headerlink" title="构造方法与路径表示对比"></a>构造方法与路径表示对比</h3><table>
 <thead>
 <tr>
-<th>构造方式</th>
-<th>说明</th>
+<th>方法 &#x2F; 构造器</th>
+<th>行为与语义边界</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>new File(String pathname)</code></td>
-<td>直接传完整路径</td>
+<td>接收完整路径或相对路径；正斜杠 <code>/</code> 在 Windows 与 POSIX 上均可识别</td>
 </tr>
 <tr>
 <td><code>new File(File parent, String child)</code></td>
-<td>父路径对象 + 子路径</td>
+<td>在父路径对象下拼接子路径；若 <code>parent == null</code> 则退化为单参构造</td>
 </tr>
 <tr>
 <td><code>new File(String parent, String child)</code></td>
-<td>父路径字符串 + 子路径字符串</td>
+<td>父路径字符串与子路径字符串拼接，自动处理分隔符</td>
+</tr>
+<tr>
+<td><code>getPath()</code></td>
+<td>原样返回构造时传入的路径字符串，不做任何规范化</td>
+</tr>
+<tr>
+<td><code>getAbsolutePath()</code></td>
+<td>拼接 <code>user.dir</code> 得到绝对路径，但<strong>保留</strong> <code>.</code> 与 <code>..</code> 片段，不访问磁盘</td>
+</tr>
+<tr>
+<td><code>getCanonicalPath()</code></td>
+<td>访问文件系统解析 <code>.</code>、<code>..</code> 及符号链接，返回唯一规范绝对路径，可能抛出 <code>IOException</code></td>
 </tr>
 </tbody></table>
-<h2 id="路径对象与文件系统实体"><a href="#路径对象与文件系统实体" class="headerlink" title="路径对象与文件系统实体"></a>路径对象与文件系统实体</h2><p>构造 <code>File</code> 对象不会创建磁盘文件。只有调用 <code>createNewFile()</code>、<code>mkdir()</code>、<code>mkdirs()</code>、<code>delete()</code> 等方法时，才会执行相应的文件系统操作。</p>
-<p>因此，<code>new File(&quot;D:/a/b.txt&quot;)</code> 可以正常返回对象，但该路径未必真实存在。<code>File</code> 对象表示路径，磁盘实体要通过文件系统操作创建。</p>
-<p>另外，<code>File</code> 还会经常遇到相对路径和绝对路径的区别：</p>
-<ul>
-<li>相对路径依赖当前工作目录。</li>
-<li>绝对路径直接指向明确位置。</li>
-</ul>
-<p>相对路径由进程的当前工作目录解析；需要确认最终位置时，可以查看 <code>getAbsolutePath()</code> 或 <code>getCanonicalPath()</code>。</p>
-<h2 id="文件状态与基础操作"><a href="#文件状态与基础操作" class="headerlink" title="文件状态与基础操作"></a>文件状态与基础操作</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (file.createNewFile())&#123;</span><br><span class="line">    System.out.println(<span class="string">&quot;文件创建成功&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">System.out.println(file.exists());</span><br><span class="line">System.out.println(file.length());</span><br><span class="line">System.out.println(file.getParentFile());</span><br><span class="line">System.out.println(file.getName());</span><br></pre></td></tr></table></figure>
-
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">System.out.println(file.getAbsoluteFile());</span><br><span class="line">System.out.println(file.exists());</span><br><span class="line">System.out.println(file.isFile());</span><br><span class="line">System.out.println(file.isDirectory());</span><br></pre></td></tr></table></figure>
-
-<table>
+<p>跨平台构造路径时应避免硬编码反斜杠，优先使用 <code>new File(parent, child)</code>、<code>File.separator</code> 或 NIO.2 的 <code>Path.of(&quot;var&quot;, &quot;data&quot;, &quot;report.txt&quot;)</code>。</p>
+<h2 id="状态查询与基础操作契约"><a href="#状态查询与基础操作契约" class="headerlink" title="状态查询与基础操作契约"></a>状态查询与基础操作契约</h2><table>
 <thead>
 <tr>
 <th>方法</th>
-<th>作用</th>
+<th>返回值与行为契约</th>
+<th>常见边界条件</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>createNewFile()</code></td>
-<td>尝试创建文件</td>
-</tr>
-<tr>
 <td><code>exists()</code></td>
-<td>判断路径是否存在</td>
+<td>路径实体存在返回 <code>true</code></td>
+<td>无父目录读&#x2F;执行权限时也可能返回 <code>false</code></td>
 </tr>
 <tr>
-<td><code>isFile()</code></td>
-<td>判断是否是普通文件</td>
-</tr>
-<tr>
-<td><code>isDirectory()</code></td>
-<td>判断是否是目录</td>
-</tr>
-<tr>
-<td><code>getName()</code></td>
-<td>获取文件名</td>
-</tr>
-<tr>
-<td><code>getParentFile()</code></td>
-<td>获取父目录</td>
+<td><code>isFile()</code> &#x2F; <code>isDirectory()</code></td>
+<td>判断是否为普通文件或目录</td>
+<td>路径不存在或为悬空符号链接时均返回 <code>false</code></td>
 </tr>
 <tr>
 <td><code>length()</code></td>
-<td>获取文件大小</td>
+<td>返回普通文件的字节数（<code>long</code>）</td>
+<td>路径不存在或指向目录时返回 <code>0L</code>（目录大小未定义）</td>
 </tr>
-</tbody></table>
-<p><code>createNewFile()</code> 还有一个很重要的前提：父目录必须存在。它负责创建的是文件本身，不会自动补齐整条目录链。</p>
-<h2 id="mkdir-与-mkdirs"><a href="#mkdir-与-mkdirs" class="headerlink" title="mkdir() 与 mkdirs()"></a><code>mkdir()</code> 与 <code>mkdirs()</code></h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">String</span> <span class="variable">path</span> <span class="operator">=</span> <span class="string">&quot;D:\\FileDemo\\a\\b\\c&quot;</span>;</span><br><span class="line"><span class="type">File</span> <span class="variable">file</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(path);</span><br><span class="line"><span class="keyword">if</span> (file.mkdirs())&#123;</span><br><span class="line">    System.out.println(<span class="string">&quot;目录创建成功&quot;</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<table>
-<thead>
 <tr>
-<th>方法</th>
-<th>典型区别</th>
+<td><code>lastModified()</code></td>
+<td>返回最后修改时间戳（毫秒）</td>
+<td>路径不存在或发生 I&#x2F;O 错误时返回 <code>0L</code></td>
 </tr>
-</thead>
-<tbody><tr>
+<tr>
+<td><code>createNewFile()</code></td>
+<td>原子检查并创建空文件，新建成功返回 <code>true</code>，已存在返回 <code>false</code></td>
+<td><strong>父目录必须已存在</strong>，否则抛出 <code>IOException</code></td>
+</tr>
+<tr>
 <td><code>mkdir()</code></td>
-<td>只创建当前这一层目录</td>
+<td>仅创建最后一级目录</td>
+<td>父目录缺失或目标已存在时返回 <code>false</code></td>
 </tr>
 <tr>
 <td><code>mkdirs()</code></td>
-<td>必要时把缺失的多层目录一起创建出来</td>
+<td>递归补齐所有缺失的祖先目录</td>
+<td>若中途部分目录创建成功但后续失败，已建目录不会回滚</td>
+</tr>
+<tr>
+<td><code>renameTo(File dest)</code></td>
+<td>尝试重命名或移动路径</td>
+<td>跨文件系统&#x2F;挂载点在 POSIX 上直接失败；目标已存在时 Windows 与 Linux 语义不一致</td>
+</tr>
+<tr>
+<td><code>delete()</code></td>
+<td>删除普通文件或<strong>空目录</strong></td>
+<td>目录非空、权限不足或被 Windows 进程占用时均静默返回 <code>false</code></td>
 </tr>
 </tbody></table>
-<p>当父目录尚未创建时，<code>mkdir()</code> 会失败；<code>mkdirs()</code> 会尝试补齐缺失的目录层级。两者都通过返回值表示创建是否成功。</p>
-<h2 id="delete-的限制"><a href="#delete-的限制" class="headerlink" title="delete() 的限制"></a><code>delete()</code> 的限制</h2><p><code>delete()</code> 可以删除文件或空目录：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (file.exists())&#123;</span><br><span class="line">    <span class="keyword">if</span> (file.delete())&#123;</span><br><span class="line">        System.out.println(file + <span class="string">&quot;目录删除成功&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="File-的两大生产陷阱：静默失败与竞态条件"><a href="#File-的两大生产陷阱：静默失败与竞态条件" class="headerlink" title="File 的两大生产陷阱：静默失败与竞态条件"></a><code>File</code> 的两大生产陷阱：静默失败与竞态条件</h2><h3 id="布尔返回值的静默失败"><a href="#布尔返回值的静默失败" class="headerlink" title="布尔返回值的静默失败"></a>布尔返回值的静默失败</h3><p><code>delete()</code>、<code>mkdir()</code>、<code>mkdirs()</code>、<code>renameTo()</code> 在操作失败时**不抛出异常，仅返回 <code>false</code>**。调用方既无法得知失败原因（文件不存在、目录非空、权限不足、磁盘只读、Windows 文件句柄被占用、还是跨挂载点移动），若疏忽未检查返回值，还会把故障静默掩盖到后续业务环节：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">File</span> <span class="variable">target</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(<span class="string">&quot;/var/data/demo/non-empty-dir&quot;</span>);</span><br><span class="line"><span class="comment">// 危险：忽略返回值会导致后续逻辑误以为目录已清空</span></span><br><span class="line"><span class="type">boolean</span> <span class="variable">deleted</span> <span class="operator">=</span> target.delete();</span><br><span class="line"><span class="keyword">if</span> (!deleted) &#123;</span><br><span class="line">    <span class="comment">// 仍无法区分：目录不存在？目录非空？权限不足？被占用？</span></span><br><span class="line">    System.err.println(<span class="string">&quot;Delete failed with unknown cause: &quot;</span> + target);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p><mark><code>delete()</code> 删除目录时，通常要求目录为空。</mark></p>
-<p>目录非空、权限不足或文件正被占用等情况都可能导致删除失败，而 <code>File.delete()</code> 只返回 <code>boolean</code>，不会给出具体原因。</p>
-<p>如果要递归删除目录，通常就不能只靠 <code>delete()</code> 一次解决，而是得先把目录里的文件逐层清掉，再删除空目录。</p>
-<h2 id="File-与-NIO"><a href="#File-与-NIO" class="headerlink" title="File 与 NIO"></a><code>File</code> 与 NIO</h2><p><code>File</code> 负责路径和基础文件系统操作，不负责文件内容。新代码还可以使用 <code>java.nio.file.Path</code> 与 <code>Files</code>：前者表示路径，后者提供复制、移动、遍历和带异常信息的文件操作。与只返回 <code>boolean</code> 的部分 <code>File</code> 方法相比，<code>Files</code> 抛出的异常通常更便于定位失败原因。</p>
-<p>还应注意路径检查与后续操作之间可能存在竞态：<code>exists()</code> 返回后，文件状态仍可能被其他进程改变。需要执行不可分割的文件操作时，应直接调用目标 API 并处理异常，而不是把状态检查当成成功保证。</p>
+<h3 id="检查与使用之间的-TOCTOU-竞态"><a href="#检查与使用之间的-TOCTOU-竞态" class="headerlink" title="检查与使用之间的 TOCTOU 竞态"></a>检查与使用之间的 TOCTOU 竞态</h3><p>文件系统由操作系统和多个并发进程共享，先调用 <code>exists()</code> 再执行 <code>createNewFile()</code> 或 <code>delete()</code> 属于典型的 TOCTOU（Time-of-Check to Time-of-Use）竞态窗口：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 反例：exists() 返回 false 后，其他线程/进程可能立刻创建同名文件</span></span><br><span class="line"><span class="keyword">if</span> (!file.exists()) &#123;</span><br><span class="line">    file.createNewFile();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>createNewFile()</code> 本身依赖底层 <code>O_CREAT | O_EXCL</code> 原子语义，因此直接调用目标操作并根据返回值或异常分支处理，比前置 <code>exists()</code> 更可靠。</p>
+<h2 id="递归目录遍历与符号链接环路风险"><a href="#递归目录遍历与符号链接环路风险" class="headerlink" title="递归目录遍历与符号链接环路风险"></a>递归目录遍历与符号链接环路风险</h2><p>使用传统 <code>File</code> 递归统计或删除非空目录时，存在三个高频故障点：</p>
+<ol>
+<li>**<code>listFiles()</code> 返回 <code>null</code>**：当路径不是目录、无目录读取权限或发生底层 I&#x2F;O 错误时，<code>File.listFiles()</code> 返回 <code>null</code> 而非空数组，直接 <code>for (File child : dir.listFiles())</code> 会触发 <code>NullPointerException</code>。</li>
+<li><strong>删除顺序错误</strong>：必须采用后序遍历（先删除全部子文件与子目录，最后删除当前空目录）。</li>
+<li><strong>符号链接环路与越界删除</strong>：<code>File.isDirectory()</code> 会透明跟随符号链接（Unix Symlink &#x2F; Windows NTFS Junction）。如果目录内存在指向祖先目录的符号链接，朴素递归会陷入无限循环直至 <code>StackOverflowError</code>；如果存在指向系统敏感目录的符号链接，递归删除甚至会顺着链接清空外部目录。</li>
+</ol>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>符号链接处理差异</p>
+</strong></div><div class="body"><p>传统 <code>java.io.File</code> 没有直接判断符号链接的原生方法（只能间接比对 <code>getCanonicalPath()</code> 与 <code>getAbsolutePath()</code>，且仍易受父路径本身含软链影响）。在涉及不可信目录结构或需要递归删除时，应一律使用 NIO.2 的 <code>Files.isSymbolicLink(path)</code>、<code>Files.walkFileTree</code> 或显式禁用 <code>FileVisitOption.FOLLOW_LINKS</code>。</p></div></div>
+
+<h2 id="现代-NIO-2：Path-与-Files"><a href="#现代-NIO-2：Path-与-Files" class="headerlink" title="现代 NIO.2：Path 与 Files"></a>现代 NIO.2：<code>Path</code> 与 <code>Files</code></h2><p>JDK 7 引入的 <code>java.nio.file</code> 将路径抽象（<code>Path</code>）与文件系统操作（<code>Files</code>）彻底分离，补齐了异常语义、原子移动、流式目录遍历与细粒度文件属性支持。</p>
+<h3 id="java-io-File-与-NIO-2-能力对比"><a href="#java-io-File-与-NIO-2-能力对比" class="headerlink" title="java.io.File 与 NIO.2 能力对比"></a><code>java.io.File</code> 与 NIO.2 能力对比</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th><code>java.io.File</code></th>
+<th><code>java.nio.file.Path</code> + <code>Files</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>失败反馈</td>
+<td>多为 <code>boolean</code>，丢失根因</td>
+<td>抛出细分 <code>IOException</code>（<code>NoSuchFileException</code>、<code>AccessDeniedException</code>、<code>DirectoryNotEmptyException</code>）</td>
+</tr>
+<tr>
+<td>符号链接</td>
+<td>默认透明跟随，无直接检测 API</td>
+<td>默认不跟随，支持 <code>Files.isSymbolicLink</code> 与 <code>LinkOption.NOFOLLOW_LINKS</code></td>
+</tr>
+<tr>
+<td>移动与替换</td>
+<td><code>renameTo()</code> 行为随平台而异</td>
+<td><code>Files.move()</code> 支持 <code>REPLACE_EXISTING</code> 与 <code>ATOMIC_MOVE</code> 显式契约</td>
+</tr>
+<tr>
+<td>大目录遍历</td>
+<td><code>listFiles()</code> 一次性将全部条目加载进内存数组</td>
+<td><code>Files.list()</code> &#x2F; <code>Files.walk()</code> 返回惰性 <code>Stream&lt;Path&gt;</code>，按需拉取</td>
+</tr>
+<tr>
+<td>文件属性</td>
+<td>仅支持少量基础属性</td>
+<td>支持 POSIX 权限、文件所有者、<code>BasicFileAttributes</code> 批量读取（减少系统调用）</td>
+</tr>
+<tr>
+<td>互操作性</td>
+<td><code>file.toPath()</code></td>
+<td><code>path.toFile()</code></td>
+</tr>
+</tbody></table>
+<h3 id="明确异常与原子移动"><a href="#明确异常与原子移动" class="headerlink" title="明确异常与原子移动"></a>明确异常与原子移动</h3><p><code>Files.delete(path)</code> 在失败时提供精确的异常子类；<code>Files.move</code> 配合 <code>StandardCopyOption.ATOMIC_MOVE</code> 可保证同一文件系统内的元数据切换具备原子性（常见于“先写临时文件 + 落盘 + 原子替换目标文件”防半截写入模式）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.AtomicMoveNotSupportedException;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Files;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Path;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.StandardCopyOption;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">NioFileOpsDemo</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">safeReplace</span><span class="params">(Path tempFile, Path targetFile)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">        Files.createDirectories(targetFile.getParent());</span><br><span class="line">        <span class="keyword">try</span> &#123;</span><br><span class="line">            Files.move(tempFile, targetFile,</span><br><span class="line">                    StandardCopyOption.REPLACE_EXISTING,</span><br><span class="line">                    StandardCopyOption.ATOMIC_MOVE);</span><br><span class="line">        &#125; <span class="keyword">catch</span> (AtomicMoveNotSupportedException e) &#123;</span><br><span class="line">            <span class="comment">// 跨挂载点/文件系统不支持原子移动时，按业务决定降级为普通移动或直接报错</span></span><br><span class="line">            Files.move(tempFile, targetFile, StandardCopyOption.REPLACE_EXISTING);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Files-walk-的流关闭契约与安全递归删除"><a href="#Files-walk-的流关闭契约与安全递归删除" class="headerlink" title="Files.walk 的流关闭契约与安全递归删除"></a><code>Files.walk</code> 的流关闭契约与安全递归删除</h3><p><code>Files.list(dir)</code>、<code>Files.walk(dir)</code> 和 <code>Files.find(...)</code> 返回的 <code>Stream&lt;Path&gt;</code> 底层持有操作系统打开的目录句柄（<code>DirectoryStream</code>）。<strong>必须使用 <code>try-with-resources</code> 包裹该流</strong>，否则目录文件描述符不会及时释放，高并发场景下会迅速耗尽进程 FD 上限并触发 <code>Too many open files</code>。</p>
+<p>对于需要不跟随符号链接、且按后序安全删除整棵目录树的场景，<code>Files.walkFileTree</code> 配合 <code>SimpleFileVisitor</code> 能精确控制文件与目录的删除顺序以及 <code>IOException</code> 处理策略：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.FileVisitResult;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Files;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Path;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.SimpleFileVisitor;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.attribute.BasicFileAttributes;</span><br><span class="line"><span class="keyword">import</span> java.util.stream.Stream;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SafeTraversalDemo</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="type">long</span> <span class="title function_">countRegularFiles</span><span class="params">(Path root)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">        <span class="comment">// 默认不跟随符号链接；try-with-resources 确保释放底层目录句柄</span></span><br><span class="line">        <span class="keyword">try</span> (Stream&lt;Path&gt; stream = Files.walk(root)) &#123;</span><br><span class="line">            <span class="keyword">return</span> stream.filter(Files::isRegularFile).count();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">deleteTreeSafely</span><span class="params">(Path root)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">        <span class="keyword">if</span> (!Files.exists(root)) &#123;</span><br><span class="line">            <span class="keyword">return</span>;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// walkFileTree 默认不跟随符号链接：遇到符号链接时仅删除链接本身，不进入其指向目标</span></span><br><span class="line">        Files.walkFileTree(root, <span class="keyword">new</span> <span class="title class_">SimpleFileVisitor</span>&lt;&gt;() &#123;</span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> FileVisitResult <span class="title function_">visitFile</span><span class="params">(Path file, BasicFileAttributes attrs)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">                Files.delete(file);</span><br><span class="line">                <span class="keyword">return</span> FileVisitResult.CONTINUE;</span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">            <span class="meta">@Override</span></span><br><span class="line">            <span class="keyword">public</span> FileVisitResult <span class="title function_">postVisitDirectory</span><span class="params">(Path dir, IOException exc)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">                <span class="keyword">if</span> (exc != <span class="literal">null</span>) &#123;</span><br><span class="line">                    <span class="keyword">throw</span> exc;</span><br><span class="line">                &#125;</span><br><span class="line">                Files.delete(dir);</span><br><span class="line">                <span class="keyword">return</span> FileVisitResult.CONTINUE;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果显式开启 <code>FileVisitOption.FOLLOW_LINKS</code> 遍历符号链接，<code>Files.walk</code> &#x2F; <code>Files.walkFileTree</code> 会自动检测环路并抛出 <code>FileSystemLoopException</code>，避免无限递归。</p>
+<h2 id="路径穿越防御：normalize-与-startsWith"><a href="#路径穿越防御：normalize-与-startsWith" class="headerlink" title="路径穿越防御：normalize() 与 startsWith()"></a>路径穿越防御：<code>normalize()</code> 与 <code>startsWith()</code></h2><p>当服务端根据用户传入的文件名、下载路径或压缩包条目名（如 Zip Slip 漏洞）拼接本地根目录时，攻击者可构造 <code>../../etc/passwd</code> 或绝对路径 <code>/etc/shadow</code> 逃逸出预期存储目录。</p>
+<p>正确的校验流程分为三步：</p>
+<ol>
+<li>将基准目录转换为规范绝对路径：<code>baseDir.toAbsolutePath().normalize()</code>。</li>
+<li>拼接用户输入并消除所有 <code>.</code> 与 <code>..</code>：<code>base.resolve(userInput).normalize()</code>。</li>
+<li>使用 <strong><code>Path.startsWith(Path)</code></strong> 校验前缀，而非 <code>String.startsWith(String)</code>。</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.io.IOException;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Files;</span><br><span class="line"><span class="keyword">import</span> java.nio.file.Path;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">PathSecurityGuard</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> Path <span class="title function_">resolveSafeChild</span><span class="params">(Path baseDir, String userInput)</span> <span class="keyword">throws</span> IOException &#123;</span><br><span class="line">        <span class="type">Path</span> <span class="variable">normalizedBase</span> <span class="operator">=</span> baseDir.toAbsolutePath().normalize();</span><br><span class="line">        <span class="type">Path</span> <span class="variable">resolved</span> <span class="operator">=</span> normalizedBase.resolve(userInput).normalize();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// Path.startsWith 按路径组件比对，避免 &quot;/var/app-secret&quot; 绕过 &quot;/var/app&quot; 前缀检查</span></span><br><span class="line">        <span class="keyword">if</span> (!resolved.startsWith(normalizedBase)) &#123;</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">SecurityException</span>(<span class="string">&quot;Path traversal detected: &quot;</span> + userInput);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 若目标路径已存在，进一步解析符号链接真实路径，防止目录内软链指向外部</span></span><br><span class="line">        <span class="keyword">if</span> (Files.exists(resolved)) &#123;</span><br><span class="line">            <span class="type">Path</span> <span class="variable">realBase</span> <span class="operator">=</span> normalizedBase.toRealPath();</span><br><span class="line">            <span class="type">Path</span> <span class="variable">realTarget</span> <span class="operator">=</span> resolved.toRealPath();</span><br><span class="line">            <span class="keyword">if</span> (!realTarget.startsWith(realBase)) &#123;</span><br><span class="line">                <span class="keyword">throw</span> <span class="keyword">new</span> <span class="title class_">SecurityException</span>(<span class="string">&quot;Symlink escape detected: &quot;</span> + userInput);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">return</span> realTarget;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> resolved;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>为什么不能用 <code>String.startsWith</code> 做目录前缀校验</p>
+</strong></div><div class="body"><p>假设基准目录为 <code>/var/uploads</code>，攻击者传入 <code>../uploads-private/secret.txt</code>，规范化后的路径为 <code>/var/uploads-private/secret.txt</code>。字符串层面的 <code>&quot;/var/uploads-private/secret.txt&quot;.startsWith(&quot;/var/uploads&quot;)</code> 会错误返回 <code>true</code>；而 <code>Path.startsWith(Path)</code> 逐段比对路径组件（<code>[&quot;var&quot;, &quot;uploads-private&quot;, ...]</code> 与 <code>[&quot;var&quot;, &quot;uploads&quot;]</code>），能准确拦截此类兄弟目录前缀绕过。</p></div></div>
+
+<p>文件内容的具体读写机制与缓冲模型见 <a href="/wiki/java/java-note-32/">Java笔记32-字节流与缓冲流</a> 与 <a href="/wiki/java/java-note-33/">Java笔记33-字符流读写文件</a>。</p>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-17/">Java笔记17-线程学习实验记录</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-32/">Java笔记32-字节流与缓冲流</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-28/">Java笔记28-Hashtable与现代映射实现</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-32/">Java笔记32-字节流与缓冲流</a></div></section></div>
 
 
 
@@ -217,28 +286,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#File-%E7%9A%84%E8%B7%AF%E5%BE%84%E6%9E%84%E9%80%A0"><span class="toc-text">File 的路径构造</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B7%AF%E5%BE%84%E5%AF%B9%E8%B1%A1%E4%B8%8E%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E5%AE%9E%E4%BD%93"><span class="toc-text">路径对象与文件系统实体</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%87%E4%BB%B6%E7%8A%B6%E6%80%81%E4%B8%8E%E5%9F%BA%E7%A1%80%E6%93%8D%E4%BD%9C"><span class="toc-text">文件状态与基础操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#mkdir-%E4%B8%8E-mkdirs"><span class="toc-text">mkdir() 与 mkdirs()</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#delete-%E7%9A%84%E9%99%90%E5%88%B6"><span class="toc-text">delete() 的限制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#File-%E4%B8%8E-NIO"><span class="toc-text">File 与 NIO</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#File-%E8%B7%AF%E5%BE%84%E6%9E%84%E9%80%A0%E4%B8%8E%E8%A7%A3%E6%9E%90%E8%AF%AD%E4%B9%89"><span class="toc-text">File 路径构造与解析语义</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9E%84%E9%80%A0%E6%96%B9%E6%B3%95%E4%B8%8E%E8%B7%AF%E5%BE%84%E8%A1%A8%E7%A4%BA%E5%AF%B9%E6%AF%94"><span class="toc-text">构造方法与路径表示对比</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E6%9F%A5%E8%AF%A2%E4%B8%8E%E5%9F%BA%E7%A1%80%E6%93%8D%E4%BD%9C%E5%A5%91%E7%BA%A6"><span class="toc-text">状态查询与基础操作契约</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#File-%E7%9A%84%E4%B8%A4%E5%A4%A7%E7%94%9F%E4%BA%A7%E9%99%B7%E9%98%B1%EF%BC%9A%E9%9D%99%E9%BB%98%E5%A4%B1%E8%B4%A5%E4%B8%8E%E7%AB%9E%E6%80%81%E6%9D%A1%E4%BB%B6"><span class="toc-text">File 的两大生产陷阱：静默失败与竞态条件</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%83%E5%B0%94%E8%BF%94%E5%9B%9E%E5%80%BC%E7%9A%84%E9%9D%99%E9%BB%98%E5%A4%B1%E8%B4%A5"><span class="toc-text">布尔返回值的静默失败</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A3%80%E6%9F%A5%E4%B8%8E%E4%BD%BF%E7%94%A8%E4%B9%8B%E9%97%B4%E7%9A%84-TOCTOU-%E7%AB%9E%E6%80%81"><span class="toc-text">检查与使用之间的 TOCTOU 竞态</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%92%E5%BD%92%E7%9B%AE%E5%BD%95%E9%81%8D%E5%8E%86%E4%B8%8E%E7%AC%A6%E5%8F%B7%E9%93%BE%E6%8E%A5%E7%8E%AF%E8%B7%AF%E9%A3%8E%E9%99%A9"><span class="toc-text">递归目录遍历与符号链接环路风险</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%8E%B0%E4%BB%A3-NIO-2%EF%BC%9APath-%E4%B8%8E-Files"><span class="toc-text">现代 NIO.2：Path 与 Files</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#java-io-File-%E4%B8%8E-NIO-2-%E8%83%BD%E5%8A%9B%E5%AF%B9%E6%AF%94"><span class="toc-text">java.io.File 与 NIO.2 能力对比</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%98%8E%E7%A1%AE%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%8E%9F%E5%AD%90%E7%A7%BB%E5%8A%A8"><span class="toc-text">明确异常与原子移动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Files-walk-%E7%9A%84%E6%B5%81%E5%85%B3%E9%97%AD%E5%A5%91%E7%BA%A6%E4%B8%8E%E5%AE%89%E5%85%A8%E9%80%92%E5%BD%92%E5%88%A0%E9%99%A4"><span class="toc-text">Files.walk 的流关闭契约与安全递归删除</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B7%AF%E5%BE%84%E7%A9%BF%E8%B6%8A%E9%98%B2%E5%BE%A1%EF%BC%9Anormalize-%E4%B8%8E-startsWith"><span class="toc-text">路径穿越防御：normalize() 与 startsWith()</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -860,144 +927,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

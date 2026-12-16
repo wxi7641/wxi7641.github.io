@@ -17,22 +17,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
   <meta name="theme-color" content="#f9fafb">
-  <title>网络与应用安全：What is Networking - Wxi's Blog</title>
+  <title>网络与应用安全：What is Networking 网络基础 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Wxi 的个人博客，记录技术学习、项目实践、阅读随笔与生活点滴。">
+    <meta name="description" content="系统梳理计算机网络寻址机制、IPv4&#x2F;IPv6 差异、CIDR 子网划分计算、RFC 1918 私网与 NAT&#x2F;PAT、MAC 与 IP 转发分工、端口套接字及常用连通性诊断工具。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="What is Networking">
+<meta property="og:title" content="What is Networking 网络基础">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/netsec/what-is-networking/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Wxi 的个人博客，记录技术学习、项目实践、阅读随笔与生活点滴。">
+<meta property="og:description" content="系统梳理计算机网络寻址机制、IPv4&#x2F;IPv6 差异、CIDR 子网划分计算、RFC 1918 私网与 NAT&#x2F;PAT、MAC 与 IP 转发分工、端口套接字及常用连通性诊断工具。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2025-05-06T00:00:00.000Z">
 <meta property="article:modified_time" content="2025-05-06T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="网络安全">
-<meta property="article:tag" content="网络基础">
+<meta property="article:tag" content="计算机网络">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/what-is-networking/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"What is Networking","description":"","url":"https://wxi7641.github.io/wiki/netsec/what-is-networking/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/what-is-networking/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"What is Networking 网络基础","description":"系统梳理计算机网络寻址机制、IPv4/IPv6 差异、CIDR 子网划分计算、RFC 1918 私网与 NAT/PAT、MAC 与 IP 转发分工、端口套接字及常用连通性诊断工具。","url":"https://wxi7641.github.io/wiki/netsec/what-is-networking/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/netsec.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model 局域网入门</span></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link active" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model OSI 七层模型</span></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link active" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking 网络基础</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span></a></div></widget>
 
 <widget class="widget-wrapper post-card"><div class="widget-header dis-select"><span class="name">更多：Security</span></div><div class="widget-body"><a class="item wiki" href="/wiki/pentest/"><span class="title">靶场实战</span><span class="excerpt">PortSwigger、Hack The Box、pwn.college 等授权靶场的实战记录。</span></a></div></widget>
 
@@ -94,20 +96,334 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/netsec/">网络与应用安全</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-05-06">2025-05-06</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-05-06T00:00:00.000Z">2025-05-06</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
       
       <div class="text-area">
-        <h1 class="text title"><span>What is Networking</span></h1>
+        <h1 class="text title"><span>What is Networking 网络基础</span></h1>
         
       </div>
     </div>
     
   </div>
   </div>
-<article class="md-text content"></article>
+<article class="md-text content"><p>计算机网络通过标准化协议将独立主机（Host）经由传输介质、交换机与路由器互联，实现跨进程的数据分组交换。现代互联网采用<strong>分组交换（Packet Switching）</strong>而非传统的电路交换：应用数据被切分为带头部元数据的数据分组，按链路实时状态独立转发并在目的端重组，从而在共享带宽的条件下提升链路利用率与容错能力。</p>
+<h2 id="网络拓扑规模与地址体系"><a href="#网络拓扑规模与地址体系" class="headerlink" title="网络拓扑规模与地址体系"></a>网络拓扑规模与地址体系</h2><p>按覆盖范围与管理边界，网络通常划分为局域网（LAN）、广域网（WAN）以及由自治系统（AS）通过 BGP 互联构成的互联网（Internet）。跨网段通信依赖两套正交地址体系协同工作：链路层的 MAC 地址负责<strong>单跳（Hop-by-Hop）</strong>交付，网络层的 IP 地址负责<strong>端到端（End-to-End）</strong>定位，传输层的端口号则区分同一主机上的不同网络进程。</p>
+<h3 id="IPv4-与-IPv6-对比"><a href="#IPv4-与-IPv6-对比" class="headerlink" title="IPv4 与 IPv6 对比"></a>IPv4 与 IPv6 对比</h3><p>IPv4 采用 32 位地址空间（约 42.9 亿个地址），在互联网规模扩张后已耗尽；IPv6 将地址长度扩展至 128 位（约 $3.4 \times 10^{38}$ 个地址），同时简化了固定报头结构并原生支持无状态地址自动配置（SLAAC）。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>IPv4</th>
+<th>IPv6</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>地址长度</td>
+<td>32 位（4 字节）</td>
+<td>128 位（16 字节）</td>
+</tr>
+<tr>
+<td>表示格式</td>
+<td>点分十进制，如 <code>192.168.10.1</code></td>
+<td>冒分十六进制，如 <code>2001:db8:85a3::8a2e:370:7334</code></td>
+</tr>
+<tr>
+<td>压缩规则</td>
+<td>无</td>
+<td>每组前导 <code>0</code> 可省略；连续全 <code>0</code> 组可压缩为一次 <code>::</code></td>
+</tr>
+<tr>
+<td>报头长度</td>
+<td>可变（20–60 字节，含 Options）</td>
+<td>固定 40 字节（扩展功能移至 Extension Headers）</td>
+</tr>
+<tr>
+<td>广播机制</td>
+<td>支持全网&#x2F;定向广播（如 <code>255.255.255.255</code>）</td>
+<td>取消广播，改用组播（Multicast）与任播（Anycast）</td>
+</tr>
+<tr>
+<td>地址解析</td>
+<td>ARP（独立二层&#x2F;三层过渡协议）</td>
+<td>NDP（基于 ICMPv6 的邻居发现协议）</td>
+</tr>
+<tr>
+<td>回环地址</td>
+<td><code>127.0.0.0/8</code>（常用 <code>127.0.0.1</code>）</td>
+<td><code>::1/128</code></td>
+</tr>
+<tr>
+<td>链路本地地址</td>
+<td><code>169.254.0.0/16</code>（APIPA）</td>
+<td><code>fe80::/10</code>（每个接口默认自动生成）</td>
+</tr>
+<tr>
+<td>路由器分片</td>
+<td>支持沿途路由器分片</td>
+<td>禁止中间路由器分片，仅由源主机配合 PMTUD 处理</td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>IPv6 地址压缩约束</p>
+</strong></div><div class="body"><p>IPv6 地址中 <code>::</code> 最多只能出现一次。若出现两次（例如 <code>2001::db8::1</code>），接收方无法唯一反推各处省略的 16 位全零组数量，属于非法格式。</p></div></div>
+
+<h2 id="CIDR-与子网划分计算"><a href="#CIDR-与子网划分计算" class="headerlink" title="CIDR 与子网划分计算"></a>CIDR 与子网划分计算</h2><p>早期的分类寻址（A&#x2F;B&#x2F;C 类固定边界）造成了严重地址浪费。无类别域间路由（CIDR，RFC 4632）使用斜杠记法 <code>&lt;IP&gt;/&lt;前缀长度&gt;</code>（如 <code>192.168.10.130/26</code>），将 32 位 IPv4 地址灵活划分为高 $n$ 位<strong>网络前缀（Network Prefix）</strong>与低 $32 - n$ 位<strong>主机位（Host Bits）</strong>。</p>
+<h3 id="子网边界计算规则"><a href="#子网边界计算规则" class="headerlink" title="子网边界计算规则"></a>子网边界计算规则</h3><p>给定任意 IPv4 地址与前缀长度 $n$（$0 \le n \le 30$）：</p>
+<ol>
+<li><strong>子网掩码（Subnet Mask）</strong>：高 $n$ 位全 <code>1</code>，低 $32 - n$ 位全 <code>0</code>。</li>
+<li><strong>网络地址（Network Address）</strong>：$\text{IP} \ &amp; \ \text{Mask}$（主机位全置 <code>0</code>），标识该子网本身，不分配给普通主机。</li>
+<li><strong>广播地址（Broadcast Address）</strong>：$\text{Network} \ | \ (\sim \text{Mask})$（主机位全置 <code>1</code>），用于向本子网所有主机发送三层广播。</li>
+<li><strong>可用主机范围</strong>：从 $\text{Network} + 1$ 到 $\text{Broadcast} - 1$，可用主机总数为 $2^{32-n} - 2$。</li>
+</ol>
+<p>以 <code>192.168.10.130/26</code> 为例，前缀长度 <code>/26</code> 对应掩码 <code>255.255.255.192</code>，第 4 字节划分为高 2 位网络位与低 6 位主机位（块大小 $2^6 &#x3D; 64$）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">IP 地址 (130)  : 11000000.10101000.00001010.10 | 000010   (192.168.10.130)</span><br><span class="line">子网掩码 (/26) : 11111111.11111111.11111111.11 | 000000   (255.255.255.192)</span><br><span class="line">--------------------------------------------------------------------------</span><br><span class="line">按位与 -&gt; 网络 : 11000000.10101000.00001010.10 | 000000   (192.168.10.128)</span><br><span class="line">主机全1 -&gt; 广播: 11000000.10101000.00001010.10 | 111111   (192.168.10.191)</span><br><span class="line">可用主机区间   : 192.168.10.129 ~ 192.168.10.190 (共 2^6 - 2 = 62 台)</span><br></pre></td></tr></table></figure>
+
+<h3 id="常用-IPv4-CIDR-速查表"><a href="#常用-IPv4-CIDR-速查表" class="headerlink" title="常用 IPv4 CIDR 速查表"></a>常用 IPv4 CIDR 速查表</h3><table>
+<thead>
+<tr>
+<th>前缀</th>
+<th>点分十进制掩码</th>
+<th>总地址数</th>
+<th>可用主机数</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/8</code></td>
+<td><code>255.0.0.0</code></td>
+<td>16,777,216</td>
+<td>16,777,214</td>
+<td>超大型企业私网（如 <code>10.0.0.0/8</code>）</td>
+</tr>
+<tr>
+<td><code>/16</code></td>
+<td><code>255.255.0.0</code></td>
+<td>65,536</td>
+<td>65,534</td>
+<td>云 VPC 主网段、大型园区网</td>
+</tr>
+<tr>
+<td><code>/24</code></td>
+<td><code>255.255.255.0</code></td>
+<td>256</td>
+<td>254</td>
+<td>标准办公网、常规业务子网</td>
+</tr>
+<tr>
+<td><code>/25</code></td>
+<td><code>255.255.255.128</code></td>
+<td>128</td>
+<td>126</td>
+<td>中型部门或服务器分段</td>
+</tr>
+<tr>
+<td><code>/26</code></td>
+<td><code>255.255.255.192</code></td>
+<td>64</td>
+<td>62</td>
+<td>小型子网或容器 Pod 网段</td>
+</tr>
+<tr>
+<td><code>/28</code></td>
+<td><code>255.255.255.240</code></td>
+<td>16</td>
+<td>14</td>
+<td>DMZ 边界或小型基础设施网段</td>
+</tr>
+<tr>
+<td><code>/30</code></td>
+<td><code>255.255.255.252</code></td>
+<td>4</td>
+<td>2</td>
+<td>传统路由器点对点互联链路</td>
+</tr>
+<tr>
+<td><code>/31</code></td>
+<td><code>255.255.255.254</code></td>
+<td>2</td>
+<td>2（RFC 3021）</td>
+<td>现代点对点链路，省去网络&#x2F;广播地址</td>
+</tr>
+<tr>
+<td><code>/32</code></td>
+<td><code>255.255.255.255</code></td>
+<td>1</td>
+<td>1</td>
+<td>单主机路由、回环接口与防火墙白名单</td>
+</tr>
+</tbody></table>
+<p><code>/31</code> 与 <code>/32</code> 是套用 $2^{32-n}-2$ 公式时最容易忽略的边界特例：RFC 3021 允许点对点链路直接使用 <code>/31</code> 的全部 2 个地址，避免 <code>/30</code> 浪费 50% 地址；<code>/32</code> 则在路由表和访问控制列表（ACL）中精确指代单个主机 IP。</p>
+<h2 id="RFC-1918-私网地址与-NAT-PAT-机制"><a href="#RFC-1918-私网地址与-NAT-PAT-机制" class="headerlink" title="RFC 1918 私网地址与 NAT&#x2F;PAT 机制"></a>RFC 1918 私网地址与 NAT&#x2F;PAT 机制</h2><p>公网 IPv4 地址在全球范围内必须唯一，而内部网络可重复使用 RFC 1918 保留的私有地址段。公网边界路由器默认丢弃目的地址或源地址属于私网段的数据包。</p>
+<table>
+<thead>
+<tr>
+<th>地址段</th>
+<th>前缀表示</th>
+<th>规范来源</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>10.0.0.0</code> – <code>10.255.255.255</code></td>
+<td><code>10.0.0.0/8</code></td>
+<td>RFC 1918</td>
+<td>企业内网、云平台 VPC</td>
+</tr>
+<tr>
+<td><code>172.16.0.0</code> – <code>172.31.255.255</code></td>
+<td><code>172.16.0.0/12</code></td>
+<td>RFC 1918</td>
+<td>容器默认网桥（如 Docker）、中大型内网</td>
+</tr>
+<tr>
+<td><code>192.168.0.0</code> – <code>192.168.255.255</code></td>
+<td><code>192.168.0.0/16</code></td>
+<td>RFC 1918</td>
+<td>家庭路由器、小型办公局域网</td>
+</tr>
+<tr>
+<td><code>100.64.0.0</code> – <code>100.127.255.255</code></td>
+<td><code>100.64.0.0/10</code></td>
+<td>RFC 6598</td>
+<td>运营商级 NAT（CGNAT）共享地址空间</td>
+</tr>
+<tr>
+<td><code>169.254.0.0</code> – <code>169.254.255.255</code></td>
+<td><code>169.254.0.0/16</code></td>
+<td>RFC 3927</td>
+<td>DHCP 失败时的链路本地自动配置（APIPA）</td>
+</tr>
+</tbody></table>
+<h3 id="NAT-与-PAT（NAPT）地址转换流程"><a href="#NAT-与-PAT（NAPT）地址转换流程" class="headerlink" title="NAT 与 PAT（NAPT）地址转换流程"></a>NAT 与 PAT（NAPT）地址转换流程</h3><p>内网主机访问公网服务时，出口网关通过<strong>端口地址转换（PAT &#x2F; NAPT，也称 SNAT Masquerade）</strong>将多个私网 <code>(内网 IP, 源端口)</code> 映射到同一个公网 IP 的不同源端口，并在内存中维护状态转换表：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">[内网主机 A] 192.168.1.10:51234 ──┐</span><br><span class="line">                                  ▼</span><br><span class="line">                       +---------------------+</span><br><span class="line">                       |  NAT 网关 / 路由器   |  公网出口: 203.0.113.5</span><br><span class="line">                       |  状态转换表 (PAT):   |</span><br><span class="line">                       |  192.168.1.10:51234 &lt;-&gt; 203.0.113.5:40001</span><br><span class="line">                       |  192.168.1.11:51234 &lt;-&gt; 203.0.113.5:40002</span><br><span class="line">                       +---------------------+</span><br><span class="line">                                  │</span><br><span class="line">                                  ▼</span><br><span class="line">                       [公网目标] 93.184.216.34:443</span><br></pre></td></tr></table></figure>
+
+<p>回包到达 <code>203.0.113.5:40001</code> 时，网关查询转换表重写目的 IP 为 <code>192.168.1.10</code>、目的端口为 <code>51234</code> 并转发回内网主机 A。与之相对，<strong>DNAT（端口映射）</strong>将公网目标端口映射到内网服务器端口，用于对外暴露 Web 或 SSH 服务。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>NAT 的工程与安全边界</p>
+</strong></div><div class="body"><ol><li><strong>NAT 不等同于防火墙</strong>：NAT 虽然在默认情况下隐藏了内网拓扑并拒绝未建立映射的入站连接，但并不提供细粒度策略审计或应用层检测；安全隔离必须依赖显式防火墙规则。</li><li><strong>端口耗尽风险</strong>：单个公网 IP 对同一目标 <code>(dst_ip, dst_port)</code> 最多只能承载约 6 万级并发外联端口，高并发爬虫、网关代理或容器出口容易触发 SNAT 源端口耗尽。</li><li><strong>跨层协议兼容性</strong>：部分在应用载荷中内嵌 IP 地址的旧协议（如主动模式 FTP、SIP）穿越 NAT 时需要 ALG（应用层网关）改写载荷，否则数据连接会失败。</li></ol></div></div>
+
+<h2 id="MAC-地址与-IP-地址的转发分工"><a href="#MAC-地址与-IP-地址的转发分工" class="headerlink" title="MAC 地址与 IP 地址的转发分工"></a>MAC 地址与 IP 地址的转发分工</h2><p>网络接口卡（NIC）在数据链路层使用 48 位 MAC 地址（如 <code>00:1A:2B:3C:4D:5E</code>），前 24 位为 IEEE 分配的组织唯一标识符（OUI），后 24 位为厂商分配的接口序号。在跨网段转发中，<strong>IP 地址保持端到端不变（无 NAT 时），而 MAC 地址在每一跳路由器处被重新封装</strong>。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">主机 A (10.0.1.10, MAC_A)</span><br><span class="line">   │  L2: [Src=MAC_A,  Dst=MAC_R1_in]   L3: [Src=10.0.1.10, Dst=10.0.2.20]</span><br><span class="line">   ▼</span><br><span class="line">路由器 R1 (in: 10.0.1.1 / MAC_R1_in,  out: 10.0.2.1 / MAC_R1_out)</span><br><span class="line">   │  剥离旧帧头 -&gt; 查路由表 -&gt; TTL 减 1 -&gt; ARP 查询 10.0.2.20 -&gt; 封装新帧头</span><br><span class="line">   │  L2: [Src=MAC_R1_out, Dst=MAC_B]   L3: [Src=10.0.1.10, Dst=10.0.2.20]</span><br><span class="line">   ▼</span><br><span class="line">主机 B (10.0.2.20, MAC_B)</span><br></pre></td></tr></table></figure>
+
+<p>如果把 IP 通信类比为跨城市邮寄信件，IP 报头标明寄件人与收件人的最终门牌，而以太网帧头标明当前这一段接力运输的出发中转站与下一中转站。局域网内部如何通过 ARP 获取下一跳 MAC 以及交换机如何基于 MAC 表转发，参见<a href="/wiki/netsec/intro-to-lan/">Intro to LAN 局域网入门</a>。</p>
+<h2 id="端口、套接字与五元组"><a href="#端口、套接字与五元组" class="headerlink" title="端口、套接字与五元组"></a>端口、套接字与五元组</h2><p>IP 地址将分组送达目标主机后，操作系统内核需要依据传输层（TCP&#x2F;UDP）的 <strong>16 位端口号（<code>0</code>–<code>65535</code>）</strong>将数据投递至具体应用进程。</p>
+<table>
+<thead>
+<tr>
+<th>端口区间</th>
+<th>分类名称</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>0</code> – <code>1023</code></td>
+<td>知名端口（Well-Known）</td>
+<td>分配给系统级标准服务；类 Unix 系统通常需要 <code>root</code> 或 <code>CAP_NET_BIND_SERVICE</code> 权限绑定</td>
+</tr>
+<tr>
+<td><code>1024</code> – <code>49151</code></td>
+<td>注册端口（Registered）</td>
+<td>供中间件、数据库与常见应用服务注册使用</td>
+</tr>
+<tr>
+<td><code>49152</code> – <code>65535</code></td>
+<td>动态&#x2F;临时端口（Ephemeral）</td>
+<td>操作系统为客户端主动发起的外联自动分配（Linux 默认区间可通过 <code>net.ipv4.ip_local_port_range</code> 调整）</td>
+</tr>
+</tbody></table>
+<h3 id="常见服务端口速查"><a href="#常见服务端口速查" class="headerlink" title="常见服务端口速查"></a>常见服务端口速查</h3><table>
+<thead>
+<tr>
+<th>端口</th>
+<th>传输层协议</th>
+<th>服务与用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>22</code></td>
+<td>TCP</td>
+<td>SSH 加密远程登录与 SFTP 文件传输</td>
+</tr>
+<tr>
+<td><code>53</code></td>
+<td>UDP &#x2F; TCP</td>
+<td>DNS 域名解析（常规查询走 UDP，区域传送或超长响应回退 TCP，参见<a href="/wiki/netsec/dns/">DNS详细信息</a>）</td>
+</tr>
+<tr>
+<td><code>80</code> &#x2F; <code>443</code></td>
+<td>TCP（及 UDP 443）</td>
+<td>HTTP &#x2F; HTTPS（HTTP&#x2F;3 基于 UDP 443 的 QUIC）</td>
+</tr>
+<tr>
+<td><code>3306</code></td>
+<td>TCP</td>
+<td>MySQL 数据库协议</td>
+</tr>
+<tr>
+<td><code>5432</code></td>
+<td>TCP</td>
+<td>PostgreSQL 数据库协议</td>
+</tr>
+<tr>
+<td><code>6379</code></td>
+<td>TCP</td>
+<td>Redis 键值存储协议</td>
+</tr>
+</tbody></table>
+<p>操作系统中一个网络连接由<strong>五元组</strong>唯一标识：<code>(协议, 源 IP, 源端口, 目的 IP, 目的端口)</code>。服务端在一个监听套接字（Listening Socket，例如 <code>0.0.0.0:443</code>）上接受连接后，内核会为每个客户端生成独立的已连接套接字（Connected Socket），因此同一台服务器可在单个 <code>443</code> 端口上同时处理成千上万个客户端并发连接，只要客户端 <code>(源 IP, 源端口)</code> 互不相同即可。</p>
+<h2 id="常用网络诊断工具与底层机制"><a href="#常用网络诊断工具与底层机制" class="headerlink" title="常用网络诊断工具与底层机制"></a>常用网络诊断工具与底层机制</h2><p>定位连通性故障或执行授权网络资产测绘时，每类诊断工具对应的协议层次不同，盲目依赖单一工具容易产生误判。</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>作用协议层</th>
+<th>底层机制</th>
+<th>常见误判与边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ping</code></td>
+<td>L3（ICMP）</td>
+<td>发送 ICMP Echo Request（Type 8），等待对端返回 Echo Reply（Type 0），测量 RTT 与观察返回 TTL</td>
+<td>宿主机或边界防火墙常丢弃 ICMP，**<code>ping</code> 不通不等于目标宕机或 TCP 端口不可达**</td>
+</tr>
+<tr>
+<td><code>traceroute</code> &#x2F; <code>tracert</code></td>
+<td>L3 &#x2F; L4</td>
+<td>依次发送 <code>TTL=1, 2, 3...</code> 的探测包；沿途路由器将 TTL 减至 0 后丢弃并返回 ICMP Time Exceeded（Type 11）</td>
+<td>中间设备可能限速或禁用 ICMP 超时响应而显示 <code>* * *</code>；不代表后续路由中断；默认探测协议因系统而异（Linux 常用 UDP，Windows <code>tracert</code> 用 ICMP）</td>
+</tr>
+<tr>
+<td><code>arp -a</code> &#x2F; <code>ip neigh</code></td>
+<td>L2–L3</td>
+<td>查看或管理本机内核维护的局域网 IP 到 MAC 映射表</td>
+<td>仅包含同一广播域内近期通信过的邻居或默认网关，跨网段目标不会直接出现在 ARP 表中</td>
+</tr>
+<tr>
+<td><code>ss</code></td>
+<td>L4（内核套接字）</td>
+<td>通过 Netlink 接口直接读取 Linux 内核 TCP&#x2F;UDP 套接字状态，替代较慢的 <code>netstat</code></td>
+<td>查看进程 PID&#x2F;名称需要对应权限（如 <code>sudo</code>），否则 <code>-p</code> 输出为空</td>
+</tr>
+<tr>
+<td><code>nc</code>（Netcat）</td>
+<td>L4（TCP&#x2F;UDP）</td>
+<td>直接建立原始 TCP&#x2F;UDP 连接、测试端口开放状态或收发原始载荷</td>
+<td>UDP 无连接，未收到 ICMP Port Unreachable 时 <code>nc -zu</code> 可能误报开放</td>
+</tr>
+</tbody></table>
+<p>典型命令行排查语法如下（具体参数随发行版略有差异，如 GNU&#x2F;OpenBSD <code>nc</code>）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 发送 4 次 ICMP 探测，检查三层可达性与往返时延</span></span><br><span class="line">ping -c 4 93.184.216.34</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 使用 TCP SYN（443 端口）追踪路由路径，绕过沿途 UDP/ICMP 过滤</span></span><br><span class="line">traceroute -T -p 443 -n 93.184.216.34</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 查看本机邻居缓存（ARP / NDP 状态：REACHABLE / STALE / FAILED）</span></span><br><span class="line">ip neigh show</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 查看所有正在监听的 TCP/UDP 端口及对应进程（不解析域名与服务名）</span></span><br><span class="line">ss -tulnp</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 对目标 TCP 端口执行 3 秒超时的零 I/O 连通性探测</span></span><br><span class="line">nc -zv -w 3 93.184.216.34 443</span><br></pre></td></tr></table></figure>
+
+<p>分层排查时通常按由底向上的顺序收窄故障域：先确认本地网卡链路与 ARP 邻居，再验证网关与三层路由，随后测试四层端口监听与握手，最后排查 DNS 解析、TLS 证书与应用层状态码。各层之间的封装契约与排障映射详见<a href="/wiki/netsec/osi-model/">OSI Model OSI 七层模型</a>与<a href="/wiki/netsec/packets-and-frames/">Packets &amp; Frames 数据包与帧</a>。</p>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc1918">RFC 1918: Address Allocation for Private Internets</a></li>
+<li><a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc4632">RFC 4632: Classless Inter-domain Routing (CIDR)</a></li>
+<li><a target="_blank" rel="noopener" href="https://datatracker.ietf.org/doc/html/rfc8200">RFC 8200: Internet Protocol, Version 6 (IPv6) Specification</a></li>
+<li><a target="_blank" rel="noopener" href="https://tryhackme.com/room/whatisnetworking">TryHackMe: What is Networking</a></li>
+</ul>
+</article>
 <div class="article-footer">
 
 </div>
@@ -122,28 +438,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BD%91%E7%BB%9C%E6%8B%93%E6%89%91%E8%A7%84%E6%A8%A1%E4%B8%8E%E5%9C%B0%E5%9D%80%E4%BD%93%E7%B3%BB"><span class="toc-text">网络拓扑规模与地址体系</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#IPv4-%E4%B8%8E-IPv6-%E5%AF%B9%E6%AF%94"><span class="toc-text">IPv4 与 IPv6 对比</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#CIDR-%E4%B8%8E%E5%AD%90%E7%BD%91%E5%88%92%E5%88%86%E8%AE%A1%E7%AE%97"><span class="toc-text">CIDR 与子网划分计算</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%90%E7%BD%91%E8%BE%B9%E7%95%8C%E8%AE%A1%E7%AE%97%E8%A7%84%E5%88%99"><span class="toc-text">子网边界计算规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8-IPv4-CIDR-%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="toc-text">常用 IPv4 CIDR 速查表</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#RFC-1918-%E7%A7%81%E7%BD%91%E5%9C%B0%E5%9D%80%E4%B8%8E-NAT-PAT-%E6%9C%BA%E5%88%B6"><span class="toc-text">RFC 1918 私网地址与 NAT&#x2F;PAT 机制</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#NAT-%E4%B8%8E-PAT%EF%BC%88NAPT%EF%BC%89%E5%9C%B0%E5%9D%80%E8%BD%AC%E6%8D%A2%E6%B5%81%E7%A8%8B"><span class="toc-text">NAT 与 PAT（NAPT）地址转换流程</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#MAC-%E5%9C%B0%E5%9D%80%E4%B8%8E-IP-%E5%9C%B0%E5%9D%80%E7%9A%84%E8%BD%AC%E5%8F%91%E5%88%86%E5%B7%A5"><span class="toc-text">MAC 地址与 IP 地址的转发分工</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AB%AF%E5%8F%A3%E3%80%81%E5%A5%97%E6%8E%A5%E5%AD%97%E4%B8%8E%E4%BA%94%E5%85%83%E7%BB%84"><span class="toc-text">端口、套接字与五元组</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%9C%8D%E5%8A%A1%E7%AB%AF%E5%8F%A3%E9%80%9F%E6%9F%A5"><span class="toc-text">常见服务端口速查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E7%BD%91%E7%BB%9C%E8%AF%8A%E6%96%AD%E5%B7%A5%E5%85%B7%E4%B8%8E%E5%BA%95%E5%B1%82%E6%9C%BA%E5%88%B6"><span class="toc-text">常用网络诊断工具与底层机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -765,144 +1079,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

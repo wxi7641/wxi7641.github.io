@@ -20,28 +20,31 @@
   <title>网络与应用安全：Web 缓存欺骗：缓存键、路径解析与防御 - Wxi's Blog</title>
 
   
-    <meta name="description" content="说明 Web 缓存欺骗的形成条件、路径解析差异、缓存规则和防御边界。">
+    <meta name="description" content="剖析 Web 缓存欺骗的缓存键推导、五类路径解析与规范化差异形成机理，以及源站与 CDN 协同防御边界。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Web 缓存欺骗：缓存键、路径解析与防御">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/netsec/portswigger/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="说明 Web 缓存欺骗的形成条件、路径解析差异、缓存规则和防御边界。">
+<meta property="og:description" content="剖析 Web 缓存欺骗的缓存键推导、五类路径解析与规范化差异形成机理，以及源站与 CDN 协同防御边界。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2026-06-12T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-06-12T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="PortSwigger">
+<meta property="article:tag" content="网络安全">
 <meta property="article:tag" content="Web安全">
 <meta property="article:tag" content="网络缓存欺骗">
+<meta property="article:tag" content="portswigger">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",,,">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +56,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/portswigger/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Web 缓存欺骗：缓存键、路径解析与防御","description":"说明 Web 缓存欺骗的形成条件、路径解析差异、缓存规则和防御边界。","url":"https://wxi7641.github.io/wiki/netsec/portswigger/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/portswigger/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Web 缓存欺骗：缓存键、路径解析与防御","description":"剖析 Web 缓存欺骗的缓存键推导、五类路径解析与规范化差异形成机理，以及源站与 CDN 协同防御边界。","url":"https://wxi7641.github.io/wiki/netsec/portswigger/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +66,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/netsec.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -74,7 +77,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model 局域网入门</span></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking</span></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link active" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model OSI 七层模型</span></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking 网络基础</span></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link active" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div></widget>
 
 <widget class="widget-wrapper post-card"><div class="widget-header dis-select"><span class="name">更多：Security</span></div><div class="widget-body"><a class="item wiki" href="/wiki/pentest/"><span class="title">靶场实战</span><span class="excerpt">PortSwigger、Hack The Box、pwn.college 等授权靶场的实战记录。</span></a></div></widget>
 
@@ -95,7 +98,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/netsec/">网络与应用安全</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-06-13">2026-06-13</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-06-12T16:00:00.000Z">2026-06-13</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -108,79 +111,152 @@
     
   </div>
   </div>
-<article class="md-text content"><p>Web 缓存欺骗（Web Cache Deception）利用缓存服务器与源站对同一请求的解析差异，使包含用户敏感数据的动态响应被公共缓存保存。攻击者随后请求同一缓存键，可能读取受害者触发的响应。</p>
-<p>它与 Web 缓存投毒不同。缓存欺骗的目标通常是让缓存保存一份不应缓存的真实动态响应；缓存投毒则更强调向缓存中写入攻击者控制的响应内容并影响其他用户。</p>
-<h2 id="缓存请求流程"><a href="#缓存请求流程" class="headerlink" title="缓存请求流程"></a>缓存请求流程</h2><p>缓存位于客户端与源站之间。收到请求后，它先计算缓存键并查找已有对象：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">request</span><br><span class="line">  -&gt; derive cache key</span><br><span class="line">  -&gt; cache hit: return stored response</span><br><span class="line">  -&gt; cache miss: forward to origin</span><br><span class="line">                 receive response</span><br><span class="line">                 decide whether to store</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>Web 缓存欺骗（Web Cache Deception，WCD）源于反向代理&#x2F;CDN 缓存层与源站应用服务器对同一 URL 路径的解析差异：当缓存层把指向敏感动态端点的请求误判为静态可缓存资源并写入共享缓存后，未认证方随后请求相同缓存键即可读取该动态响应中的敏感数据（如账户信息、API Key 或 CSRF Token）。</p>
+<p>它与 Web 缓存投毒（Web Cache Poisoning）的目标方向相反：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>Web 缓存欺骗（WCD）</th>
+<th>Web 缓存投毒（WCP）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>缓存对象来源</td>
+<td>诱导受害者携带自身会话发起请求，缓存其真实动态响应</td>
+<td>攻击者主动发送含非键输入（unkeyed input）的请求，把恶意响应写入缓存</td>
+</tr>
+<tr>
+<td>受害方式</td>
+<td>攻击者读取被公开缓存的受害者私有数据</td>
+<td>其他访问正常路径的用户收到被投毒的恶意响应（如 XSS、重定向）</td>
+</tr>
+<tr>
+<td>常见根因</td>
+<td>路径映射、分隔符、URL 规范化与静态扩展名缓存规则错配</td>
+<td>影响响应内容但未进入缓存键的请求头或参数（如 <code>X-Forwarded-Host</code>）</td>
+</tr>
+</tbody></table>
+<h2 id="缓存请求处理与缓存键模型"><a href="#缓存请求处理与缓存键模型" class="headerlink" title="缓存请求处理与缓存键模型"></a>缓存请求处理与缓存键模型</h2><p>在典型的「客户端 -&gt; CDN &#x2F; 反向代理 -&gt; 源站」链路中，缓存节点对每个进入的请求按缓存键执行查表与存储决策：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Client Request: GET /my-account;x.js HTTP/1.1</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">[ CDN / Reverse Proxy ]</span><br><span class="line">  ├─ 1. 提取缓存键（Host + 路径 + 部分查询串/请求头）</span><br><span class="line">  ├─ 2. Cache Hit  ──▶ 直接返回已缓存响应（不再回源）</span><br><span class="line">  └─ 3. Cache Miss ──▶ 转发至源站 Origin</span><br><span class="line">                         │</span><br><span class="line">                         ▼</span><br><span class="line">                [ Origin Application ]</span><br><span class="line">                  按自身路由规则解析路径 -&gt; 返回带用户私有数据的 200 响应</span><br><span class="line">                         │</span><br><span class="line">                         ▼</span><br><span class="line">[ CDN / Reverse Proxy ]</span><br><span class="line">  └─ 4. 检查缓存规则（扩展名/目录/精确路径 + 响应头）</span><br><span class="line">        ├─ 命中静态规则且允许缓存 ──▶ 写入共享缓存</span><br><span class="line">        └─ 不满足缓存条件 ─────────▶ 仅透传给当前客户端</span><br></pre></td></tr></table></figure>
 
-<p>缓存键通常包含主机名、路径和查询字符串，也可能包含部分请求头。没有进入缓存键的输入称为 unkeyed input；它仍可能影响源站响应，因此也是缓存安全分析的重要边界。</p>
-<p><code>X-Cache: hit</code>、<code>Age</code>、<code>Cache-Status</code> 等响应头可以帮助判断命中状态，但具体字段取决于 CDN 或代理实现。重复请求、响应时间和唯一缓存破坏参数可以辅助验证。</p>
-<h2 id="缓存规则"><a href="#缓存规则" class="headerlink" title="缓存规则"></a>缓存规则</h2><p>缓存是否保存响应通常由请求和响应共同决定：</p>
-<ul>
-<li>路径是否匹配 <code>.css</code>、<code>.js</code>、<code>.ico</code> 等静态扩展名；</li>
-<li>路径是否位于 <code>/static</code>、<code>/assets</code> 等静态目录；</li>
-<li>文件名是否匹配 <code>robots.txt</code>、<code>favicon.ico</code> 等固定规则；</li>
-<li>HTTP 方法、状态码和响应缓存头是否允许存储；</li>
-<li>响应是否携带认证、Cookie 或 <code>private</code>、<code>no-store</code> 指令。</li>
-</ul>
-<p>只按路径后缀判断静态资源会忽略源站路由实际返回的内容，这是多类缓存欺骗问题的共同前提。</p>
-<h2 id="缓存键与测试隔离"><a href="#缓存键与测试隔离" class="headerlink" title="缓存键与测试隔离"></a>缓存键与测试隔离</h2><p>授权测试应使用唯一的缓存破坏值，避免读取其他用户缓存或污染正式路径：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/account/test.css?cb=unique-value</span><br></pre></td></tr></table></figure>
-
-<p>查询参数是否进入缓存键需要实测。有些缓存忽略全部查询参数，有些只保留允许列表；错误假设可能让测试请求共享同一缓存对象。</p>
-<p>正式验证时还应使用从未请求过的新路径。如果攻击者先用自己的 Session 请求了同一路径，缓存中可能已经保存攻击者自己的响应，受害者随后访问时直接命中，无法让源站生成受害者响应。</p>
-<h2 id="路径映射差异"><a href="#路径映射差异" class="headerlink" title="路径映射差异"></a>路径映射差异</h2><p>源站框架可能把额外路径段视为路由参数或忽略部分尾部，而缓存按完整路径和扩展名判断静态资源：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/my-account/unused.js</span><br></pre></td></tr></table></figure>
-
-<p>可能出现：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">origin: /my-account route -&gt; authenticated account page</span><br><span class="line">cache:  path ends with .js -&gt; cacheable static object</span><br></pre></td></tr></table></figure>
-
-<p>这种差异只有在源站确实返回敏感动态内容、缓存规则确实存储响应且缓存对象可被未授权请求读取时才构成完整漏洞。</p>
-<p>实验记录：<a href="/wiki/pentest/lab-exploiting-path-mapping-for-web-cache-deception/">利用路径映射差异</a>。</p>
-<h2 id="路径分隔符差异"><a href="#路径分隔符差异" class="headerlink" title="路径分隔符差异"></a>路径分隔符差异</h2><p>框架、代理和 CDN 对分号、问号、编码字符及路径参数的处理可能不同。例如源站把 <code>;</code> 当作路径参数分隔符，而缓存把它和后续 <code>.js</code> 一并视为路径：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/my-account;random.js</span><br></pre></td></tr></table></figure>
-
-<p>测试需要分别建立两个基准：</p>
+<p>缓存键通常由主机名、请求路径与部分查询字符串组成，也可能按 <code>Vary</code> 或代理配置纳入少量请求头。未进入缓存键却会影响源站行为的输入称为非键输入（unkeyed input）。</p>
+<p>判断某响应是否经过缓存可综合观察以下信号（字段名因厂商而异）：</p>
+<table>
+<thead>
+<tr>
+<th>响应头 &#x2F; 观测项</th>
+<th>常见取值</th>
+<th>诊断含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>X-Cache</code> &#x2F; <code>CF-Cache-Status</code></td>
+<td><code>HIT</code> &#x2F; <code>MISS</code> &#x2F; <code>DYNAMIC</code> &#x2F; <code>BYPASS</code></td>
+<td>指示本次请求是否命中缓存或绕过缓存</td>
+</tr>
+<tr>
+<td><code>Age</code></td>
+<td>非负整数（秒）</td>
+<td>对象已在缓存中停留的时长；<code>&gt; 0</code> 说明来自缓存副本</td>
+</tr>
+<tr>
+<td><code>Cache-Control</code></td>
+<td><code>max-age</code>、<code>public</code>、<code>private</code>、<code>no-store</code></td>
+<td>源站声明的缓存策略（但可能被 CDN 强制覆盖规则忽略）</td>
+</tr>
+<tr>
+<td>唯一缓存破坏参数</td>
+<td><code>?cb=rand-id</code> 或新随机后缀路径</td>
+<td>隔离测试请求，避免读取旧缓存或干扰生产缓存键</td>
+</tr>
+</tbody></table>
+<h2 id="五类解析差异与形成机理"><a href="#五类解析差异与形成机理" class="headerlink" title="五类解析差异与形成机理"></a>五类解析差异与形成机理</h2><p>大多数静态缓存规则只依据 URL 字符串特征（如 <code>.css</code>、<code>.js</code>、<code>.ico</code> 后缀，或 <code>/static/</code> 前缀）判定是否存储，而不校验源站实际返回的 <code>Content-Type</code> 或路由属性。只要源站与缓存层对路径的切分、解码或点段消解规则不一致，就可能形成缓存欺骗。</p>
+<table>
+<thead>
+<tr>
+<th>差异类型</th>
+<th>典型路径形态</th>
+<th>源站解析结果</th>
+<th>缓存层判定结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>路径映射差异</td>
+<td><code>/my-account/nonexistent.js</code></td>
+<td>将末尾段视为多余路径参数或回退到父路由 <code>/my-account</code></td>
+<td>后缀 <code>.js</code> 命中静态扩展名缓存规则</td>
+</tr>
+<tr>
+<td>路径分隔符差异</td>
+<td><code>/my-account;x.js</code> 或 <code>/my-account!x.css</code></td>
+<td>在分号等框架分隔符处截断，路由至 <code>/my-account</code></td>
+<td>将整段视为普通路径，按 <code>.js</code>&#x2F;<code>.css</code> 缓存</td>
+</tr>
+<tr>
+<td>源站规范化差异</td>
+<td><code>/static/..%2fmy-account</code></td>
+<td>解码 <code>%2f</code> 并消解 <code>..</code>，最终访问 <code>/my-account</code></td>
+<td>未解码 <code>%2f</code>，匹配 <code>/static/</code> 静态目录规则</td>
+</tr>
+<tr>
+<td>缓存层规范化差异</td>
+<td><code>/my-account%2f..%2fstatic/x</code></td>
+<td>不解码 <code>%2f</code> 或按首段映射至 <code>/my-account</code></td>
+<td>解码并消解 <code>..</code> 为 <code>/static/x</code>，命中静态目录规则</td>
+</tr>
+<tr>
+<td>精确匹配规则链</td>
+<td><code>/my-account%2f..%2frobots.txt</code></td>
+<td>路由至 <code>/my-account</code> 动态接口</td>
+<td>规范化后精确命中 <code>robots.txt</code> 固定文件名规则</td>
+</tr>
+</tbody></table>
+<h3 id="1-路径映射差异"><a href="#1-路径映射差异" class="headerlink" title="1. 路径映射差异"></a>1. 路径映射差异</h3><p>部分传统或 REST 风格框架在匹配路由时会接受尾部附加路径段（例如 Servlet 路径映射、部分旧式 MVC 路由抽象）。当 <code>/my-account/unused.js</code> 仍返回 <code>/my-account</code> 的已认证页面，而 CDN 依据 <code>.js</code> 后缀将其纳入共享缓存时，就产生了策略错配。</p>
+<p>对应实验记录：<a href="/wiki/pentest/lab-exploiting-path-mapping-for-web-cache-deception/">利用路径映射差异</a>。</p>
+<h3 id="2-路径分隔符差异"><a href="#2-路径分隔符差异" class="headerlink" title="2. 路径分隔符差异"></a>2. 路径分隔符差异</h3><p>RFC 3986 允许路径段中携带矩阵参数（Matrix Parameters），例如 Java Spring&#x2F;Servlet 容器常将 <code>;</code> 识别为路径参数分隔符（如 <code>;jsessionid=...</code>），Ruby&#x2F;Rails、OpenLiteSpeed 或部分网关还可能对 <code>.</code>、<code>!</code>、<code>?</code>、<code>#</code> 等字符有特殊切分逻辑。如果代理层把分隔符当成普通文件名字符，就会在路径尾部看到伪造的静态扩展名。</p>
+<p>验证分隔符差异的标准基准对比方法为：</p>
 <ol>
-<li>原始端点的正常响应；</li>
-<li>添加普通无效字符串后的错误响应。</li>
+<li>记录原始动态端点 <code>/my-account</code> 的基准响应；</li>
+<li>记录附加普通后缀 <code>/my-accountabc</code> 时的错误响应（如 <code>404</code>）；</li>
+<li>替换候选分隔符 <code>/my-account&lt;delim&gt;abc</code>，若响应恢复为 <code>/my-account</code> 的 <code>200</code> 内容，说明源站在 <code>&lt;delim&gt;</code> 处执行了截断；</li>
+<li>再组合静态后缀验证缓存层是否按完整路径触发存储。</li>
 </ol>
-<p>候选分隔符若让响应恢复为正常端点内容，说明源站可能在该字符处分隔。随后还需验证缓存是否按完整路径命中静态规则。</p>
-<p>实验记录：<a href="/wiki/pentest/lab-exploiting-path-delimiters-for-web-cache-deception/">利用路径分隔符差异</a>。</p>
-<h2 id="规范化差异"><a href="#规范化差异" class="headerlink" title="规范化差异"></a>规范化差异</h2><p>URL 规范化可能包含百分号解码、点段消解、重复斜杠处理和大小写转换。风险来自缓存与源站执行了不同操作，或者执行顺序不同。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/resources/..%2fmy-account</span><br></pre></td></tr></table></figure>
-
-<p>一种组件可能先匹配 <code>/resources/</code> 静态目录，另一种组件解码并消解路径后访问 <code>/my-account</code>。不能仅根据最终浏览器地址推断每一层实际处理的字符串，需要对缓存和源站分别观测。</p>
-<p>实验记录：</p>
+<p>对应实验记录：<a href="/wiki/pentest/lab-exploiting-path-delimiters-for-web-cache-deception/">利用路径分隔符差异</a>。</p>
+<h3 id="3-源站与缓存层的-URL-规范化差异"><a href="#3-源站与缓存层的-URL-规范化差异" class="headerlink" title="3. 源站与缓存层的 URL 规范化差异"></a>3. 源站与缓存层的 URL 规范化差异</h3><p>URL 规范化涵盖百分号解码（如 <code>%2f</code> -&gt; <code>/</code>、<code>%2e</code> -&gt; <code>.</code>）、点段消解（<code>.</code> 与 <code>..</code>）、重复斜杠折叠以及大小写转换。危险不在于组件是否执行规范化，而在于<strong>两层执行的动作集合或先后顺序不同</strong>：</p>
+<ul>
+<li><strong>源站解码并消解、缓存未消解</strong>：<code>/resources/..%2fmy-account</code> 在缓存层命中 <code>/resources/</code> 静态前缀规则，在源站被消解为 <code>/my-account</code>。</li>
+<li><strong>缓存解码并消解、源站未消解</strong>：若缓存先将点段消解为静态目录或精确匹配文件名（如 <code>/robots.txt</code>、<code>/favicon.ico</code>），而源站在规范化之前就把前缀路由到了动态端点，同样会把动态响应写入静态缓存槽位。</li>
+</ul>
+<p>对应实验记录：</p>
 <ul>
 <li><a href="/wiki/pentest/lab-exploiting-origin-server-normalization-for-web-cache-deception/">利用源站规范化差异</a></li>
 <li><a href="/wiki/pentest/lab-exploiting-cache-server-normalization-for-web-cache-deception/">利用缓存服务器规范化差异</a></li>
+<li><a href="/wiki/pentest/lab-exploiting-exact-match-cache-rules-for-web-cache-deception/">利用精确匹配缓存规则</a></li>
 </ul>
-<h2 id="精确匹配缓存规则"><a href="#精确匹配缓存规则" class="headerlink" title="精确匹配缓存规则"></a>精确匹配缓存规则</h2><p>缓存规则也可能只匹配固定文件名或路径。若规范化差异使源站访问动态端点，而缓存仍把原始路径识别为精确匹配的静态文件，就可能缓存动态响应。</p>
-<p>实验记录：<a href="/wiki/pentest/lab-exploiting-exact-match-cache-rules-for-web-cache-deception/">利用精确匹配缓存规则</a>。</p>
-<h2 id="完整成立条件"><a href="#完整成立条件" class="headerlink" title="完整成立条件"></a>完整成立条件</h2><p>一次可利用的缓存欺骗通常同时包含：</p>
+<h2 id="漏洞成立条件与测试隔离规范"><a href="#漏洞成立条件与测试隔离规范" class="headerlink" title="漏洞成立条件与测试隔离规范"></a>漏洞成立条件与测试隔离规范</h2><p>仅观察到路径解析差异并不等同于存在可利用漏洞，完整的缓存欺骗必须同时满足五个条件：</p>
 <ol>
-<li>受害者能够被诱导发出带认证状态的 GET 请求；</li>
-<li>源站把构造路径映射到包含敏感数据的动态端点；</li>
-<li>缓存把同一路径判断为可公开缓存的资源；</li>
-<li>缓存键没有把用户身份或必要的会话差异隔离；</li>
-<li>攻击者可以在缓存有效期内请求同一对象。</li>
+<li>目标动态端点在 GET 请求（或可跨站触发的请求）下返回包含用户敏感数据的响应；</li>
+<li>源站将该构造路径路由到该动态端点，而非返回 <code>404</code> 或重定向；</li>
+<li>缓存层依据静态规则将该响应保存至共享缓存；</li>
+<li>缓存键未按会话凭证隔离不同用户，允许未认证或第三方请求命中同一缓存条目；</li>
+<li>缓存条目具有足够的存活窗口（TTL）供后续读取。</li>
 </ol>
-<p>缺少其中任一环节都可能使测试只表现为解析差异，而不是可读取敏感数据的漏洞。</p>
-<h2 id="防御"><a href="#防御" class="headerlink" title="防御"></a>防御</h2><ul>
-<li>认证页面返回 <code>Cache-Control: no-store</code>，或根据架构使用正确的 <code>private</code> 策略；</li>
-<li>缓存层根据明确的资源路由和响应元数据缓存，不只依赖后缀；</li>
-<li>源站、反向代理和 CDN 使用一致的路径解码与规范化规则；</li>
-<li>在规范化后再执行安全与缓存规则匹配，并拒绝异常路径；</li>
-<li>不让包含 <code>Set-Cookie</code> 或用户特定内容的响应进入共享缓存；</li>
-<li>测试缓存键是否包含所有会改变响应身份和权限的输入；</li>
-<li>对敏感响应增加自动化测试，验证匿名请求无法读取认证用户产生的缓存对象。</li>
-</ul>
-<p><code>Cache-Control</code> 是重要控制，但不能弥补所有代理误配置。最终需要同时检查源站响应头、CDN 规则和实际命中行为。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>授权测试中的缓存键隔离原则</p>
+</strong></div><div class="body"><p>在授权环境中验证缓存规则时，每次探测都应使用从未请求过的唯一随机路径或缓存破坏值（如 <code>/my-account/probe-9f3a.css</code>）。如果在同一路径上先用测试账号触发了缓存，缓存中会保留测试账号自己的响应，后续请求会直接返回 <code>HIT</code> 而掩盖真实链路；同时也能避免意外污染面向真实用户的静态缓存键。</p></div></div>
+
+<h2 id="纵深防御边界"><a href="#纵深防御边界" class="headerlink" title="纵深防御边界"></a>纵深防御边界</h2><p>单一依赖响应头或单一依赖 CDN 规则都容易在架构演进中失效，可靠防御需由源站与缓存层协同落实：</p>
+<ol>
+<li><strong>源站显式声明不可共享缓存</strong>：对所有含用户会话或敏感数据的动态响应统一返回 <code>Cache-Control: no-store, private</code>（同时清理可能导致代理误缓存的旧版 <code>Expires</code> &#x2F; <code>Pragma</code> 冲突头），并在 CDN 侧禁止无视源站 <code>no-store</code>&#x2F;<code>private</code> 的强制缓存覆盖规则。</li>
+<li><strong>禁止仅凭 URL 后缀缓存动态响应</strong>：CDN 静态缓存规则应同时校验源站返回的 <code>Content-Type</code>（例如 <code>.js</code> 路径只缓存 <code>application/javascript</code> 或 <code>text/javascript</code>，拒绝缓存 <code>text/html</code> &#x2F; <code>application/json</code>）与是否包含 <code>Set-Cookie</code>。</li>
+<li><strong>收敛静态资源前缀与独立域名</strong>：将真正可公开缓存的静态资产托管在独立静态域名（如 <code>static.example.com</code>）或完全独立的对象存储&#x2F;无认证路径下，避免与携带会话 Cookie 的应用域名混用同一套缓存规则。</li>
+<li><strong>对齐代理与源站的路径规范化顺序</strong>：在反向代理与源站启用一致的 RFC 3986 规范化策略，先完成单次规范化再执行路由与缓存规则匹配；对包含编码斜杠（<code>%2f</code>）、异常点段（<code>..</code>）或未使用的矩阵分隔符（<code>;</code>）的请求直接返回 <code>400 Bad Request</code> 或 <code>404 Not Found</code>，关闭宽松的尾部路径回退。</li>
+<li><strong>回归验证</strong>：在 CI&#x2F;安全回归用例中针对敏感接口构造附加静态后缀与编码点段请求，断言源站不返回 <code>200</code> 敏感正文且 CDN 响应头中不出现共享缓存命中。</li>
+</ol>
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://portswigger.net/web-security/web-cache-deception">PortSwigger: Web cache deception</a></li>
 <li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9111">RFC 9111: HTTP Caching</a></li>
-<li><a target="_blank" rel="noopener" href="https://portswigger.net/bappstore/4a14dd3025d24b8c9a0a2bd0c54f7118">Web Cache Vulnerability Scanner</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc3986">RFC 3986: Uniform Resource Identifier (URI) Generic Syntax</a></li>
 </ul>
 </article>
 <div class="article-footer">
@@ -197,28 +273,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%93%E5%AD%98%E8%AF%B7%E6%B1%82%E6%B5%81%E7%A8%8B"><span class="toc-text">缓存请求流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%93%E5%AD%98%E8%A7%84%E5%88%99"><span class="toc-text">缓存规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%93%E5%AD%98%E9%94%AE%E4%B8%8E%E6%B5%8B%E8%AF%95%E9%9A%94%E7%A6%BB"><span class="toc-text">缓存键与测试隔离</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B7%AF%E5%BE%84%E6%98%A0%E5%B0%84%E5%B7%AE%E5%BC%82"><span class="toc-text">路径映射差异</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B7%AF%E5%BE%84%E5%88%86%E9%9A%94%E7%AC%A6%E5%B7%AE%E5%BC%82"><span class="toc-text">路径分隔符差异</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%84%E8%8C%83%E5%8C%96%E5%B7%AE%E5%BC%82"><span class="toc-text">规范化差异</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B2%BE%E7%A1%AE%E5%8C%B9%E9%85%8D%E7%BC%93%E5%AD%98%E8%A7%84%E5%88%99"><span class="toc-text">精确匹配缓存规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4%E6%88%90%E7%AB%8B%E6%9D%A1%E4%BB%B6"><span class="toc-text">完整成立条件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%B2%E5%BE%A1"><span class="toc-text">防御</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%93%E5%AD%98%E8%AF%B7%E6%B1%82%E5%A4%84%E7%90%86%E4%B8%8E%E7%BC%93%E5%AD%98%E9%94%AE%E6%A8%A1%E5%9E%8B"><span class="toc-text">缓存请求处理与缓存键模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E7%B1%BB%E8%A7%A3%E6%9E%90%E5%B7%AE%E5%BC%82%E4%B8%8E%E5%BD%A2%E6%88%90%E6%9C%BA%E7%90%86"><span class="toc-text">五类解析差异与形成机理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%B7%AF%E5%BE%84%E6%98%A0%E5%B0%84%E5%B7%AE%E5%BC%82"><span class="toc-text">1. 路径映射差异</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E8%B7%AF%E5%BE%84%E5%88%86%E9%9A%94%E7%AC%A6%E5%B7%AE%E5%BC%82"><span class="toc-text">2. 路径分隔符差异</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%BA%90%E7%AB%99%E4%B8%8E%E7%BC%93%E5%AD%98%E5%B1%82%E7%9A%84-URL-%E8%A7%84%E8%8C%83%E5%8C%96%E5%B7%AE%E5%BC%82"><span class="toc-text">3. 源站与缓存层的 URL 规范化差异</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BC%8F%E6%B4%9E%E6%88%90%E7%AB%8B%E6%9D%A1%E4%BB%B6%E4%B8%8E%E6%B5%8B%E8%AF%95%E9%9A%94%E7%A6%BB%E8%A7%84%E8%8C%83"><span class="toc-text">漏洞成立条件与测试隔离规范</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%B5%E6%B7%B1%E9%98%B2%E5%BE%A1%E8%BE%B9%E7%95%8C"><span class="toc-text">纵深防御边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -840,144 +914,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

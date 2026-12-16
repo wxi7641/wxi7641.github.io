@@ -17,29 +17,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
   <meta name="theme-color" content="#f9fafb">
-  <title>数据库：MySQL笔记 - Wxi's Blog</title>
+  <title>数据库：MySQL体系结构与SQL执行链路 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Wxi 的个人博客，记录技术学习、项目实践、阅读随笔与生活点滴。">
+    <meta name="description" content="系统解析 MySQL Server 层与可插拔存储引擎分层架构、主流引擎特性对比、SQL 逻辑执行顺序，以及字符集与排序规则机制。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="MySQL笔记">
+<meta property="og:title" content="MySQL体系结构与SQL执行链路">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/database/mysql-overview/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Wxi 的个人博客，记录技术学习、项目实践、阅读随笔与生活点滴。">
+<meta property="og:description" content="系统解析 MySQL Server 层与可插拔存储引擎分层架构、主流引擎特性对比、SQL 逻辑执行顺序，以及字符集与排序规则机制。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-06-17T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-06-17T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="MySQL">
+<meta property="article:tag" content="数据库内核">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content="">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -51,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/database/mysql-overview/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"MySQL笔记","description":"","url":"https://wxi7641.github.io/wiki/database/mysql-overview/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/database/mysql-overview/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"MySQL体系结构与SQL执行链路","description":"系统解析 MySQL Server 层与可插拔存储引擎分层架构、主流引擎特性对比、SQL 逻辑执行顺序，以及字符集与排序规则机制。","url":"https://wxi7641.github.io/wiki/database/mysql-overview/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -61,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/database/"><div class="main">数据库</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/database.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/database/"><div class="main">数据库</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -72,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/database/#start"><span class="toc-text">数据库</span></a><a class="link active" href="/wiki/database/mysql-overview/"><span class="toc-text">MySQL笔记</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/database/mysql-note-01/"><span class="toc-text">MySQL笔记01</span></a><a class="link" href="/wiki/database/mysql-note-02/"><span class="toc-text">MySQL笔记02</span></a><a class="link" href="/wiki/database/mysql-note-03/"><span class="toc-text">MySQL笔记03</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/database/#start"><span class="toc-text">数据库</span></a><a class="link active" href="/wiki/database/mysql-overview/"><span class="toc-text">MySQL体系结构与SQL执行链路</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/database/mysql-note-01/"><span class="toc-text">MySQL笔记01</span></a><a class="link" href="/wiki/database/mysql-note-02/"><span class="toc-text">MySQL笔记02</span></a><a class="link" href="/wiki/database/mysql-note-03/"><span class="toc-text">MySQL笔记03</span></a><a class="link" href="/wiki/database/mysql-note-04/"><span class="toc-text">MySQL笔记04-索引与B+Tree存储结构</span></a><a class="link" href="/wiki/database/mysql-note-05/"><span class="toc-text">MySQL笔记05-事务、隔离级别与MVCC</span></a><a class="link" href="/wiki/database/mysql-note-06/"><span class="toc-text">MySQL笔记06-锁机制、日志体系与死锁排查</span></a></div></widget>
 
 
 </div>
@@ -87,20 +90,244 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/database/">数据库</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-06-17">2024-06-17</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-06-17T00:00:00.000Z">2024-06-17</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
       
       <div class="text-area">
-        <h1 class="text title"><span>MySQL笔记</span></h1>
+        <h1 class="text title"><span>MySQL体系结构与SQL执行链路</span></h1>
         
       </div>
     </div>
     
   </div>
   </div>
-<article class="md-text content"></article>
+<article class="md-text content"><p>MySQL 采用“上层 SQL 处理与底层数据存储解耦”的双层架构。客户端发起的每条 SQL 请求都会先经过 Server 层的连接鉴权、语法解析、代价优化与执行调度，再通过统一的存储引擎接口（Handler API）下沉到具体的存储引擎完成数据读写。理解这条完整执行链路，是后续分析索引失效、锁冲突与日志落盘行为的前提。</p>
+<h2 id="分层架构：Server-层与存储引擎层"><a href="#分层架构：Server-层与存储引擎层" class="headerlink" title="分层架构：Server 层与存储引擎层"></a>分层架构：Server 层与存储引擎层</h2><p>MySQL 的服务进程在逻辑上划分为 <strong>Server 层</strong> 和 <strong>存储引擎层（Storage Engine Layer）</strong>。所有跨引擎的通用能力（连接管理、SQL 解析与优化、内置函数、视图、存储过程、触发器以及 Binlog）均位于 Server 层；而数据的物理组织、索引结构、事务隔离、行锁以及 Redo&#x2F;Undo 日志则由可插拔存储引擎负责。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line">                        +---------------------------------------+</span><br><span class="line">                        |   Client / Driver (CLI / JDBC / ORM)  |</span><br><span class="line">                        +-------------------+-------------------+</span><br><span class="line">                                            | TCP / Unix Socket</span><br><span class="line">============================================v============================================</span><br><span class="line">  MySQL Server Layer</span><br><span class="line">  +-----------------------------------------------------------------------------------+</span><br><span class="line">  |  连接器 (Connectors &amp; Connection Pool)                                            |</span><br><span class="line">  |  - TCP 握手、身份认证、权限快照读取、线程分配、wait_timeout 空闲回收              |</span><br><span class="line">  +-----------------------------------------+-----------------------------------------+</span><br><span class="line">                                            |</span><br><span class="line">  +-----------------------------------------v-----------------------------------------+</span><br><span class="line">  |  分析器 (Parser)                                                                  |</span><br><span class="line">  |  - 词法分析 (Token 切分) -&gt; 语法分析 (校验 SQL 语法，生成抽象语法树 AST)          |</span><br><span class="line">  +-----------------------------------------+-----------------------------------------+</span><br><span class="line">                                            |</span><br><span class="line">  +-----------------------------------------v-----------------------------------------+</span><br><span class="line">  |  预处理器 (Preprocessor)                                                          |</span><br><span class="line">  |  - 语义校验：库/表/列是否存在、多表列名消歧、视图展开、列级权限初检               |</span><br><span class="line">  +-----------------------------------------+-----------------------------------------+</span><br><span class="line">                                            |</span><br><span class="line">  +-----------------------------------------v-----------------------------------------+</span><br><span class="line">  |  优化器 (Cost-Based Optimizer, CBO)                                               |</span><br><span class="line">  |  - 逻辑改写、索引选择、JOIN 顺序决策、基于统计信息计算 I/O + CPU 代价 -&gt; 执行计划 |</span><br><span class="line">  +-----------------------------------------+-----------------------------------------+</span><br><span class="line">                                            |</span><br><span class="line">  +-----------------------------------------v-----------------------------------------+</span><br><span class="line">  |  执行器 (Executor)                                 [Server 公共能力]              |</span><br><span class="line">  |  - 复核对象执行权限、按执行计划循环驱动引擎接口    Binlog / 视图 / 函数 / 触发器  |</span><br><span class="line">  +--------------------+--------------------+--------------------+--------------------+</span><br><span class="line">=======================|====================|====================|=======================</span><br><span class="line">                       | Handler API        | Handler API        | Handler API</span><br><span class="line">  Storage Engine Layer v                    v                    v</span><br><span class="line">  +------------------------+  +------------------------+  +------------------------+</span><br><span class="line">  |   InnoDB (默认引擎)    |  |         MyISAM         |  |         Memory         |</span><br><span class="line">  | - B+Tree 聚簇索引      |  | - 非聚簇索引 (.MYI/.MYD)| | - 内存 Hash / B-Tree   |</span><br><span class="line">  | - 事务 / MVCC / 行锁   |  | - 表级锁 / 无事务      |  | - 表级锁 / 重启丢失    |</span><br><span class="line">  | - Buffer Pool / WAL    |  | - 维护整表行数计数     |  | - 定长行存储           |</span><br><span class="line">  +-----------+------------+  +-----------+------------+  +------------------------+</span><br><span class="line">              |                           |</span><br><span class="line">  +-----------v---------------------------v-------------------------------------------+</span><br><span class="line">  |  File System: 表空间文件 (.ibd / ibdata1)、Redo Log、Undo Tablespace、Binlog      |</span><br><span class="line">  +-----------------------------------------------------------------------------------+</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>MySQL 8.0 架构演进：查询缓存移除</p>
+</strong></div><div class="body"><p>MySQL 5.7 及更早版本在分析器之前曾提供 <strong>Query Cache（查询缓存）</strong>，以完整 SQL 文本为 Key 缓存查询结果集。但在高并发 OLTP 场景下，只要目标表发生任意一条 <code>INSERT</code>、<code>UPDATE</code> 或 <code>DELETE</code>，该表关联的所有查询缓存都会被整体失效，全局互斥锁反而拖慢吞吐量。MySQL 8.0.0 已彻底移除 Query Cache，读多写少的缓存需求应交由应用层或独立缓存系统（如 Redis）承担。</p></div></div>
+
+<h3 id="连接管理与权限快照"><a href="#连接管理与权限快照" class="headerlink" title="连接管理与权限快照"></a>连接管理与权限快照</h3><p>客户端与 MySQL 建立连接后，连接器会校验用户名、密码与来源主机，随后从系统权限表拉取该账户的权限并缓存在当前连接上下文中。这一机制带来两个工程细节：</p>
+<ul>
+<li><strong>权限生效边界</strong>：管理员在连接建立后通过 <code>GRANT</code> 或 <code>REVOKE</code> 修改账户权限时，已经存在的长连接不会立刻感知变化，新权限仅对后续新建连接生效（或依赖显式重新认证）。</li>
+<li><strong>连接资源与空闲回收</strong>：MySQL 社区版默认采用“每连接一线程（One-Thread-Per-Connection）”模型，连接运行期间申请的 <code>sort_buffer_size</code>、<code>join_buffer_size</code>、<code>read_buffer_size</code> 等会话级内存会随连接生命周期占用。服务端通过 <code>wait_timeout</code>（非交互连接）和 <code>interactive_timeout</code>（交互连接）回收长期空闲连接，线上服务通常配合应用侧连接池复用连接，并避免单个连接长期持有超大临时内存而不释放。</li>
+</ul>
+<h3 id="词法语法分析与预处理"><a href="#词法语法分析与预处理" class="headerlink" title="词法语法分析与预处理"></a>词法语法分析与预处理</h3><p>查询文本进入分析器后，先由词法分析器识别关键字（<code>SELECT</code>、<code>FROM</code>）、表名、列名、运算符与字面量，再由语法分析器按 SQL 文法规则构造 AST（抽象语法树）。若关键字拼写错误或括号不匹配，此阶段会直接返回 <code>ERROR 1064 (42000)</code> 语法错误。</p>
+<p>通过语法检查的语句不会立即进入优化器，而是先经过预处理器（Preprocessor）完成语义校验：确认库、表、字段真实存在，解析多表连接中未带表前缀的列是否存在二义性，并将视图定义展开为底层查询结构。字段不存在触发的 <code>ERROR 1054 (42S22): Unknown column</code> 即产生于这一阶段。</p>
+<h3 id="基于代价的优化器与执行器"><a href="#基于代价的优化器与执行器" class="headerlink" title="基于代价的优化器与执行器"></a>基于代价的优化器与执行器</h3><p>同一条逻辑等价的 SQL 往往存在多种物理执行路径：例如单表查询可以选择不同二级索引或全表扫描，多表连接可以切换驱动表与被驱动表顺序，子查询可以改写为半连接（Semi-Join）。MySQL 优化器采用 <strong>基于代价的优化（Cost-Based Optimization, CBO）</strong> 模型，综合磁盘页读取代价（I&#x2F;O Cost）、行记录评估代价（CPU Cost）以及存储引擎上报的索引基数统计信息（Cardinality），选出总估算代价最小的执行计划。</p>
+<p>执行器随后根据执行计划校验当前会话对目标表和列的操作权限（若命中触发器或视图定义者权限规则，会在执行期严格核验），并通过统一的 Handler API 循环调用存储引擎的读取或写入接口：</p>
+<ul>
+<li><strong>普通查询</strong>：以全表扫描为例，执行器调用引擎接口读取第一行，在 Server 层校验 <code>WHERE</code> 过滤条件（若触发索引下推 ICP，部分过滤可下沉至存储引擎内部提前执行），满足条件则加入结果集，再循环取下一行直至扫描结束。</li>
+<li><strong>更新语句</strong>：除定位目标行外，执行器还负责协调 InnoDB 引擎的 Redo Log 与 Server 层的 Binlog，通过两阶段提交（2PC）保证崩溃恢复与主从复制的一致性，具体流程见 <a href="/wiki/database/mysql-note-06/">MySQL笔记06-锁机制、日志体系与死锁排查</a>。</li>
+</ul>
+<h2 id="主流存储引擎对比"><a href="#主流存储引擎对比" class="headerlink" title="主流存储引擎对比"></a>主流存储引擎对比</h2><p>MySQL 允许在<strong>表级别</strong>指定存储引擎，同一数据库下的不同表可以使用不同引擎。可通过 <code>SHOW ENGINES;</code> 查看当前实例支持的引擎状态，或通过 <code>SHOW TABLE STATUS LIKE &#39;table_name&#39;\G</code> 查看某张表的实际引擎与统计元信息。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 查看实例支持的存储引擎列表及默认引擎</span></span><br><span class="line"><span class="keyword">SHOW</span> ENGINES;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 显式指定存储引擎与字符集建表</span></span><br><span class="line"><span class="keyword">CREATE</span> <span class="keyword">TABLE</span> order_record (</span><br><span class="line">    id <span class="type">BIGINT</span> UNSIGNED <span class="keyword">NOT</span> <span class="keyword">NULL</span> AUTO_INCREMENT,</span><br><span class="line">    order_no <span class="type">VARCHAR</span>(<span class="number">32</span>) <span class="keyword">NOT</span> <span class="keyword">NULL</span>,</span><br><span class="line">    amount <span class="type">DECIMAL</span>(<span class="number">10</span>, <span class="number">2</span>) <span class="keyword">NOT</span> <span class="keyword">NULL</span>,</span><br><span class="line">    <span class="keyword">PRIMARY</span> KEY (id),</span><br><span class="line">    <span class="keyword">UNIQUE</span> KEY uk_order_no (order_no)</span><br><span class="line">) ENGINE <span class="operator">=</span> InnoDB <span class="keyword">DEFAULT</span> CHARSET <span class="operator">=</span> utf8mb4 <span class="keyword">COLLATE</span> <span class="operator">=</span> utf8mb4_0900_ai_ci;</span><br></pre></td></tr></table></figure>
+
+<p>三种代表性引擎的核心能力边界对比如下：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>InnoDB（MySQL 5.5+ 默认）</th>
+<th>MyISAM</th>
+<th>Memory（Heap）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>事务与 ACID</td>
+<td>完整支持事务、提交、回滚与保存点</td>
+<td>不支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>锁粒度</td>
+<td>支持行级锁、间隙锁与表级意向锁</td>
+<td>仅支持表级锁（写操作阻塞全表读写）</td>
+<td>仅支持表级锁</td>
+</tr>
+<tr>
+<td>MVCC 并发读</td>
+<td>支持（通过 Undo Log + Read View 实现读写无锁并发）</td>
+<td>不支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>索引与数据布局</td>
+<td>聚簇索引（主键 B+Tree 叶子直接存整行数据）</td>
+<td>非聚簇索引（索引树叶子存数据文件偏移地址）</td>
+<td>默认 Hash 索引，也支持 B-Tree 索引</td>
+</tr>
+<tr>
+<td>崩溃恢复能力</td>
+<td>强（基于 Redo&#x2F;Undo WAL 与 Doublewrite 安全恢复）</td>
+<td>弱（异常宕机易导致表损坏，需人工 <code>REPAIR TABLE</code>）</td>
+<td>无（数据仅存内存，重启后表结构保留、数据清空）</td>
+</tr>
+<tr>
+<td>外键约束</td>
+<td>支持</td>
+<td>不支持</td>
+<td>不支持</td>
+</tr>
+<tr>
+<td>不带 <code>WHERE</code> 的 <code>COUNT(*)</code></td>
+<td>扫描最小可用二级索引或聚簇索引统计可见行</td>
+<td>读取表元信息中维护的总行数缓存（<code>O(1)</code>）</td>
+<td>读取内存表行计数</td>
+</tr>
+<tr>
+<td>存储开销与特性</td>
+<td>支持 Buffer Pool 缓存数据与索引页</td>
+<td>索引与数据分离（<code>.MYI</code> &#x2F; <code>.MYD</code>），MySQL 8.0 系统表已迁出 MyISAM</td>
+<td>不支持 <code>TEXT</code>&#x2F;<code>BLOB</code>，<code>VARCHAR</code> 按定长 <code>CHAR</code> 分配内存</td>
+</tr>
+<tr>
+<td>典型适用场景</td>
+<td>绝大多数业务 OLTP、并发读写、金融订单与强一致场景</td>
+<td>历史只读归档或极低写入兼容场景（新系统不建议选用）</td>
+<td>极短生命周期的临时中间表（现代场景多由 Redis 替代）</td>
+</tr>
+</tbody></table>
+<p>在工程实践中，InnoDB 是通用业务表的默认且首选引擎。需要注意的是，即使在“读多写少”的系统中，MyISAM 的表级锁与缺乏崩溃安全恢复依然是严重隐患；而 MySQL 8.0 内部执行复杂查询所需的内存临时表也已默认切换为专门设计的 <code>TempTable</code> 引擎（支持变长列高效存储，超出 <code>temptable_max_ram</code> 后自动转存磁盘），进一步缩小了 <code>Memory</code> 引擎的使用面。</p>
+<h2 id="SQL-书写顺序与逻辑执行顺序"><a href="#SQL-书写顺序与逻辑执行顺序" class="headerlink" title="SQL 书写顺序与逻辑执行顺序"></a>SQL 书写顺序与逻辑执行顺序</h2><p>SQL 是一种声明式语言：书写顺序贴近人类阅读习惯，但数据库在逻辑求值时必须先确定数据源、过滤原始行、完成分组聚合，最后才决定投影列、去重、排序与截断。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">SQL 书写顺序：</span><br><span class="line">  SELECT -&gt; DISTINCT -&gt; FROM -&gt; JOIN ... ON -&gt; WHERE -&gt; GROUP BY -&gt; HAVING -&gt; ORDER BY -&gt; LIMIT</span><br><span class="line"></span><br><span class="line">SQL 逻辑执行顺序：</span><br><span class="line">  (1) FROM / JOIN ... ON    确定数据来源，按连接条件组合多表并生成初始虚拟结果集</span><br><span class="line">        |</span><br><span class="line">        v</span><br><span class="line">  (2) WHERE                 对原始行进行前置过滤（此时尚未分组，不可使用聚合函数）</span><br><span class="line">        |</span><br><span class="line">        v</span><br><span class="line">  (3) GROUP BY              按分组列折叠行记录，划分统计分组</span><br><span class="line">        |</span><br><span class="line">        v</span><br><span class="line">  (4) HAVING                对分组后的结果集及聚合值进行过滤</span><br><span class="line">        |</span><br><span class="line">        v</span><br><span class="line">  (5) SELECT                计算投影表达式、聚合函数与列别名</span><br><span class="line">        |</span><br><span class="line">        v</span><br><span class="line">  (6) DISTINCT              对投影列组合进行去重</span><br><span class="line">        |</span><br><span class="line">        v</span><br><span class="line">  (7) ORDER BY              按指定列、表达式或别名对最终结果排序</span><br><span class="line">        |</span><br><span class="line">        v</span><br><span class="line">  (8) LIMIT                 按偏移量与条数截断输出</span><br></pre></td></tr></table></figure>
+
+<h3 id="各阶段输入输出与别名可见性"><a href="#各阶段输入输出与别名可见性" class="headerlink" title="各阶段输入输出与别名可见性"></a>各阶段输入输出与别名可见性</h3><p>不同子句所处的求值阶段直接决定了<strong>列别名是否可见</strong>以及<strong>条件放置位置对语义的影响</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>逻辑阶段</th>
+<th>操作对象</th>
+<th><code>SELECT</code> 别名可见性（SQL 标准）</th>
+<th><code>SELECT</code> 别名可见性（MySQL 扩展）</th>
+<th>典型误区</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>FROM</code> &#x2F; <code>ON</code></td>
+<td>物理表、视图、派生表</td>
+<td>不可见（仅表别名可见）</td>
+<td>不可见</td>
+<td><code>LEFT JOIN</code> 将右表过滤条件错放 <code>WHERE</code> 导致退化为内连接</td>
+</tr>
+<tr>
+<td><code>WHERE</code></td>
+<td>连接后的原始行</td>
+<td>不可见</td>
+<td><strong>不可见</strong>（报错 <code>1054</code>）</td>
+<td>在 <code>WHERE</code> 中直接引用 <code>SELECT</code> 里定义的计算别名</td>
+</tr>
+<tr>
+<td><code>GROUP BY</code></td>
+<td>过滤后的行集合</td>
+<td>不可见</td>
+<td>允许引用（存在重名歧义风险）</td>
+<td>开启 <code>ONLY_FULL_GROUP_BY</code> 后选择未分组且非函数依赖的列</td>
+</tr>
+<tr>
+<td><code>HAVING</code></td>
+<td>分组后的聚合行</td>
+<td>不可见</td>
+<td>允许引用</td>
+<td>把可前置过滤的原始列条件放进 <code>HAVING</code>，错失索引过滤</td>
+</tr>
+<tr>
+<td><code>SELECT</code></td>
+<td>当前分组&#x2F;行</td>
+<td>定义阶段</td>
+<td>定义阶段</td>
+<td>在同一 <code>SELECT</code> 列表中引用同级刚定义的列别名</td>
+</tr>
+<tr>
+<td><code>ORDER BY</code></td>
+<td>投影后的结果集</td>
+<td>可见</td>
+<td>可见</td>
+<td>忽略 <code>ORDER BY</code> 与 <code>LIMIT</code> 配合时的排序稳定性</td>
+</tr>
+</tbody></table>
+<p>以下三组对比集中体现了执行顺序引发的常见语义差异：</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 1. WHERE 早于 SELECT 执行：直接引用列别名会触发 ERROR 1054</span></span><br><span class="line"><span class="comment">-- 错误写法：</span></span><br><span class="line"><span class="keyword">SELECT</span> id, price <span class="operator">*</span> quantity <span class="keyword">AS</span> total_amount</span><br><span class="line"><span class="keyword">FROM</span> order_item</span><br><span class="line"><span class="keyword">WHERE</span> total_amount <span class="operator">&gt;</span> <span class="number">100</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 正确写法：在 WHERE 中复写原始表达式，或通过派生表/CTE 封装后再过滤</span></span><br><span class="line"><span class="keyword">SELECT</span> id, price <span class="operator">*</span> quantity <span class="keyword">AS</span> total_amount</span><br><span class="line"><span class="keyword">FROM</span> order_item</span><br><span class="line"><span class="keyword">WHERE</span> price <span class="operator">*</span> quantity <span class="operator">&gt;</span> <span class="number">100</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 2. LEFT JOIN 中 ON 与 WHERE 的过滤时机差异</span></span><br><span class="line"><span class="comment">-- 保留全部学生，仅关联数学成绩 &gt;= 80 的记录（无匹配时 sc.score 为 NULL）</span></span><br><span class="line"><span class="keyword">SELECT</span> s.id, s.name, sc.score</span><br><span class="line"><span class="keyword">FROM</span> stu s</span><br><span class="line"><span class="keyword">LEFT</span> <span class="keyword">JOIN</span> score sc</span><br><span class="line">    <span class="keyword">ON</span> s.id <span class="operator">=</span> sc.sid <span class="keyword">AND</span> sc.subject <span class="operator">=</span> <span class="string">&#x27;math&#x27;</span> <span class="keyword">AND</span> sc.score <span class="operator">&gt;=</span> <span class="number">80</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 若将 sc.score &gt;= 80 移到 WHERE，右表补 NULL 的行会被 WHERE 剔除，语义退化为 INNER JOIN</span></span><br><span class="line"><span class="keyword">SELECT</span> s.id, s.name, sc.score</span><br><span class="line"><span class="keyword">FROM</span> stu s</span><br><span class="line"><span class="keyword">LEFT</span> <span class="keyword">JOIN</span> score sc</span><br><span class="line">    <span class="keyword">ON</span> s.id <span class="operator">=</span> sc.sid <span class="keyword">AND</span> sc.subject <span class="operator">=</span> <span class="string">&#x27;math&#x27;</span></span><br><span class="line"><span class="keyword">WHERE</span> sc.score <span class="operator">&gt;=</span> <span class="number">80</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">-- 3. GROUP BY / HAVING 别名扩展与 ONLY_FULL_GROUP_BY 约束</span></span><br><span class="line"><span class="comment">-- MySQL 允许在 HAVING 中引用 avg_math，但跨数据库迁移时建议直接写聚合表达式 AVG(math)</span></span><br><span class="line"><span class="keyword">SELECT</span> sex, ROUND(<span class="built_in">AVG</span>(math), <span class="number">2</span>) <span class="keyword">AS</span> avg_math</span><br><span class="line"><span class="keyword">FROM</span> stu</span><br><span class="line"><span class="keyword">GROUP</span> <span class="keyword">BY</span> sex</span><br><span class="line"><span class="keyword">HAVING</span> <span class="built_in">AVG</span>(math) <span class="operator">&gt;=</span> <span class="number">80</span></span><br><span class="line"><span class="keyword">ORDER</span> <span class="keyword">BY</span> avg_math <span class="keyword">DESC</span>;</span><br></pre></td></tr></table></figure>
+
+<p>自 MySQL 5.7.5 起，<code>sql_mode</code> 默认启用 **<code>ONLY_FULL_GROUP_BY</code>**。在该模式下，<code>SELECT</code>、<code>HAVING</code> 和 <code>ORDER BY</code> 中出现的非聚合列必须出现在 <code>GROUP BY</code> 列表中，或者在函数依赖上可由 <code>GROUP BY</code> 列唯一确定（例如按主键或 <code>NOT NULL</code> 唯一键分组），从而避免分组后随机返回某一行非确定值。</p>
+<p>此外，虽然逻辑顺序规定了查询的<strong>语义结果</strong>，但优化器在保证语义等价的前提下会进行物理重排。例如将外层 <code>WHERE</code> 条件下推到派生表内部、利用索引顺序直接满足 <code>ORDER BY ... LIMIT</code> 而跳过全量排序等。</p>
+<h2 id="字符集与排序规则"><a href="#字符集与排序规则" class="headerlink" title="字符集与排序规则"></a>字符集与排序规则</h2><p>字符集（Character Set）定义了字符与底层二进制编码之间的映射关系；排序规则（Collation）则定义在特定字符集下如何执行字符串相等比较（<code>=</code>、<code>UNIQUE</code>、<code>GROUP BY</code>）与顺序排列（<code>&lt;</code>、<code>&gt;</code>、<code>ORDER BY</code>）。一个字符集对应多种排序规则，且每种排序规则唯一隶属于一个字符集。</p>
+<h3 id="utf8mb4-与历史-utf8mb3-的存储边界"><a href="#utf8mb4-与历史-utf8mb3-的存储边界" class="headerlink" title="utf8mb4 与历史 utf8mb3 的存储边界"></a><code>utf8mb4</code> 与历史 <code>utf8mb3</code> 的存储边界</h3><p>在 MySQL 历史版本中，名为 <code>utf8</code> 的字符集实为最多占用 <strong>3 字节</strong> 的子集实现（MySQL 8.0 起显式命名为 <code>utf8mb3</code>，并将 <code>utf8</code> 标记为过时别名），仅覆盖 Unicode 基本多文种平面（BMP，<code>U+0000</code>–<code>U+FFFF</code>）。当业务写入 4 字节 UTF-8 字符（常见 Emoji、部分生僻汉字及数学扩展符号）时，<code>utf8mb3</code> 会直接触发 <code>ERROR 1366 (HY000): Incorrect string value</code> 报错或截断数据。</p>
+<p><strong><code>utf8mb4</code></strong> 实现了完整的 1–4 字节 UTF-8 编码（覆盖 <code>U+0000</code>–<code>U+10FFFF</code>），是 MySQL 8.0 的默认字符集。需要注意的是，在索引长度预算与内存临时表计算中，MySQL 会按字符集单字符最大字节数预留空间（<code>utf8mb4</code> 为 4 字节&#x2F;字符，详见 <a href="/wiki/database/mysql-note-04/">MySQL笔记04-索引与B+Tree存储结构</a> 中的 <code>key_len</code> 计算），因此定义 <code>VARCHAR(N)</code> 时应按业务真实上限规划长度，避免无节制声明 <code>VARCHAR(255)</code> 甚至 <code>VARCHAR(1000)</code>。</p>
+<h3 id="排序规则命名约定与常见对比"><a href="#排序规则命名约定与常见对比" class="headerlink" title="排序规则命名约定与常见对比"></a>排序规则命名约定与常见对比</h3><p>MySQL 排序规则名称通常包含字符集前缀、Unicode 排序算法版本与敏感性后缀：</p>
+<ul>
+<li><code>_ai</code> &#x2F; <code>_as</code>：重音不敏感（Accent-Insensitive）&#x2F; 重音敏感（Accent-Sensitive）。</li>
+<li><code>_ci</code> &#x2F; <code>_cs</code>：大小写不敏感（Case-Insensitive）&#x2F; 大小写敏感（Case-Sensitive）。</li>
+<li><code>_bin</code>：按字符编码二进制值逐字节比较（天然区分大小写与重音）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>排序规则</th>
+<th>版本来源与默认状态</th>
+<th>大小写与重音</th>
+<th>尾随空格语义（Pad Attribute）</th>
+<th>适用边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>utf8mb4_0900_ai_ci</code></td>
+<td>MySQL 8.0 默认（UCA 9.0.0）</td>
+<td>均不敏感</td>
+<td>**<code>NO PAD</code>**（<code>&#39;a&#39; &lt;&gt; &#39;a &#39;</code>）</td>
+<td>MySQL 8.0 通用业务首选，Unicode 排序精度高</td>
+</tr>
+<tr>
+<td><code>utf8mb4_general_ci</code></td>
+<td>MySQL 5.7 常见默认（简化比较规则）</td>
+<td>均不敏感</td>
+<td><code>PAD SPACE</code>（<code>&#39;a&#39; = &#39;a &#39;</code>）</td>
+<td>历史库兼容；多语言排序精度低于 UCA，8.0 已不推荐新建表选用</td>
+</tr>
+<tr>
+<td><code>utf8mb4_unicode_ci</code></td>
+<td>UCA 4.0.0</td>
+<td>均不敏感</td>
+<td><code>PAD SPACE</code></td>
+<td>兼容 MySQL 5.7 且要求较规范 Unicode 排序的跨版本库</td>
+</tr>
+<tr>
+<td><code>utf8mb4_0900_as_cs</code></td>
+<td>MySQL 8.0 UCA 9.0.0</td>
+<td>均敏感</td>
+<td><code>NO PAD</code></td>
+<td>需遵循语言学排序且严格区分大小写与重音的文本字段</td>
+</tr>
+<tr>
+<td><code>utf8mb4_bin</code></td>
+<td>通用二进制排序</td>
+<td>均敏感（按码点）</td>
+<td><code>PAD SPACE</code></td>
+<td>兼容 5.7&#x2F;8.0 的严格区分大小写字段（编码、Token 等）</td>
+</tr>
+<tr>
+<td><code>utf8mb4_0900_bin</code></td>
+<td>MySQL 8.0.17+ 二进制排序</td>
+<td>均敏感（按码点）</td>
+<td><strong><code>NO PAD</code></strong></td>
+<td>MySQL 8.0 严格区分大小写且区分尾随空格的精确匹配字段</td>
+</tr>
+</tbody></table>
+<h3 id="继承层级、连接协商与常见故障"><a href="#继承层级、连接协商与常见故障" class="headerlink" title="继承层级、连接协商与常见故障"></a>继承层级、连接协商与常见故障</h3><p>MySQL 字符集和排序规则按 <strong><code>Server -&gt; Database -&gt; Table -&gt; Column</code></strong> 四级继承，细粒度显式声明会覆盖上级默认值。此外，客户端与服务端通信还涉及三个会话变量：<code>character_set_client</code>（客户端发来字节流的编码）、<code>character_set_connection</code>（服务端内部比较字面量使用的编码）与 <code>character_set_results</code>（返回结果集的编码）。执行 <code>SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;</code> 或在 JDBC 连接参数中显式指定 <code>characterEncoding=UTF-8&amp;connectionCollation=utf8mb4_0900_ai_ci</code>，可一次性统一这三项通信配置。</p>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">-- 检查当前会话的字符集与排序规则变量</span></span><br><span class="line"><span class="keyword">SHOW</span> VARIABLES <span class="keyword">LIKE</span> <span class="string">&#x27;character_set_%&#x27;</span>;</span><br><span class="line"><span class="keyword">SHOW</span> VARIABLES <span class="keyword">LIKE</span> <span class="string">&#x27;collation_%&#x27;</span>;</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>排序规则引发的三类隐蔽生产故障</p>
+</strong></div><div class="body"><ol><li><strong>尾随空格语义突变（<code>PAD SPACE</code> vs <code>NO PAD</code>）</strong>：从 MySQL 5.7（<code>utf8mb4_general_ci</code>，<code>PAD SPACE</code>）升级至 MySQL 8.0（<code>utf8mb4_0900_ai_ci</code>，<code>NO PAD</code>）时，<code>&#39;admin&#39;</code> 与 <code>&#39;admin &#39;</code> 会从“判定相等”变为“判定不等”，直接影响等值查询与唯一约束行为。</li><li><strong>大小写不敏感引发的唯一键冲突与查询错配</strong>：在 <code>_ci</code> 规则下，<code>&#39;TokenA&#39;</code> 与 <code>&#39;tokena&#39;</code> 在唯一索引中被视为重复值；存储区分大小写的短链码、邀请码、加密摘要或外部业务 ID 时，应在列级别显式指定 <code>utf8mb4_0900_bin</code> 或 <code>utf8mb4_bin</code>。</li><li><strong>跨表 <code>JOIN</code> 排序规则混用导致报错或索引失效</strong>：旧表使用 <code>utf8mb4_general_ci</code> 而新表使用 <code>utf8mb4_0900_ai_ci</code> 时，对两表字符串列执行关联或比较可能直接报 <code>ERROR 1267: Illegal mix of collations</code>，或触发隐式排序规则转换使被驱动表索引完全失效。同库表结构变更与版本升级时应统一表与列的 Collation 规范。</li></ol></div></div>
+
+<h2 id="专栏导航衔接"><a href="#专栏导航衔接" class="headerlink" title="专栏导航衔接"></a>专栏导航衔接</h2><p>完成架构与执行链路建立后，可按需切入语法实践或内核原理：</p>
+<ul>
+<li><strong>SQL 语法与关系查询</strong>：<a href="/wiki/database/mysql-note-01/">MySQL笔记01</a>（库表 DDL&#x2F;DML）、<a href="/wiki/database/mysql-note-02/">MySQL笔记02</a>（筛选、排序、分页与分组聚合）、<a href="/wiki/database/mysql-note-03/">MySQL笔记03</a>（集合查询、多表连接与主外键建模）。</li>
+<li><strong>InnoDB 内核与并发机制</strong>：<a href="/wiki/database/mysql-note-04/">MySQL笔记04-索引与B+Tree存储结构</a>、<a href="/wiki/database/mysql-note-05/">MySQL笔记05-事务、隔离级别与MVCC</a>、<a href="/wiki/database/mysql-note-06/">MySQL笔记06-锁机制、日志体系与死锁排查</a>。</li>
+</ul>
+</article>
 <div class="article-footer">
 
 </div>
@@ -115,28 +342,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E5%B1%82%E6%9E%B6%E6%9E%84%EF%BC%9AServer-%E5%B1%82%E4%B8%8E%E5%AD%98%E5%82%A8%E5%BC%95%E6%93%8E%E5%B1%82"><span class="toc-text">分层架构：Server 层与存储引擎层</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9E%E6%8E%A5%E7%AE%A1%E7%90%86%E4%B8%8E%E6%9D%83%E9%99%90%E5%BF%AB%E7%85%A7"><span class="toc-text">连接管理与权限快照</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%8D%E6%B3%95%E8%AF%AD%E6%B3%95%E5%88%86%E6%9E%90%E4%B8%8E%E9%A2%84%E5%A4%84%E7%90%86"><span class="toc-text">词法语法分析与预处理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E4%BB%A3%E4%BB%B7%E7%9A%84%E4%BC%98%E5%8C%96%E5%99%A8%E4%B8%8E%E6%89%A7%E8%A1%8C%E5%99%A8"><span class="toc-text">基于代价的优化器与执行器</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BB%E6%B5%81%E5%AD%98%E5%82%A8%E5%BC%95%E6%93%8E%E5%AF%B9%E6%AF%94"><span class="toc-text">主流存储引擎对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SQL-%E4%B9%A6%E5%86%99%E9%A1%BA%E5%BA%8F%E4%B8%8E%E9%80%BB%E8%BE%91%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F"><span class="toc-text">SQL 书写顺序与逻辑执行顺序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%84%E9%98%B6%E6%AE%B5%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA%E4%B8%8E%E5%88%AB%E5%90%8D%E5%8F%AF%E8%A7%81%E6%80%A7"><span class="toc-text">各阶段输入输出与别名可见性</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%97%E7%AC%A6%E9%9B%86%E4%B8%8E%E6%8E%92%E5%BA%8F%E8%A7%84%E5%88%99"><span class="toc-text">字符集与排序规则</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#utf8mb4-%E4%B8%8E%E5%8E%86%E5%8F%B2-utf8mb3-%E7%9A%84%E5%AD%98%E5%82%A8%E8%BE%B9%E7%95%8C"><span class="toc-text">utf8mb4 与历史 utf8mb3 的存储边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8E%92%E5%BA%8F%E8%A7%84%E5%88%99%E5%91%BD%E5%90%8D%E7%BA%A6%E5%AE%9A%E4%B8%8E%E5%B8%B8%E8%A7%81%E5%AF%B9%E6%AF%94"><span class="toc-text">排序规则命名约定与常见对比</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%A7%E6%89%BF%E5%B1%82%E7%BA%A7%E3%80%81%E8%BF%9E%E6%8E%A5%E5%8D%8F%E5%95%86%E4%B8%8E%E5%B8%B8%E8%A7%81%E6%95%85%E9%9A%9C"><span class="toc-text">继承层级、连接协商与常见故障</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%93%E6%A0%8F%E5%AF%BC%E8%88%AA%E8%A1%94%E6%8E%A5"><span class="toc-text">专栏导航衔接</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -758,144 +983,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

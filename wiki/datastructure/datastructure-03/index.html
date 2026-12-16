@@ -20,28 +20,29 @@
   <title>数据结构：单向链表的插入、删除与访问 - Wxi's Blog</title>
 
   
-    <meta name="description" content="介绍单向链表的插入、删除、访问与查找，并说明复杂度成立的条件。">
+    <meta name="description" content="系统阐述单向链表插入删除的指针更新不变量、迭代与递归原地反转，以及快慢指针与 Floyd 判环证明。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="单向链表的插入、删除与访问">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/datastructure/datastructure-03/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="介绍单向链表的插入、删除、访问与查找，并说明复杂度成立的条件。">
+<meta property="og:description" content="系统阐述单向链表插入删除的指针更新不变量、迭代与递归原地反转，以及快慢指针与 Floyd 判环证明。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2025-01-29T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-07-15T16:00:00.000Z">
+<meta property="article:modified_time" content="2025-01-29T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="数据结构">
-<meta property="article:tag" content="链表">
-<meta property="article:tag" content="链表操作">
+<meta property="article:tag" content="线性结构">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -53,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-03/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"单向链表的插入、删除与访问","description":"介绍单向链表的插入、删除、访问与查找，并说明复杂度成立的条件。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-03/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-03/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"单向链表的插入、删除与访问","description":"系统阐述单向链表插入删除的指针更新不变量、迭代与递归原地反转，以及快慢指针与 Floyd 判环证明。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-03/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -63,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/datastructure.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -74,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link active" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link active" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a><a class="link" href="/wiki/datastructure/datastructure-07/"><span class="toc-text">哈希表、冲突解决与动态扩容</span></a><a class="link" href="/wiki/datastructure/datastructure-08/"><span class="toc-text">二叉树遍历、二叉搜索树与堆结构</span></a></div></widget>
 
 
 </div>
@@ -89,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/datastructure/">数据结构</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-01-30">2025-01-30</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-01-29T16:00:00.000Z">2025-01-30</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -102,61 +103,163 @@
     
   </div>
   </div>
-<article class="md-text content"><p>单向链表的插入和删除都围绕后继指针展开，但两种操作的更新顺序不同，复杂度也取决于是否已经取得前驱节点。</p>
-<h2 id="在已知节点后插入"><a href="#在已知节点后插入" class="headerlink" title="在已知节点后插入"></a>在已知节点后插入</h2><p>假设 <code>current</code> 是链表中的节点，<code>node</code> 是待插入节点。更新顺序不能颠倒：先让新节点指向原后继，再修改当前节点的后继。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">插入前：current -&gt; next</span><br><span class="line">插入后：current -&gt; node -&gt; next</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>单向链表的所有结构变换都围绕修改 <code>next</code> 指针展开。指针赋值一旦破坏可达性不变量，就会立即引发节点失联（内存泄漏）、自环死循环或释放后使用（Use-After-Free）。除基础增删查外，原地反转与快慢指针是构建高级链表算法的通用原语。</p>
+<h2 id="插入与删除的指针更新不变量"><a href="#插入与删除的指针更新不变量" class="headerlink" title="插入与删除的指针更新不变量"></a>插入与删除的指针更新不变量</h2><p>修改链表指针时应遵循一条不变量：<strong>在覆盖任何已有 <code>next</code> 指针之前，必须先将其指向的原后继地址保存到新节点或局部变量中</strong>，确保原链表后半段始终存在活跃引用。</p>
+<h3 id="在已知节点后插入"><a href="#在已知节点后插入" class="headerlink" title="在已知节点后插入"></a>在已知节点后插入</h3><p>将新节点 <code>node</code> 插入到 <code>current</code> 之后时，必须先连接后半段，再接入新节点：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">正确顺序：</span><br><span class="line">  初始：   current ---&gt; next_node</span><br><span class="line">  Step 1:  node-&gt;next = current-&gt;next   (node ---&gt; next_node)</span><br><span class="line">  Step 2:  current-&gt;next = node         (current ---&gt; node ---&gt; next_node)</span><br><span class="line"></span><br><span class="line">错误顺序（先改 current-&gt;next）：</span><br><span class="line">  Step 1:  current-&gt;next = node         (next_node 彻底失联，后半段链表泄漏！)</span><br><span class="line">  Step 2:  node-&gt;next = current-&gt;next   (等价于 node-&gt;next = node，形成自环死循环！)</span><br></pre></td></tr></table></figure>
 
 <figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">insert_after</span><span class="params">(ListNode* current, ListNode* node)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (current == <span class="literal">nullptr</span> || node == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    node-&gt;next = current-&gt;next;</span><br><span class="line">    current-&gt;next = node;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">insert_after</span>(<span class="params">current: ListNode, node: ListNode</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">    node.<span class="built_in">next</span> = current.<span class="built_in">next</span></span><br><span class="line">    current.<span class="built_in">next</span> = node</span><br></pre></td></tr></table></figure>
 
-<p>当前驱节点和待插入节点已经取得时，修改链接只需要固定次数操作，复杂度为 <code>O(1)</code>。若调用者只提供索引，仍需先从头遍历到对应位置，完整操作为 <code>O(n)</code>。</p>
-<h2 id="删除已知节点的后继"><a href="#删除已知节点的后继" class="headerlink" title="删除已知节点的后继"></a>删除已知节点的后继</h2><p>单向链表无法从当前节点直接向前移动，因此常见接口是“删除某个节点之后的节点”。</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">删除前：current -&gt; removed -&gt; next</span><br><span class="line">删除后：current ----------&gt; next</span><br></pre></td></tr></table></figure>
+<p>当前驱节点 <code>current</code> 与待插入节点 <code>node</code> 均已就绪时，仅需两次指针写入，复杂度为 <code>O(1)</code>；若调用方只提供逻辑索引，则必须先从 <code>head</code> 顺序遍历定位前驱，整体操作复杂度为 <code>O(n)</code>。</p>
+<h3 id="删除已知节点的后继"><a href="#删除已知节点的后继" class="headerlink" title="删除已知节点的后继"></a>删除已知节点的后继</h3><p>单向链表无法回溯前驱，标准接口是删除 <code>current</code> 的直接后继节点。操作顺序同样受内存安全约束：先缓存待删节点指针，再跳过它完成重连，最后才释放内存。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">删除前：current ---&gt; removed ---&gt; next_node</span><br><span class="line">Step 1: removed = current-&gt;next</span><br><span class="line">Step 2: current-&gt;next = removed-&gt;next   (current ---&gt; next_node)</span><br><span class="line">Step 3: delete removed                  (在 C++ 中安全释放)</span><br></pre></td></tr></table></figure>
 
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">remove_after</span><span class="params">(ListNode* current)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (current == <span class="literal">nullptr</span> || current-&gt;next == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    ListNode* removed = current-&gt;next;</span><br><span class="line">    current-&gt;next = removed-&gt;next;</span><br><span class="line">    <span class="keyword">delete</span> removed;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">void</span> <span class="title">remove_after</span><span class="params">(ListNode* current)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (current == <span class="literal">nullptr</span> || current-&gt;next == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    ListNode* removed = current-&gt;next;</span><br><span class="line">    current-&gt;next = removed-&gt;next;</span><br><span class="line">    <span class="keyword">delete</span> removed;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">remove_after</span>(<span class="params">current: ListNode</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">    <span class="keyword">if</span> current.<span class="built_in">next</span> <span class="keyword">is</span> <span class="literal">None</span>:</span><br><span class="line">        <span class="keyword">return</span></span><br><span class="line">    current.<span class="built_in">next</span> = current.<span class="built_in">next</span>.<span class="built_in">next</span></span><br></pre></td></tr></table></figure>
 
-<p>C++ 示例假设被删除节点由 <code>new</code> 创建，并由当前链表负责释放。若节点使用其他所有权模型，释放方式也要相应调整。Python 对象在没有引用后由垃圾回收机制处理，代码只修改链接。</p>
-<h2 id="访问、查找与复杂度"><a href="#访问、查找与复杂度" class="headerlink" title="访问、查找与复杂度"></a>访问、查找与复杂度</h2><p>按索引访问时，程序从头节点向后移动，直到到达目标位置：</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">ListNode* <span class="title">access</span><span class="params">(ListNode* head, <span class="type">int</span> index)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (index &lt; <span class="number">0</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">nullptr</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; index &amp;&amp; head != <span class="literal">nullptr</span>; ++i) &#123;</span><br><span class="line">        head = head-&gt;next;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> head;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>删除节点的两类常见缺陷</p>
+</strong></div><div class="body"><ol><li><strong>释放后使用（Use-After-Free）</strong>：若先执行 <code>delete current-&gt;next</code>，随后再读取 <code>current-&gt;next-&gt;next</code>，程序将访问已归还堆分配器的内存，在 C++ 中触发未定义行为。</li><li><strong>仅持有目标节点指针时的“值覆盖技巧”局限</strong>：当仅有非尾节点 <code>target</code> 而无前驱时，把 <code>target-&gt;next-&gt;value</code> 复制到 <code>target</code> 再删除 <code>target-&gt;next</code> 虽能改变逻辑序列，但它对尾节点完全失效，还会破坏外部指向 <code>target-&gt;next</code> 的指针与迭代器语义，生产容器不会采用该做法。</li></ol></div></div>
 
-<p>访问头节点是 <code>O(1)</code>；访问任意索引最坏需要经过整条链，因此是 <code>O(n)</code>。与数组不同，链表不能通过首地址和偏移量直接计算目标节点地址。</p>
-<p>按值查找也需要沿链表逐个比较：</p>
-<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">find</span><span class="params">(ListNode* head, <span class="type">int</span> target)</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> index = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">while</span> (head != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (head-&gt;value == target) &#123;</span><br><span class="line">            <span class="keyword">return</span> index;</span><br><span class="line">        &#125;</span><br><span class="line">        head = head-&gt;next;</span><br><span class="line">        ++index;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="访问、查找与操作复杂度边界"><a href="#访问、查找与操作复杂度边界" class="headerlink" title="访问、查找与操作复杂度边界"></a>访问、查找与操作复杂度边界</h2><p>链表节点地址不连续，无法通过首地址加偏移量直接寻址，按索引访问与按值查找均需要从头节点沿 <code>next</code> 指针顺序推进：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">ListNode* <span class="title">access</span><span class="params">(ListNode* head, <span class="type">int</span> index)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (index &lt; <span class="number">0</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">nullptr</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; index &amp;&amp; head != <span class="literal">nullptr</span>; ++i) &#123;</span><br><span class="line">        head = head-&gt;next;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> head;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">find</span><span class="params">(<span class="type">const</span> ListNode* head, <span class="type">int</span> target)</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> index = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">while</span> (head != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">if</span> (head-&gt;value == target) &#123;</span><br><span class="line">            <span class="keyword">return</span> index;</span><br><span class="line">        &#125;</span><br><span class="line">        head = head-&gt;next;</span><br><span class="line">        ++index;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="number">-1</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<p>线性查找的最坏时间复杂度为 <code>O(n)</code>，额外空间复杂度为 <code>O(1)</code>。</p>
 <table>
 <thead>
 <tr>
 <th>操作</th>
-<th align="right">已知前驱节点</th>
-<th align="right">只给定索引</th>
+<th align="right">已知前驱节点句柄</th>
+<th align="right">仅给定索引或目标值</th>
+<th align="right">额外空间</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>插入后继</td>
+<td>头部插入 &#x2F; 删除</td>
+<td align="right"><code>O(1)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td align="right"><code>O(1)</code></td>
+</tr>
+<tr>
+<td>任意位置后继插入</td>
 <td align="right"><code>O(1)</code></td>
 <td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
 </tr>
 <tr>
-<td>删除后继</td>
+<td>任意位置后继删除</td>
 <td align="right"><code>O(1)</code></td>
 <td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
 </tr>
 <tr>
-<td>访问节点</td>
-<td align="right">-</td>
+<td>按索引随机访问</td>
+<td align="right">不适用</td>
 <td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
 </tr>
 <tr>
-<td>按值查找</td>
-<td align="right">-</td>
+<td>按值线性查找</td>
+<td align="right">不适用</td>
 <td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
 </tr>
 </tbody></table>
-<p>“链表插入和删除是 <code>O(1)</code>”只描述修改链接的部分。定位目标位置所需的遍历不能从完整操作中省略。</p>
+<p>工程评估中不能把“链表增删是 <code>O(1)</code>”脱离前提条件孤立引用：它仅衡量修改链接本身的步骤，如果业务流程必须先遍历找到目标位置，则端到端复杂度依然是 <code>O(n)</code>。</p>
+<h2 id="原地反转链表：迭代与递归对比"><a href="#原地反转链表：迭代与递归对比" class="headerlink" title="原地反转链表：迭代与递归对比"></a>原地反转链表：迭代与递归对比</h2><p>反转单向链表要求在不分配新节点的前提下，将所有 <code>next</code> 指针方向逆转。</p>
+<h3 id="迭代三指针反转"><a href="#迭代三指针反转" class="headerlink" title="迭代三指针反转"></a>迭代三指针反转</h3><p>使用 <code>prev</code>（已反转部分的新头）、<code>curr</code>（当前待反转节点）和局部 <code>next</code>（未反转部分的入口）三个指针，每轮迭代把 <code>curr-&gt;next</code> 指向 <code>prev</code> 后整体前进一位。</p>
+<p>以链表 <code>1 -&gt; 2 -&gt; 3 -&gt; nullptr</code> 为例的指针演变轨迹：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">初始：</span><br><span class="line">  prev = nullptr</span><br><span class="line">  curr = [1] -&gt; [2] -&gt; [3] -&gt; nullptr</span><br><span class="line"></span><br><span class="line">第 1 轮（暂存 next = [2]，令 [1]-&gt;next = nullptr，推进 prev=[1], curr=[2]）：</span><br><span class="line">  nullptr &lt;- [1]     [2] -&gt; [3] -&gt; nullptr</span><br><span class="line">              ^       ^</span><br><span class="line">             prev    curr</span><br><span class="line"></span><br><span class="line">第 2 轮（暂存 next = [3]，令 [2]-&gt;next = [1]，推进 prev=[2], curr=[3]）：</span><br><span class="line">  nullptr &lt;- [1] &lt;- [2]     [3] -&gt; nullptr</span><br><span class="line">                     ^       ^</span><br><span class="line">                    prev    curr</span><br><span class="line"></span><br><span class="line">第 3 轮（暂存 next = nullptr，令 [3]-&gt;next = [2]，推进 prev=[3], curr=nullptr）：</span><br><span class="line">  nullptr &lt;- [1] &lt;- [2] &lt;- [3]    curr == nullptr（循环结束，返回 prev）</span><br><span class="line">                            ^</span><br><span class="line">                           prev</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">ListNode* <span class="title">reverse_iterative</span><span class="params">(ListNode* head)</span> </span>&#123;</span><br><span class="line">    ListNode* prev = <span class="literal">nullptr</span>;</span><br><span class="line">    ListNode* curr = head;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (curr != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        ListNode* next = curr-&gt;next; <span class="comment">// 先保存后继，防止后续链表断开</span></span><br><span class="line">        curr-&gt;next = prev;           <span class="comment">// 反转当前指针方向</span></span><br><span class="line">        prev = curr;                 <span class="comment">// prev 前移</span></span><br><span class="line">        curr = next;                 <span class="comment">// curr 前移</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> prev;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>迭代实现的时间复杂度为 <code>O(n)</code>，额外空间复杂度为 <code>O(1)</code>，对任意长度链表均无栈溢出风险。</p>
+<h3 id="递归后序反转"><a href="#递归后序反转" class="headerlink" title="递归后序反转"></a>递归后序反转</h3><p>递归写法假定 <code>reverse_recursive(head-&gt;next)</code> 已将 <code>head</code> 之后的整条子链反转并返回新头 <code>new_head</code>，此时原后继 <code>head-&gt;next</code> 恰好成为反转后子链的尾节点：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">递归返回前（head = [1]，子链 [2]-&gt;[3] 已反转为 [3]-&gt;[2]-&gt;nullptr）：</span><br><span class="line">  [1] ---&gt; [2] &lt;--- [3] (new_head)</span><br><span class="line">            |</span><br><span class="line">            v</span><br><span class="line">         nullptr</span><br><span class="line"></span><br><span class="line">执行 head-&gt;next-&gt;next = head 与 head-&gt;next = nullptr 后：</span><br><span class="line">  nullptr &lt;--- [1] &lt;--- [2] &lt;--- [3] (new_head)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">ListNode* <span class="title">reverse_recursive</span><span class="params">(ListNode* head)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (head == <span class="literal">nullptr</span> || head-&gt;next == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> head;</span><br><span class="line">    &#125;</span><br><span class="line">    ListNode* new_head = <span class="built_in">reverse_recursive</span>(head-&gt;next);</span><br><span class="line">    head-&gt;next-&gt;next = head;</span><br><span class="line">    head-&gt;next = <span class="literal">nullptr</span>; <span class="comment">// 必须断开原正向链接，否则旧首尾两节点形成双节点环</span></span><br><span class="line">    <span class="keyword">return</span> new_head;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>递归写法代码简短，但每层递归消耗一个调用栈帧，空间复杂度为 <code>O(n)</code>。当链表长度达十万级以上时会导致调用栈溢出，工程代码应优先采用迭代版本。</p>
+<h2 id="快慢指针模式与数学证明"><a href="#快慢指针模式与数学证明" class="headerlink" title="快慢指针模式与数学证明"></a>快慢指针模式与数学证明</h2><p>快慢指针（Two Pointers &#x2F; Fast-Slow Pointers）通过让两个遍历指针以不同步长或固定间距同步前进，在单次遍历与 <code>O(1)</code> 额外空间内完成中点定位、倒数定位与成环检测。</p>
+<h3 id="定位链表中点"><a href="#定位链表中点" class="headerlink" title="定位链表中点"></a>定位链表中点</h3><p>慢指针 <code>slow</code> 每次前进 1 步，快指针 <code>fast</code> 每次前进 2 步。当链表长度为偶数 <code>n = 2k</code> 时，存在“上中点（第 <code>k</code> 个）”和“下中点（第 <code>k + 1</code> 个）”两种约定，取决于 <code>fast</code> 的初始位置：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 偶数长度返回下中点（如 1-&gt;2-&gt;3-&gt;4 返回 3）</span></span><br><span class="line"><span class="function">ListNode* <span class="title">find_middle_upper_right</span><span class="params">(ListNode* head)</span> </span>&#123;</span><br><span class="line">    ListNode* slow = head;</span><br><span class="line">    ListNode* fast = head;</span><br><span class="line">    <span class="keyword">while</span> (fast != <span class="literal">nullptr</span> &amp;&amp; fast-&gt;next != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        slow = slow-&gt;next;</span><br><span class="line">        fast = fast-&gt;next-&gt;next;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> slow;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 偶数长度返回上中点（如 1-&gt;2-&gt;3-&gt;4 返回 2），适合链表归并排序断链切分</span></span><br><span class="line"><span class="function">ListNode* <span class="title">find_middle_left</span><span class="params">(ListNode* head)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (head == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">nullptr</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    ListNode* slow = head;</span><br><span class="line">    ListNode* fast = head-&gt;next;</span><br><span class="line">    <span class="keyword">while</span> (fast != <span class="literal">nullptr</span> &amp;&amp; fast-&gt;next != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        slow = slow-&gt;next;</span><br><span class="line">        fast = fast-&gt;next-&gt;next;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> slow;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在链表归并排序中，若仅剩 2 个节点 <code>1 -&gt; 2</code>，返回上中点 <code>1</code> 后令 <code>right = mid-&gt;next; mid-&gt;next = nullptr;</code> 可以把链表均匀拆成 <code>[1]</code> 与 <code>[2]</code>；若误用下中点 <code>2</code>，左半边仍是 <code>1 -&gt; 2</code>，会导致无限递归。</p>
+<h3 id="查找倒数第-k-个节点"><a href="#查找倒数第-k-个节点" class="headerlink" title="查找倒数第 k 个节点"></a>查找倒数第 k 个节点</h3><p>要单次遍历定位倒数第 <code>k</code> 个节点（<code>k ≥ 1</code>），先让 <code>fast</code> 领先 <code>slow</code> 前进 <code>k</code> 步，再让两指针以相同速度同步推进。当 <code>fast</code> 抵达 <code>nullptr</code> 时，<code>slow</code> 恰好停在倒数第 <code>k</code> 个节点上：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">ListNode* <span class="title">kth_from_end</span><span class="params">(ListNode* head, <span class="type">int</span> k)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (k &lt;= <span class="number">0</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">nullptr</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    ListNode* fast = head;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; k; ++i) &#123;</span><br><span class="line">        <span class="keyword">if</span> (fast == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="literal">nullptr</span>; <span class="comment">// 链表总长度不足 k</span></span><br><span class="line">        &#125;</span><br><span class="line">        fast = fast-&gt;next;</span><br><span class="line">    &#125;</span><br><span class="line">    ListNode* slow = head;</span><br><span class="line">    <span class="keyword">while</span> (fast != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        slow = slow-&gt;next;</span><br><span class="line">        fast = fast-&gt;next;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> slow;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>若要删除倒数第 <code>k</code> 个节点，只需搭配栈上哨兵节点 <code>ListNode dummy&#123;0, head&#125;;</code>，令 <code>slow</code> 从 <code>&amp;dummy</code> 出发、<code>fast</code> 先行 <code>k</code> 步后与 <code>slow</code> 同步推进至 <code>fast-&gt;next == nullptr</code>，此时 <code>slow</code> 正是待删节点的前驱，直接摘除即可兼容“删除原头节点”边界情况。</p>
+<h3 id="Floyd-判环与入环点证明"><a href="#Floyd-判环与入环点证明" class="headerlink" title="Floyd 判环与入环点证明"></a>Floyd 判环与入环点证明</h3><p>若单向链表尾节点错误指向了链中某个已有节点，遍历将陷入无限循环。Floyd 判环算法（龟兔赛跑算法）无需哈希表记录访问节点，仅凭 <code>O(1)</code> 空间即可同时判断是否有环并精确找出入环点。</p>
+<p>假设带环链表呈 <code>ρ</code> 形，结构参数如下：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">head                    entry (入环点)</span><br><span class="line"> o -----(长度 a)-----&gt; o ----(长度 b)----+</span><br><span class="line">                       ^                 |</span><br><span class="line">                       |                 v</span><br><span class="line">                       +----(长度 c)---- o  meet (快慢指针首次相遇点)</span><br><span class="line"></span><br><span class="line">环总长 L = b + c</span><br></pre></td></tr></table></figure>
+
+<p><strong>结论一（必相遇性）</strong>：若链表存在环，<code>slow</code> 每次走 1 步、<code>fast</code> 每次走 2 步，两者必定在环内相遇。</p>
+<ul>
+<li>证明：当 <code>slow</code> 首次进入环时，<code>fast</code> 必然已在环内某处，设沿链表方向从 <code>fast</code> 到 <code>slow</code> 的剩余步数为 <code>d</code>（<code>0 ≤ d &lt; L</code>）。每经过一轮推进，<code>fast</code> 比 <code>slow</code> 多走 1 步，两者沿环间距严格减少 <code>1</code>（<code>d -&gt; d - 1 -&gt; ... -&gt; 0</code>），不存在快指针“跳过”慢指针的可能，因此在最多 <code>L - 1</code> 步内必然重合。</li>
+</ul>
+<p><strong>结论二（入环点定位）</strong>：首次在 <code>meet</code> 相遇后，将一个指针重置到 <code>head</code>，另一个指针留在 <code>meet</code>，两者均以步长 <code>1</code> 同步前进，首次重合处即为 <code>entry</code>。</p>
+<ul>
+<li>证明：设相遇时 <code>slow</code> 走过步数为 <code>s = a + b</code>（因为环内追及不超过 <code>L</code> 步，<code>slow</code> 尚未走完一整圈），<code>fast</code> 走过步数为 <code>f = a + b + k * L</code>（<code>k ≥ 1</code>，表示快指针已在环内多绕 <code>k</code> 圈）。由于 <code>fast</code> 速度是 <code>slow</code> 的两倍：</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">2 * (a + b) = a + b + k * L</span><br><span class="line">=&gt; a + b = k * L</span><br><span class="line">=&gt; a = k * L - b = (k - 1) * L + (L - b) = (k - 1) * L + c</span><br></pre></td></tr></table></figure>
+
+<p>这说明：从 <code>head</code> 走 <code>a</code> 步抵达 <code>entry</code> 的同时，从 <code>meet</code> 出发沿环走 <code>a</code> 步，等价于先走 <code>c</code> 步回到 <code>entry</code>，再绕整环 <code>(k - 1)</code> 圈，终点同样精确落在 <code>entry</code>。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">ListNode* <span class="title">detect_cycle_entry</span><span class="params">(ListNode* head)</span> </span>&#123;</span><br><span class="line">    ListNode* slow = head;</span><br><span class="line">    ListNode* fast = head;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (fast != <span class="literal">nullptr</span> &amp;&amp; fast-&gt;next != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        slow = slow-&gt;next;</span><br><span class="line">        fast = fast-&gt;next-&gt;next;</span><br><span class="line">        <span class="keyword">if</span> (slow == fast) &#123;</span><br><span class="line">            ListNode* finder = head;</span><br><span class="line">            <span class="keyword">while</span> (finder != slow) &#123;</span><br><span class="line">                finder = finder-&gt;next;</span><br><span class="line">                slow = slow-&gt;next;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">return</span> finder;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">nullptr</span>; <span class="comment">// 无环</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="常用链表指针算法速查"><a href="#常用链表指针算法速查" class="headerlink" title="常用链表指针算法速查"></a>常用链表指针算法速查</h3><table>
+<thead>
+<tr>
+<th>算法模式</th>
+<th>指针组织</th>
+<th align="right">时间复杂度</th>
+<th align="right">额外空间</th>
+<th>易错边界</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>已知前驱增删</td>
+<td><code>current</code> + <code>removed</code></td>
+<td align="right"><code>O(1)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td>插入先连后半段；删除先重连再释放</td>
+</tr>
+<tr>
+<td>迭代原地反转</td>
+<td><code>prev</code>, <code>curr</code>, <code>next</code></td>
+<td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td>空表、单节点直接返回；循环前缓存 <code>next</code></td>
+</tr>
+<tr>
+<td>递归原地反转</td>
+<td>调用栈隐式回溯</td>
+<td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(n)</code></td>
+<td>忘记置 <code>head-&gt;next = nullptr</code> 会成环；长链栈溢出</td>
+</tr>
+<tr>
+<td>定位中点</td>
+<td><code>slow(+1)</code>, <code>fast(+2)</code></td>
+<td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td>归并切分需取上中点防止 2 节点死递归</td>
+</tr>
+<tr>
+<td>倒数第 <code>k</code> 节点</td>
+<td>固定间距 <code>k</code> 双指针</td>
+<td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td>校验 <code>k &lt;= 0</code> 或链表长度 <code>&lt; k</code>；删除时配 <code>dummy</code></td>
+</tr>
+<tr>
+<td>Floyd 判环与入环点</td>
+<td>2x 追及 + 1x 会合</td>
+<td align="right"><code>O(n)</code></td>
+<td align="right"><code>O(1)</code></td>
+<td>循环条件必须同时检查 <code>fast</code> 与 <code>fast-&gt;next</code> 非空</td>
+</tr>
+</tbody></table>
 </article>
 <div class="article-footer">
 
@@ -172,28 +275,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9C%A8%E5%B7%B2%E7%9F%A5%E8%8A%82%E7%82%B9%E5%90%8E%E6%8F%92%E5%85%A5"><span class="toc-text">在已知节点后插入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%A0%E9%99%A4%E5%B7%B2%E7%9F%A5%E8%8A%82%E7%82%B9%E7%9A%84%E5%90%8E%E7%BB%A7"><span class="toc-text">删除已知节点的后继</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BF%E9%97%AE%E3%80%81%E6%9F%A5%E6%89%BE%E4%B8%8E%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="toc-text">访问、查找与复杂度</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8F%92%E5%85%A5%E4%B8%8E%E5%88%A0%E9%99%A4%E7%9A%84%E6%8C%87%E9%92%88%E6%9B%B4%E6%96%B0%E4%B8%8D%E5%8F%98%E9%87%8F"><span class="toc-text">插入与删除的指针更新不变量</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8%E5%B7%B2%E7%9F%A5%E8%8A%82%E7%82%B9%E5%90%8E%E6%8F%92%E5%85%A5"><span class="toc-text">在已知节点后插入</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%A0%E9%99%A4%E5%B7%B2%E7%9F%A5%E8%8A%82%E7%82%B9%E7%9A%84%E5%90%8E%E7%BB%A7"><span class="toc-text">删除已知节点的后继</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BF%E9%97%AE%E3%80%81%E6%9F%A5%E6%89%BE%E4%B8%8E%E6%93%8D%E4%BD%9C%E5%A4%8D%E6%9D%82%E5%BA%A6%E8%BE%B9%E7%95%8C"><span class="toc-text">访问、查找与操作复杂度边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E5%9C%B0%E5%8F%8D%E8%BD%AC%E9%93%BE%E8%A1%A8%EF%BC%9A%E8%BF%AD%E4%BB%A3%E4%B8%8E%E9%80%92%E5%BD%92%E5%AF%B9%E6%AF%94"><span class="toc-text">原地反转链表：迭代与递归对比</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%AD%E4%BB%A3%E4%B8%89%E6%8C%87%E9%92%88%E5%8F%8D%E8%BD%AC"><span class="toc-text">迭代三指针反转</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%92%E5%BD%92%E5%90%8E%E5%BA%8F%E5%8F%8D%E8%BD%AC"><span class="toc-text">递归后序反转</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BF%AB%E6%85%A2%E6%8C%87%E9%92%88%E6%A8%A1%E5%BC%8F%E4%B8%8E%E6%95%B0%E5%AD%A6%E8%AF%81%E6%98%8E"><span class="toc-text">快慢指针模式与数学证明</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9A%E4%BD%8D%E9%93%BE%E8%A1%A8%E4%B8%AD%E7%82%B9"><span class="toc-text">定位链表中点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E6%89%BE%E5%80%92%E6%95%B0%E7%AC%AC-k-%E4%B8%AA%E8%8A%82%E7%82%B9"><span class="toc-text">查找倒数第 k 个节点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Floyd-%E5%88%A4%E7%8E%AF%E4%B8%8E%E5%85%A5%E7%8E%AF%E7%82%B9%E8%AF%81%E6%98%8E"><span class="toc-text">Floyd 判环与入环点证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E9%93%BE%E8%A1%A8%E6%8C%87%E9%92%88%E7%AE%97%E6%B3%95%E9%80%9F%E6%9F%A5"><span class="toc-text">常用链表指针算法速查</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -815,144 +916,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

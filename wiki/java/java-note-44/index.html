@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记44-SpringMVC请求处理 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Spring MVC 解决的是表现层问题。它关注的不是“业务怎么做”，而是 HTTP 请求怎么进来、参数怎么绑定、结果怎么返回给页面或前端。  DispatcherServlet 入口传统部署方式的 Web 入口配置在 web.xml 里： 12345678&lt;filter&gt;  &lt;filter-name&gt;characterEncoding&lt;&#x2F;filter-name&amp;gt">
+    <meta name="description" content="深度解析 DispatcherServlet 完整请求分发链路、参数绑定注解与 Jackson 反序列化、Filter&#x2F;Interceptor&#x2F;AOP 嵌套顺序、全局异常处理及 HttpMessageConverter 内容协商机制。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记44-SpringMVC请求处理">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-44/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Spring MVC 解决的是表现层问题。它关注的不是“业务怎么做”，而是 HTTP 请求怎么进来、参数怎么绑定、结果怎么返回给页面或前端。  DispatcherServlet 入口传统部署方式的 Web 入口配置在 web.xml 里： 12345678&lt;filter&gt;  &lt;filter-name&gt;characterEncoding&lt;&#x2F;filter-name&amp;gt">
+<meta property="og:description" content="深度解析 DispatcherServlet 完整请求分发链路、参数绑定注解与 Jackson 反序列化、Filter&#x2F;Interceptor&#x2F;AOP 嵌套顺序、全局异常处理及 HttpMessageConverter 内容协商机制。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-07-16T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-07-16T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="Spring MVC">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Spring">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-44/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记44-SpringMVC请求处理","description":"Spring MVC 解决的是表现层问题。它关注的不是“业务怎么做”，而是 HTTP 请求怎么进来、参数怎么绑定、结果怎么返回给页面或前端。\n\nDispatcherServlet 入口传统部署方式的 Web 入口配置在 web.xml 里：\n12345678&lt;filter&gt;  &lt;filter-name&gt;characterEncoding&lt;/filter-name...","url":"https://wxi7641.github.io/wiki/java/java-note-44/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-44/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记44-SpringMVC请求处理","description":"深度解析 DispatcherServlet 完整请求分发链路、参数绑定注解与 Jackson 反序列化、Filter/Interceptor/AOP 嵌套顺序、全局异常处理及 HttpMessageConverter 内容协商机制。","url":"https://wxi7641.github.io/wiki/java/java-note-44/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link active" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link active" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-16">2024-07-16</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-07-16T00:00:00.000Z">2024-07-16</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,211 +103,162 @@
     
   </div>
   </div>
-<article class="md-text content"><p>Spring MVC 解决的是表现层问题。它关注的不是“业务怎么做”，而是 <strong>HTTP 请求怎么进来、参数怎么绑定、结果怎么返回给页面或前端</strong>。</p>
-<hr>
-<h2 id="DispatcherServlet-入口"><a href="#DispatcherServlet-入口" class="headerlink" title="DispatcherServlet 入口"></a><code>DispatcherServlet</code> 入口</h2><p>传统部署方式的 Web 入口配置在 <code>web.xml</code> 里：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">filter</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">filter-name</span>&gt;</span>characterEncoding<span class="tag">&lt;/<span class="name">filter-name</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">filter-class</span>&gt;</span>org.springframework.web.filter.CharacterEncodingFilter<span class="tag">&lt;/<span class="name">filter-class</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">init-param</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">param-name</span>&gt;</span>encoding<span class="tag">&lt;/<span class="name">param-name</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">param-value</span>&gt;</span>UTF-8<span class="tag">&lt;/<span class="name">param-value</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">init-param</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">filter</span>&gt;</span></span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>Spring MVC 以 <code>DispatcherServlet</code> 为前端控制器（Front Controller），将传统 Servlet 中耦合在一起的路由分发、参数提取与类型转换、数据校验、业务调用、内容协商序列化及异常映射拆解为可插拔的组件协作管道。</p>
+<h2 id="DispatcherServlet-入口与完整请求分发链路"><a href="#DispatcherServlet-入口与完整请求分发链路" class="headerlink" title="DispatcherServlet 入口与完整请求分发链路"></a><code>DispatcherServlet</code> 入口与完整请求分发链路</h2><p>在传统 XML Web 部署中，<code>web.xml</code> 注册 <code>CharacterEncodingFilter</code> 统一请求编码，并将 <code>DispatcherServlet</code> 映射到 <code>/</code>（而非 <code>/*</code>——<code>/*</code> 会连同转发后的 <code>.jsp</code> 请求一起拦截导致视图解析死循环，而 <code>/</code> 作为默认 Servlet 匹配除 <code>.jsp</code> 外的所有路径）；在 Spring Boot 中则由 <code>DispatcherServletAutoConfiguration</code> 自动完成注册与装配。</p>
+<p>每次 HTTP 请求进入容器后，<code>DispatcherServlet.doDispatch()</code> 驱动如下完整执行链路：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br></pre></td><td class="code"><pre><span class="line">HTTP Request</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">[Servlet Filter Chain]  (CharacterEncodingFilter / CORS / Spring Security FilterChainProxy)</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">DispatcherServlet.doDispatch(request, response)</span><br><span class="line">  │</span><br><span class="line">  ├─ 1. HandlerMapping.getHandler(request)</span><br><span class="line">  │      └─ 匹配 URL + HTTP Method，返回 HandlerExecutionChain (HandlerMethod + HandlerInterceptor 列表)</span><br><span class="line">  │</span><br><span class="line">  ├─ 2. getHandlerAdapter(handler)</span><br><span class="line">  │      └─ 根据 handler 类型匹配适配器（注解控制器由 RequestMappingHandlerAdapter 处理）</span><br><span class="line">  │</span><br><span class="line">  ├─ 3. HandlerExecutionChain.applyPreHandle()</span><br><span class="line">  │      └─ 按注册正序执行各 Interceptor.preHandle()</span><br><span class="line">  │         (若第 k 个返回 false，立即中断后续流程，并逆序触发前 k-1 个已通过拦截器的 afterCompletion)</span><br><span class="line">  │</span><br><span class="line">  ├─ 4. HandlerAdapter.handle(request, response, handler)</span><br><span class="line">  │      ├─ HandlerMethodArgumentResolver  (解析 @PathVariable / @RequestParam / @RequestBody / @ModelAttribute)</span><br><span class="line">  │      ├─ HttpMessageConverter.read()    (反序列化 JSON/XML 请求体)</span><br><span class="line">  │      ├─ WebDataBinder + Validator      (类型转换、字段绑定与 @Valid 校验)</span><br><span class="line">  │      ├─ 反射调用 Controller 方法       (若存在 AOP 代理，在此进入切面拦截链)</span><br><span class="line">  │      └─ HandlerMethodReturnValueHandler (@ResponseBody -&gt; HttpMessageConverter.write()，或封装 ModelAndView)</span><br><span class="line">  │</span><br><span class="line">  ├─ 5. HandlerExecutionChain.applyPostHandle()</span><br><span class="line">  │      └─ 按注册逆序执行 Interceptor.postHandle()  [Controller 抛出异常时此步骤跳过]</span><br><span class="line">  │</span><br><span class="line">  ├─ 6. processDispatchResult()</span><br><span class="line">  │      ├─ 若存在异常 -&gt; 遍历 HandlerExceptionResolver (@RestControllerAdvice + @ExceptionHandler)</span><br><span class="line">  │      ├─ 若返回 ModelAndView -&gt; ViewResolver 解析逻辑视图并执行 View.render()</span><br><span class="line">  │      └─ 若响应已由 @ResponseBody 写入输出流 -&gt; 跳过 ViewResolver</span><br><span class="line">  │</span><br><span class="line">  └─ 7. HandlerExecutionChain.triggerAfterCompletion()</span><br><span class="line">         └─ 无论正常结束还是发生异常，按逆序执行所有已通过 preHandle 的 Interceptor.afterCompletion()</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">HTTP Response  (逆序退出 Servlet Filter Chain)</span><br></pre></td></tr></table></figure>
 
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">servlet</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">servlet-name</span>&gt;</span>springmvc<span class="tag">&lt;/<span class="name">servlet-name</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">servlet-class</span>&gt;</span>org.springframework.web.servlet.DispatcherServlet<span class="tag">&lt;/<span class="name">servlet-class</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">init-param</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">param-name</span>&gt;</span>contextConfigLocation<span class="tag">&lt;/<span class="name">param-name</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">param-value</span>&gt;</span>classpath:springmvc.xml<span class="tag">&lt;/<span class="name">param-value</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;/<span class="name">init-param</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">servlet</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">servlet-mapping</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">servlet-name</span>&gt;</span>springmvc<span class="tag">&lt;/<span class="name">servlet-name</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">url-pattern</span>&gt;</span>/<span class="tag">&lt;/<span class="name">url-pattern</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">servlet-mapping</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这几段配置带出的知识点很集中：</p>
-<table>
+<h3 id="核心协作组件职责表"><a href="#核心协作组件职责表" class="headerlink" title="核心协作组件职责表"></a>核心协作组件职责表</h3><table>
 <thead>
 <tr>
-<th>配置</th>
-<th>作用</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>CharacterEncodingFilter</code></td>
-<td>处理 POST 提交乱码</td>
-</tr>
-<tr>
-<td><code>DispatcherServlet</code></td>
-<td>前端控制器，统一接收请求</td>
-</tr>
-<tr>
-<td><code>contextConfigLocation</code></td>
-<td>指定 Spring MVC 配置文件</td>
-</tr>
-<tr>
-<td><code>url-pattern</code> 为 <code>/</code></td>
-<td>让 Spring MVC 接管大部分请求</td>
-</tr>
-</tbody></table>
-<p>所以 Spring MVC 的入口不是某个 Controller，而是 <code>DispatcherServlet</code>。</p>
-<h2 id="Spring-MVC-请求处理链"><a href="#Spring-MVC-请求处理链" class="headerlink" title="Spring MVC 请求处理链"></a>Spring MVC 请求处理链</h2><p><code>DispatcherServlet</code> 被称为前端控制器，并不是因为它自己完成所有事情，而是因为它站在请求入口位置，负责调度 Spring MVC 内部的一组组件。一次请求进入之后，大致会经过下面这条链：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">DispatcherServlet</span><br><span class="line"> ↓</span><br><span class="line">HandlerMapping 查找匹配的处理方法</span><br><span class="line"> ↓</span><br><span class="line">HandlerAdapter 调用 Controller 方法</span><br><span class="line"> ↓</span><br><span class="line">Controller 返回模型、视图名或响应数据</span><br><span class="line"> ↓</span><br><span class="line">ViewResolver 或 HttpMessageConverter 处理最终响应</span><br></pre></td></tr></table></figure>
-
-<p><code>HandlerMapping</code> 建立路径与处理方法之间的映射；<code>HandlerAdapter</code> 配合参数解析器完成绑定并调用方法；响应阶段再由视图解析器或消息转换器处理返回值。</p>
-<p>所以 Spring MVC 并不是简单把 Servlet 包了一层，而是把请求处理拆成了可扩展的多个环节。拦截器、参数绑定、数据校验、异常处理、JSON 转换，从机制上看都是在这条处理链上增加能力。</p>
-<h2 id="Web-层配置"><a href="#Web-层配置" class="headerlink" title="Web 层配置"></a>Web 层配置</h2><p>配置文件里主要的内容通常就这几块：</p>
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">context:component-scan</span> <span class="attr">base-package</span>=<span class="string">&quot;com.java.controller&quot;</span>/&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">mvc:annotation-driven</span>/&gt;</span></span><br></pre></td></tr></table></figure>
-
-<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">bean</span> <span class="attr">class</span>=<span class="string">&quot;org.springframework.web.servlet.view.InternalResourceViewResolver&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;prefix&quot;</span> <span class="attr">value</span>=<span class="string">&quot;/&quot;</span>/&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">property</span> <span class="attr">name</span>=<span class="string">&quot;suffix&quot;</span> <span class="attr">value</span>=<span class="string">&quot;.jsp&quot;</span>/&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">bean</span>&gt;</span></span><br></pre></td></tr></table></figure>
-
-<p>这三段可以直接对应三件事：</p>
-<table>
-<thead>
-<tr>
-<th>配置</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>component-scan</code></td>
-<td>扫描 <code>@Controller</code></td>
-</tr>
-<tr>
-<td><code>mvc:annotation-driven</code></td>
-<td>开启注解驱动和消息转换支持</td>
-</tr>
-<tr>
-<td><code>InternalResourceViewResolver</code></td>
-<td>把逻辑视图名拼成真实 JSP 路径</td>
-</tr>
-</tbody></table>
-<p>视图解析器会把逻辑视图名转换为 JSP 路径：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">modelAndView.setViewName(<span class="string">&quot;student_info&quot;</span>);</span><br></pre></td></tr></table></figure>
-
-<p>如果前缀是 <code>/</code>，后缀是 <code>.jsp</code>，那么逻辑视图名最终就会被解析成：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/student_info.jsp</span><br></pre></td></tr></table></figure>
-
-<h2 id="参数绑定"><a href="#参数绑定" class="headerlink" title="参数绑定"></a>参数绑定</h2><p>最基础的参数接收可以直接写普通参数：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RequestMapping(&quot;/add1&quot;)</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">add1</span><span class="params">(String name, <span class="type">int</span> age, String gender)</span> &#123;</span><br><span class="line">    System.out.println(<span class="string">&quot;name:&quot;</span> + name);</span><br><span class="line">    System.out.println(<span class="string">&quot;age:&quot;</span> + age);</span><br><span class="line">    System.out.println(<span class="string">&quot;gender:&quot;</span> + gender);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>更常见的是直接绑定到对象：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RequestMapping(&quot;/add&quot;)</span></span><br><span class="line"><span class="keyword">public</span> ModelAndView <span class="title function_">add</span><span class="params">(Student student)</span> &#123;</span><br><span class="line">    <span class="type">ModelAndView</span> <span class="variable">modelAndView</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ModelAndView</span>();</span><br><span class="line">    modelAndView.addObject(<span class="string">&quot;student&quot;</span>, student);</span><br><span class="line">    modelAndView.setViewName(<span class="string">&quot;student_info&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> modelAndView;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>对象参数可以由同名请求参数完成属性绑定：</p>
-<ul>
-<li>前端参数按名字提交</li>
-<li>Spring MVC 自动封装进 <code>Student</code></li>
-<li>开发者不再手工 <code>req.getParameter()</code> 一项一项取值</li>
-</ul>
-<p>这就是所谓的数据绑定。</p>
-<h2 id="控制器返回模型与视图"><a href="#控制器返回模型与视图" class="headerlink" title="控制器返回模型与视图"></a>控制器返回模型与视图</h2><p><code>ModelAndView</code> 同时保存模型数据和逻辑视图名：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> ModelAndView <span class="title function_">add</span><span class="params">(Student student)</span> &#123;</span><br><span class="line">    <span class="type">ModelAndView</span> <span class="variable">modelAndView</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ModelAndView</span>();</span><br><span class="line">    modelAndView.addObject(<span class="string">&quot;student&quot;</span>, student);</span><br><span class="line">    modelAndView.setViewName(<span class="string">&quot;student_info&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> modelAndView;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p><code>Model</code> 参数保存数据，方法返回逻辑视图名：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@PostMapping(&quot;/add3&quot;)</span></span><br><span class="line"><span class="keyword">public</span> String <span class="title function_">add3</span><span class="params">(Student student, Model model)</span> &#123;</span><br><span class="line">    model.addAttribute(<span class="string">&quot;student&quot;</span>, student);</span><br><span class="line">    <span class="keyword">return</span> <span class="string">&quot;student_info&quot;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>控制器也可以直接使用 Servlet API，但会增加对容器接口的依赖和样板代码：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@PostMapping(&quot;/add4&quot;)</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">add4</span><span class="params">(HttpServletRequest req, HttpServletResponse resp)</span> <span class="keyword">throws</span> ServletException, IOException &#123;</span><br><span class="line">    <span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span> req.getParameter(<span class="string">&quot;name&quot;</span>);</span><br><span class="line">    <span class="type">String</span> <span class="variable">age</span> <span class="operator">=</span> req.getParameter(<span class="string">&quot;age&quot;</span>);</span><br><span class="line">    <span class="type">String</span> <span class="variable">gender</span> <span class="operator">=</span> req.getParameter(<span class="string">&quot;gender&quot;</span>);</span><br><span class="line">    <span class="type">Student</span> <span class="variable">student</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Student</span>(<span class="literal">null</span>, name, Integer.parseInt(age), gender);</span><br><span class="line">    req.setAttribute(<span class="string">&quot;student&quot;</span>, student);</span><br><span class="line">    req.getRequestDispatcher(<span class="string">&quot;/student_info.jsp&quot;</span>).forward(req, resp);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>三种返回方式的差异如下：</p>
-<table>
-<thead>
-<tr>
-<th>写法</th>
-<th>特点</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>ModelAndView</code></td>
-<td>模型与视图放在一个对象里，结构清晰</td>
-</tr>
-<tr>
-<td><code>Model + String</code></td>
-<td>更轻量，更常见</td>
-</tr>
-<tr>
-<td>原生 Servlet</td>
-<td>自由但样板代码明显更多</td>
-</tr>
-</tbody></table>
-<h2 id="转发与重定向"><a href="#转发与重定向" class="headerlink" title="转发与重定向"></a>转发与重定向</h2><p>删除场景用了 <code>redirect:</code>：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RequestMapping(&quot;/deleteById&quot;)</span></span><br><span class="line"><span class="keyword">public</span> String <span class="title function_">deleteById</span><span class="params">(Integer id)</span> &#123;</span><br><span class="line">    System.out.println(<span class="string">&quot;id:&quot;</span> + id);</span><br><span class="line">    <span class="keyword">return</span> <span class="string">&quot;redirect:/student/selectAll&quot;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>这说明 Spring MVC 里返回 <code>String</code> 不只是视图名，还可以带控制语义。</p>
-<table>
-<thead>
-<tr>
-<th>返回值</th>
-<th>含义</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>&quot;student_info&quot;</code></td>
-<td>交给视图解析器解析</td>
-</tr>
-<tr>
-<td><code>&quot;redirect:/xxx&quot;</code></td>
-<td>浏览器重定向到新地址</td>
-</tr>
-</tbody></table>
-<p>这一点和 Servlet 里的 <code>forward</code> &#x2F; <code>sendRedirect</code> 是可以一一对应起来的。</p>
-<h2 id="ResponseBody-与消息转换"><a href="#ResponseBody-与消息转换" class="headerlink" title="@ResponseBody 与消息转换"></a><code>@ResponseBody</code> 与消息转换</h2><p><code>@ResponseBody</code> 改变返回值的处理方式：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RequestMapping(&quot;/selectById&quot;)</span></span><br><span class="line"><span class="comment">// @ResponseBody</span></span><br><span class="line"><span class="keyword">public</span> Student <span class="title function_">selectById</span><span class="params">(Integer id)</span> &#123;</span><br><span class="line">    <span class="type">Student</span> <span class="variable">student</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Student</span>(<span class="number">1</span>, <span class="string">&quot;张三&quot;</span>, <span class="number">23</span>, <span class="string">&quot;男&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> student;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p>当 <code>@ResponseBody</code> 打开之后，返回值就不再交给 JSP，而是直接写入响应体。配合 <code>mvc:annotation-driven</code>，对象通常会被转换成 JSON。</p>
-<p>是否返回页面或响应体属于接口契约的一部分，不能仅按项目是否前后端分离判断。</p>
-<p>与之经常一起出现的是 <code>@RequestBody</code>。<code>@ResponseBody</code> 关注的是“响应怎么写出去”，<code>@RequestBody</code> 关注的是“请求体怎么读进来”。表单提交时，参数通常来自 query string 或 form data；前端提交 JSON 时，请求数据通常在 body 中，这时就需要消息转换器把 JSON 反序列化成 Java 对象。二者方向不同，但都依赖 Spring MVC 的消息转换机制。</p>
-<h2 id="RequestParam-参数约束"><a href="#RequestParam-参数约束" class="headerlink" title="@RequestParam 参数约束"></a><code>@RequestParam</code> 参数约束</h2><p>分页参数可以声明默认值：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RequestMapping(&quot;/selectByPage&quot;)</span></span><br><span class="line"><span class="keyword">public</span> String <span class="title function_">selectByPage</span><span class="params">(<span class="meta">@RequestParam(defaultValue = &quot;1&quot;)</span> Integer pageNo,</span></span><br><span class="line"><span class="params"><span class="meta">@RequestParam(defaultValue = &quot;3&quot;)</span> Integer pageSize,</span></span><br><span class="line"><span class="params"><span class="meta">@RequestParam(defaultValue = &quot;4&quot;)</span> Integer totalPage)</span> &#123;</span><br><span class="line">    System.out.println(<span class="string">&quot;pageNo:&quot;</span> + pageNo);</span><br><span class="line">    System.out.println(<span class="string">&quot;pageSize:&quot;</span> + pageSize);</span><br><span class="line">    System.out.println(<span class="string">&quot;totalPage:&quot;</span> + totalPage);</span><br><span class="line">    <span class="keyword">return</span> <span class="string">&quot;/student_info.jsp&quot;</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
-
-<p><code>@RequestParam</code> 可以声明参数名、默认值和是否必填：</p>
-<ul>
-<li>参数名映射</li>
-<li>默认值</li>
-<li>必填与否</li>
-</ul>
-<p>相比手动判空，这种写法更接近“声明式参数处理”。</p>
-<p>这里还有一个容易被忽略的细节：可选参数更适合使用 <code>Integer</code>、<code>Long</code> 这类包装类型，而不是 <code>int</code>、<code>long</code> 这样的基本类型。因为请求参数不存在时，包装类型可以接收 <code>null</code>，基本类型却无法表达“没有值”这个状态。如果方法参数又没有设置默认值，就很容易出现绑定失败。分页参数之所以常配合 <code>defaultValue</code>，正是为了让请求缺省时仍然有稳定的业务含义。</p>
-<h2 id="请求处理链"><a href="#请求处理链" class="headerlink" title="请求处理链"></a>请求处理链</h2><p>把这一套代码串起来，请求的大致流向其实很清楚：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">浏览器 -&gt; DispatcherServlet -&gt; Controller -&gt; Model/ModelAndView -&gt; 视图解析器或响应体</span><br></pre></td></tr></table></figure>
-
-<p>如果是页面返回：</p>
-<ul>
-<li>Controller 处理参数</li>
-<li>把数据放进 <code>Model</code> 或 <code>ModelAndView</code></li>
-<li>视图解析器找到 JSP</li>
-</ul>
-<p>如果是接口返回：</p>
-<ul>
-<li>Controller 处理参数</li>
-<li>返回对象或数据</li>
-<li>消息转换器序列化成 JSON</li>
-</ul>
-<h2 id="请求处理边界"><a href="#请求处理边界" class="headerlink" title="请求处理边界"></a>请求处理边界</h2><table>
-<thead>
-<tr>
-<th>环节</th>
-<th>负责什么</th>
+<th>核心组件</th>
+<th>典型默认实现</th>
+<th>职责契约</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>DispatcherServlet</code></td>
-<td>统一接收请求</td>
+<td><code>DispatcherServlet</code></td>
+<td>前端调度中枢，编排各组件执行与异常处理，自身不承载业务逻辑</td>
 </tr>
 <tr>
 <td><code>HandlerMapping</code></td>
-<td>找到匹配的控制器方法</td>
+<td><code>RequestMappingHandlerMapping</code></td>
+<td>建立请求路径&#x2F;方法&#x2F;请求头与 <code>HandlerMethod</code> 的映射关系，组装 <code>HandlerExecutionChain</code></td>
 </tr>
 <tr>
-<td>Controller</td>
-<td>处理请求参数和业务入口</td>
+<td><code>HandlerAdapter</code></td>
+<td><code>RequestMappingHandlerAdapter</code></td>
+<td>屏蔽不同类型处理器差异，统筹参数解析、数据绑定、方法反射调用与返回值处理</td>
 </tr>
 <tr>
-<td><code>Model</code> &#x2F; <code>ModelAndView</code></td>
-<td>准备返回数据</td>
+<td><code>HandlerMethodArgumentResolver</code></td>
+<td><code>RequestParamMethodArgumentResolver</code>、<code>RequestResponseBodyMethodProcessor</code> 等</td>
+<td>将 HTTP 请求的各部分（URI 路径、Query、Header、Body）解析为 Controller 方法的强类型 Java 参数</td>
 </tr>
 <tr>
-<td>视图解析器</td>
-<td>定位页面</td>
+<td><code>HttpMessageConverter</code></td>
+<td><code>MappingJackson2HttpMessageConverter</code>、<code>StringHttpMessageConverter</code> 等</td>
+<td>负责 HTTP 请求体与响应体和 Java 对象之间的双向序列化&#x2F;反序列化</td>
 </tr>
 <tr>
-<td>消息转换器</td>
-<td>把对象转成响应内容</td>
+<td><code>HandlerExceptionResolver</code></td>
+<td><code>ExceptionHandlerExceptionResolver</code></td>
+<td>捕获处理链中抛出的异常并转换为统一错误响应或错误视图</td>
+</tr>
+<tr>
+<td><code>ViewResolver</code></td>
+<td><code>InternalResourceViewResolver</code>、Thymeleaf <code>ViewResolver</code></td>
+<td>将逻辑视图名（如 <code>&quot;student_info&quot;</code>）解析为具体服务端视图模板并渲染</td>
 </tr>
 </tbody></table>
-<p>页面返回和 JSON 返回的判断应由接口契约决定。<code>String</code> 返回值在没有 <code>@ResponseBody</code> 时通常是视图名，加入消息转换后才会被序列化为响应数据；参数绑定还应结合校验和异常处理，不能只依赖 <code>Integer.parseInt</code> 等转换调用。</p>
+<h2 id="参数绑定机制与核心注解对比"><a href="#参数绑定机制与核心注解对比" class="headerlink" title="参数绑定机制与核心注解对比"></a>参数绑定机制与核心注解对比</h2><p>Controller 方法接收请求数据时，不同注解对应不同的 HTTP 报文位置、解析器与边界陷阱：</p>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>HTTP 报文读取位置</th>
+<th>底层解析机制</th>
+<th>典型边界与陷阱</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@RequestParam</code></td>
+<td>URL Query String 或 <code>x-www-form-urlencoded</code> &#x2F; <code>multipart/form-data</code> 表单字段</td>
+<td><code>RequestParamMethodArgumentResolver</code> + <code>ConversionService</code></td>
+<td>默认 <code>required = true</code>；指定 <code>defaultValue</code> 会隐式将 <code>required</code> 置为 <code>false</code>；可选参数须使用包装类（如 <code>Integer</code>），基本类型 <code>int</code> 接收 <code>null</code> 会直接抛出 <code>IllegalStateException</code></td>
+</tr>
+<tr>
+<td><code>@PathVariable</code></td>
+<td>URI 路径模板变量（如 <code>/api/v1/students/&#123;id&#125;</code>）</td>
+<td><code>PathVariableMethodArgumentResolver</code></td>
+<td>支持正则约束（<code>/&#123;id:\\d+&#125;</code>）；默认必填，用于 RESTful 资源定位</td>
+</tr>
+<tr>
+<td><code>@RequestBody</code></td>
+<td>HTTP 请求体原始字节流（常为 <code>application/json</code>）</td>
+<td><code>RequestResponseBodyMethodProcessor</code> -&gt; <code>HttpMessageConverter</code>（默认 Jackson）</td>
+<td>**Servlet 请求输入流只能读取一次，同一方法最多只能声明一个 <code>@RequestBody</code>**；客户端必须携带匹配 <code>Content-Type</code>，否则返回 <code>415 Unsupported Media Type</code></td>
+</tr>
+<tr>
+<td><code>@ModelAttribute</code></td>
+<td>多个 Query &#x2F; Form 字段聚合绑定至复合 POJO</td>
+<td><code>ServletModelAttributeMethodProcessor</code> + <code>WebDataBinder</code></td>
+<td>方法参数上可省略注解；<strong>禁止直接绑定数据库 Entity</strong>（防止 Mass Assignment 恶意注入 <code>role</code>&#x2F;<code>balance</code> 等敏感字段，应使用专用 DTO 或 <code>@InitBinder</code> 限制允许字段）</td>
+</tr>
+</tbody></table>
+<p>以下代码对比四类参数绑定注解与 Jakarta Bean Validation（<code>@Valid</code>）在 REST 控制器中的协作写法：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> jakarta.validation.Valid;</span><br><span class="line"><span class="keyword">import</span> jakarta.validation.constraints.Min;</span><br><span class="line"><span class="keyword">import</span> jakarta.validation.constraints.NotBlank;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.GetMapping;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.ModelAttribute;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.PathVariable;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.PostMapping;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.RequestBody;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.RequestMapping;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.RequestParam;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.RestController;</span><br><span class="line"></span><br><span class="line"><span class="meta">@RestController</span></span><br><span class="line"><span class="meta">@RequestMapping(&quot;/api/v1/students&quot;)</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">StudentApiController</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 1. @PathVariable 定位路径资源 + @RequestParam 接收带默认值的分页/过滤参数</span></span><br><span class="line">    <span class="meta">@GetMapping(&quot;/&#123;classId&#125;&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> PageResult&lt;StudentDto&gt; <span class="title function_">listByClass</span><span class="params">(</span></span><br><span class="line"><span class="params">            <span class="meta">@PathVariable(&quot;classId&quot;)</span> Long classId,</span></span><br><span class="line"><span class="params">            <span class="meta">@RequestParam(defaultValue = &quot;1&quot;)</span> Integer pageNo,</span></span><br><span class="line"><span class="params">            <span class="meta">@RequestParam(defaultValue = &quot;20&quot;)</span> Integer pageSize)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> PageResult.empty(classId, pageNo, pageSize);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 2. @ModelAttribute 将多个 Query 参数聚合绑定至查询条件 DTO（注解本身可省略）</span></span><br><span class="line">    <span class="meta">@GetMapping(&quot;/search&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> PageResult&lt;StudentDto&gt; <span class="title function_">search</span><span class="params">(<span class="meta">@ModelAttribute</span> StudentQuery query)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> PageResult.ofQuery(query);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 3. @RequestBody 经由 MappingJackson2HttpMessageConverter 反序列化 JSON，并由 @Valid 触发字段校验</span></span><br><span class="line">    <span class="meta">@PostMapping</span></span><br><span class="line">    <span class="keyword">public</span> StudentDto <span class="title function_">create</span><span class="params">(<span class="meta">@Valid</span> <span class="meta">@RequestBody</span> CreateStudentRequest request)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">StudentDto</span>(<span class="number">1L</span>, request.name(), request.age());</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">CreateStudentRequest</span><span class="params">(</span></span><br><span class="line"><span class="params">            @NotBlank(message = &quot;姓名不能为空&quot;)</span> String name,</span><br><span class="line">            <span class="meta">@Min(value = 1, message = &quot;年龄必须大于 0&quot;)</span> Integer age) &#123;&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>使用 <code>@RequestBody</code> 配合 Jackson 反序列化时，需确认目标类型具备可实例化途径：普通 POJO 需要默认无参构造器（配合 Setter 或字段可见性）或标注 <code>@JsonCreator</code> 的全参构造器；Java <code>record</code> 类型在 Jackson 2.12+ 中原生支持通过规范构造器直接反序列化。</p>
+<h2 id="响应处理：视图解析与-HttpMessageConverter-内容协商"><a href="#响应处理：视图解析与-HttpMessageConverter-内容协商" class="headerlink" title="响应处理：视图解析与 HttpMessageConverter 内容协商"></a>响应处理：视图解析与 <code>HttpMessageConverter</code> 内容协商</h2><p>Spring MVC 依据控制器返回值与注解契约，在“服务端视图渲染”与“HTTP 响应体直写”两条输出路径间切换：</p>
+<h3 id="服务端视图、转发与重定向"><a href="#服务端视图、转发与重定向" class="headerlink" title="服务端视图、转发与重定向"></a>服务端视图、转发与重定向</h3><p>当控制器标注 <code>@Controller</code> 且未标注 <code>@ResponseBody</code> 时，返回值经由 <code>ViewResolver</code> 解析：</p>
+<ul>
+<li>**<code>Model + String</code> &#x2F; <code>ModelAndView</code>**：将模型数据放入请求作用域（<code>request.setAttribute</code>），再由 <code>InternalResourceViewResolver</code> 拼接前缀与后缀（如 <code>/</code> + <code>student_info</code> + <code>.jsp</code>）执行服务端视图渲染。</li>
+<li><strong><code>forward:/path</code>（服务端内部转发）</strong>：仅发生一次 HTTP 请求，浏览器地址栏不变，原 <code>HttpServletRequest</code> 中的属性在转发目标中继续有效。</li>
+<li><strong><code>redirect:/path</code>（客户端重定向）</strong>：服务端返回 <code>HTTP 302 Found</code> 与 <code>Location</code> 响应头，浏览器发起第二次新请求，原请求属性丢失；常用于 POST 提交后的 PRG（Post-Redirect-Get）模式，防止刷新页面重复提交表单。</li>
+</ul>
+<h3 id="ResponseBody-与-HttpMessageConverter-内容协商机制"><a href="#ResponseBody-与-HttpMessageConverter-内容协商机制" class="headerlink" title="@ResponseBody 与 HttpMessageConverter 内容协商机制"></a><code>@ResponseBody</code> 与 <code>HttpMessageConverter</code> 内容协商机制</h3><p>在 <code>@RestController</code>（即 <code>@Controller</code> + <code>@ResponseBody</code>）或方法级 <code>@ResponseBody</code> 场景下，返回值交由 <code>RequestResponseBodyMethodProcessor</code> 跳过 <code>ViewResolver</code>，直接基于<strong>内容协商（Content Negotiation）</strong>挑选匹配的 <code>HttpMessageConverter</code> 写入响应流：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">Controller 返回 Java 对象</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">ContentNegotiationManager 解析客户端期望的媒体类型</span><br><span class="line">  │  (默认依据 HTTP 请求头 Accept，如 application/json、application/xml、text/plain)</span><br><span class="line">  ▼</span><br><span class="line">遍历已注册的 HttpMessageConverter 列表，寻找首个满足 canWrite(returnType, selectedMediaType) 的转换器</span><br><span class="line">  │  ├─ 返回 String           -&gt; StringHttpMessageConverter (写入 text/plain)</span><br><span class="line">  │  ├─ 返回 byte[] / Resource -&gt; ByteArrayHttpMessageConverter / ResourceHttpMessageConverter</span><br><span class="line">  │  └─ 返回普通 POJO / Record -&gt; MappingJackson2HttpMessageConverter (序列化为 JSON 并设置 Content-Type)</span><br><span class="line">  ▼</span><br><span class="line">调用 converter.write(body, mediaType, outputMessage) 写出响应流</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>ResponseBodyAdvice 包装 String 返回值的经典类型转换陷阱</p>
+</strong></div><div class="body"><p>若项目通过 <code>ResponseBodyAdvice</code> 统一将所有 Controller 返回值包装为 <code>ApiResponse&lt;T&gt;</code>，当某个接口直接返回 <code>String</code> 时，Spring MVC 会在进入 <code>beforeBodyWrite()</code> 之前就先选定 <code>StringHttpMessageConverter</code>；一旦 <code>beforeBodyWrite()</code> 把 <code>String</code> 改写为 <code>ApiResponse</code> 对象返回，就会立即触发 <code>ClassCastException: ApiResponse cannot be cast to String</code>。常见解法是在 <code>beforeBodyWrite()</code> 中对 <code>String</code> 单独用 <code>ObjectMapper.writeValueAsString()</code> 序列化为 JSON 字符串，或在 <code>WebMvcConfigurer.extendMessageConverters()</code> 中将 <code>MappingJackson2HttpMessageConverter</code> 置于 <code>StringHttpMessageConverter</code> 之前。</p></div></div>
+
+<h2 id="Filter、HandlerInterceptor-与-Spring-AOP-执行嵌套顺序"><a href="#Filter、HandlerInterceptor-与-Spring-AOP-执行嵌套顺序" class="headerlink" title="Filter、HandlerInterceptor 与 Spring AOP 执行嵌套顺序"></a><code>Filter</code>、<code>HandlerInterceptor</code> 与 Spring AOP 执行嵌套顺序</h2><p>在 Web 请求全链路中，Servlet <code>Filter</code>、Spring MVC <code>HandlerInterceptor</code> 与 Spring AOP 切面呈严格的同心洋葱嵌套关系：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">HTTP Request</span><br><span class="line">  └─► Servlet Filter.doFilter() [前处理]</span><br><span class="line">        └─► DispatcherServlet.doDispatch()</span><br><span class="line">              └─► HandlerInterceptor.preHandle()</span><br><span class="line">                    └─► Spring AOP @Around(before) / @Before</span><br><span class="line">                          └─► Controller 方法体执行 (及内部 Service 调用)</span><br><span class="line">                    └─► Spring AOP @AfterReturning / @AfterThrowing / @After / @Around(after)</span><br><span class="line">              └─► HandlerInterceptor.postHandle()        [仅在无异常时执行]</span><br><span class="line">              └─► ViewResolver 渲染 / HandlerExceptionResolver 处理异常</span><br><span class="line">              └─► HandlerInterceptor.afterCompletion()   [始终执行，适合清理 ThreadLocal]</span><br><span class="line">        └─► DispatcherServlet 返回</span><br><span class="line">  └─► Servlet Filter.doFilter() [后处理 / finally]</span><br><span class="line">HTTP Response</span><br></pre></td></tr></table></figure>
+
+<p>三者的能力边界与工程选型对照如下：</p>
+<table>
+<thead>
+<tr>
+<th>对比维度</th>
+<th>Servlet <code>Filter</code></th>
+<th>Spring MVC <code>HandlerInterceptor</code></th>
+<th>Spring AOP（<code>@Aspect</code>）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>归属规范</strong></td>
+<td>Jakarta Servlet 规范（容器层）</td>
+<td>Spring MVC（<code>DispatcherServlet</code> 内）</td>
+<td>Spring Core &#x2F; AOP（IoC 容器代理层）</td>
+</tr>
+<tr>
+<td><strong>执行粒度</strong></td>
+<td>拦截所有进入 Servlet 容器的请求（含静态资源与未匹配路由）</td>
+<td>仅拦截进入 <code>DispatcherServlet</code> 并成功映射的 MVC Handler</td>
+<td>拦截任意 Spring Bean 的匹配方法（不限于 Web 层）</td>
+</tr>
+<tr>
+<td><strong>上下文感知能力</strong></td>
+<td>仅可见原始 <code>HttpServletRequest</code> &#x2F; <code>HttpServletResponse</code></td>
+<td>可见目标 <code>HandlerMethod</code> 与方法&#x2F;类上的注解，<strong>无法直接获取解析后的 Java 参数值</strong></td>
+<td>可直接读取绑定完成后的强类型方法参数、返回值与抛出异常</td>
+</tr>
+<tr>
+<td><strong>异常被 <code>@RestControllerAdvice</code> 捕获</strong></td>
+<td><strong>否</strong>（在 <code>DispatcherServlet</code> 之外）</td>
+<td><strong>是</strong>（<code>preHandle</code>、<code>postHandle</code> 内抛出的异常可被捕获）</td>
+<td><strong>是</strong>（Controller 内触发的切面异常可被捕获）</td>
+</tr>
+<tr>
+<td><strong>典型适用场景</strong></td>
+<td>字符编码、CORS、XSS 过滤、请求体可重复读包装（<code>ContentCachingRequestWrapper</code>）、Spring Security 认证链</td>
+<td>MVC 路径鉴权、接口幂等&#x2F;限流注解检查、请求级 MDC <code>traceId</code> 绑定与清理</td>
+<td>业务操作审计日志、接口耗时统计、声明式事务、方法级缓存</td>
+</tr>
+</tbody></table>
+<h2 id="全局统一异常处理（-RestControllerAdvice-ExceptionHandler）"><a href="#全局统一异常处理（-RestControllerAdvice-ExceptionHandler）" class="headerlink" title="全局统一异常处理（@RestControllerAdvice + @ExceptionHandler）"></a>全局统一异常处理（<code>@RestControllerAdvice</code> + <code>@ExceptionHandler</code>）</h2><p><code>@RestControllerAdvice</code>（<code>@ControllerAdvice</code> + <code>@ResponseBody</code>）配合 <code>@ExceptionHandler</code> 底层由 <code>ExceptionHandlerExceptionResolver</code> 驱动。当处理链抛出异常时，解析器按<strong>继承树最精确匹配原则</strong>（子类异常处理器优先于父类异常处理器）定位对应方法，将异常转化为结构化错误响应，避免 Controller 中充斥重复的 <code>try-catch</code> 块：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> jakarta.validation.ConstraintViolationException;</span><br><span class="line"><span class="keyword">import</span> java.util.stream.Collectors;</span><br><span class="line"><span class="keyword">import</span> org.slf4j.Logger;</span><br><span class="line"><span class="keyword">import</span> org.slf4j.LoggerFactory;</span><br><span class="line"><span class="keyword">import</span> org.springframework.http.HttpStatus;</span><br><span class="line"><span class="keyword">import</span> org.springframework.http.converter.HttpMessageNotReadableException;</span><br><span class="line"><span class="keyword">import</span> org.springframework.validation.BindException;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.MethodArgumentNotValidException;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.ExceptionHandler;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.ResponseStatus;</span><br><span class="line"><span class="keyword">import</span> org.springframework.web.bind.annotation.RestControllerAdvice;</span><br><span class="line"></span><br><span class="line"><span class="meta">@RestControllerAdvice</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">GlobalExceptionHandler</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">Logger</span> <span class="variable">log</span> <span class="operator">=</span> LoggerFactory.getLogger(GlobalExceptionHandler.class);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 1. @RequestBody + @Valid 参数校验失败</span></span><br><span class="line">    <span class="meta">@ExceptionHandler(MethodArgumentNotValidException.class)</span></span><br><span class="line">    <span class="meta">@ResponseStatus(HttpStatus.BAD_REQUEST)</span></span><br><span class="line">    <span class="keyword">public</span> ErrorResponse <span class="title function_">handleMethodArgNotValid</span><span class="params">(MethodArgumentNotValidException ex)</span> &#123;</span><br><span class="line">        <span class="type">String</span> <span class="variable">detail</span> <span class="operator">=</span> ex.getBindingResult().getFieldErrors().stream()</span><br><span class="line">                .map(err -&gt; err.getField() + <span class="string">&quot;: &quot;</span> + err.getDefaultMessage())</span><br><span class="line">                .collect(Collectors.joining(<span class="string">&quot;; &quot;</span>));</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ErrorResponse</span>(<span class="string">&quot;INVALID_ARGUMENT&quot;</span>, detail);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 2. Query / Form 参数绑定或单参数校验失败</span></span><br><span class="line">    <span class="meta">@ExceptionHandler(&#123; BindException.class, ConstraintViolationException.class, HttpMessageNotReadableException.class &#125;)</span></span><br><span class="line">    <span class="meta">@ResponseStatus(HttpStatus.BAD_REQUEST)</span></span><br><span class="line">    <span class="keyword">public</span> ErrorResponse <span class="title function_">handleBadRequest</span><span class="params">(Exception ex)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ErrorResponse</span>(<span class="string">&quot;BAD_REQUEST&quot;</span>, <span class="string">&quot;请求参数格式不正确或缺失必填项&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 3. 受控业务异常：返回明确业务错误码</span></span><br><span class="line">    <span class="meta">@ExceptionHandler(BusinessException.class)</span></span><br><span class="line">    <span class="meta">@ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)</span></span><br><span class="line">    <span class="keyword">public</span> ErrorResponse <span class="title function_">handleBusiness</span><span class="params">(BusinessException ex)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ErrorResponse</span>(ex.getCode(), ex.getMessage());</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 4. 兜底系统异常：内部记录完整堆栈，对外仅返回脱敏提示，禁止泄露底层 SQL 或类路径</span></span><br><span class="line">    <span class="meta">@ExceptionHandler(Exception.class)</span></span><br><span class="line">    <span class="meta">@ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)</span></span><br><span class="line">    <span class="keyword">public</span> ErrorResponse <span class="title function_">handleUnexpected</span><span class="params">(Exception ex)</span> &#123;</span><br><span class="line">        log.error(<span class="string">&quot;Unhandled server exception&quot;</span>, ex);</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ErrorResponse</span>(<span class="string">&quot;INTERNAL_ERROR&quot;</span>, <span class="string">&quot;服务内部异常，请稍后重试&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">record</span> <span class="title class_">ErrorResponse</span><span class="params">(String code, String message)</span> &#123;&#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>@RestControllerAdvice 的作用域盲区</p>
+</strong></div><div class="body"><p><code>@RestControllerAdvice</code> 只能拦截进入 <code>DispatcherServlet</code> 之后抛出的异常。若异常发生在 <strong>Servlet <code>Filter</code></strong> 中（例如在过滤器阶段验证 JWT 失败直接抛异常），请求尚未到达 <code>DispatcherServlet</code>，<code>@ExceptionHandler</code> 不会被触发，请求将直接回退到 Servlet 容器错误页或 Spring Boot 的 <code>/error</code>（<code>BasicErrorController</code>）。此类异常需在 Filter 中直接写回 JSON 响应，或显式注入 <code>HandlerExceptionResolver</code> 将异常转发给 MVC 异常解析链。</p></div></div>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-54/">Java笔记54-Spring注解开发与组件扫描</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-45/">Java笔记45-SpringBoot快速入门</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-54-spring-tx/">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-46/">Java笔记46-SSM整合项目</a></div></section></div>
 
 
 
@@ -315,28 +268,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#DispatcherServlet-%E5%85%A5%E5%8F%A3"><span class="toc-text">DispatcherServlet 入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Spring-MVC-%E8%AF%B7%E6%B1%82%E5%A4%84%E7%90%86%E9%93%BE"><span class="toc-text">Spring MVC 请求处理链</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Web-%E5%B1%82%E9%85%8D%E7%BD%AE"><span class="toc-text">Web 层配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A"><span class="toc-text">参数绑定</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A7%E5%88%B6%E5%99%A8%E8%BF%94%E5%9B%9E%E6%A8%A1%E5%9E%8B%E4%B8%8E%E8%A7%86%E5%9B%BE"><span class="toc-text">控制器返回模型与视图</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AC%E5%8F%91%E4%B8%8E%E9%87%8D%E5%AE%9A%E5%90%91"><span class="toc-text">转发与重定向</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#ResponseBody-%E4%B8%8E%E6%B6%88%E6%81%AF%E8%BD%AC%E6%8D%A2"><span class="toc-text">@ResponseBody 与消息转换</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#RequestParam-%E5%8F%82%E6%95%B0%E7%BA%A6%E6%9D%9F"><span class="toc-text">@RequestParam 参数约束</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%B7%E6%B1%82%E5%A4%84%E7%90%86%E9%93%BE"><span class="toc-text">请求处理链</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%B7%E6%B1%82%E5%A4%84%E7%90%86%E8%BE%B9%E7%95%8C"><span class="toc-text">请求处理边界</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#DispatcherServlet-%E5%85%A5%E5%8F%A3%E4%B8%8E%E5%AE%8C%E6%95%B4%E8%AF%B7%E6%B1%82%E5%88%86%E5%8F%91%E9%93%BE%E8%B7%AF"><span class="toc-text">DispatcherServlet 入口与完整请求分发链路</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%8D%8F%E4%BD%9C%E7%BB%84%E4%BB%B6%E8%81%8C%E8%B4%A3%E8%A1%A8"><span class="toc-text">核心协作组件职责表</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E6%95%B0%E7%BB%91%E5%AE%9A%E6%9C%BA%E5%88%B6%E4%B8%8E%E6%A0%B8%E5%BF%83%E6%B3%A8%E8%A7%A3%E5%AF%B9%E6%AF%94"><span class="toc-text">参数绑定机制与核心注解对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%93%8D%E5%BA%94%E5%A4%84%E7%90%86%EF%BC%9A%E8%A7%86%E5%9B%BE%E8%A7%A3%E6%9E%90%E4%B8%8E-HttpMessageConverter-%E5%86%85%E5%AE%B9%E5%8D%8F%E5%95%86"><span class="toc-text">响应处理：视图解析与 HttpMessageConverter 内容协商</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%8D%E5%8A%A1%E7%AB%AF%E8%A7%86%E5%9B%BE%E3%80%81%E8%BD%AC%E5%8F%91%E4%B8%8E%E9%87%8D%E5%AE%9A%E5%90%91"><span class="toc-text">服务端视图、转发与重定向</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#ResponseBody-%E4%B8%8E-HttpMessageConverter-%E5%86%85%E5%AE%B9%E5%8D%8F%E5%95%86%E6%9C%BA%E5%88%B6"><span class="toc-text">@ResponseBody 与 HttpMessageConverter 内容协商机制</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Filter%E3%80%81HandlerInterceptor-%E4%B8%8E-Spring-AOP-%E6%89%A7%E8%A1%8C%E5%B5%8C%E5%A5%97%E9%A1%BA%E5%BA%8F"><span class="toc-text">Filter、HandlerInterceptor 与 Spring AOP 执行嵌套顺序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%A8%E5%B1%80%E7%BB%9F%E4%B8%80%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86%EF%BC%88-RestControllerAdvice-ExceptionHandler%EF%BC%89"><span class="toc-text">全局统一异常处理（@RestControllerAdvice + @ExceptionHandler）</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -958,144 +909,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

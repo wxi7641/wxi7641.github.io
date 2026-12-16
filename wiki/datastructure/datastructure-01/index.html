@@ -20,29 +20,29 @@
   <title>数据结构：整数编码、字符编码与数组 - Wxi's Blog</title>
 
   
-    <meta name="description" content="介绍有符号整数的补码表示、Unicode 编码体系与数组的连续存储。">
+    <meta name="description" content="解析有符号整数补码与溢出语义、IEEE 754 浮点数精度边界、UTF 字符编码三层排错模型及数组的连续存储与内存对齐。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="整数编码、字符编码与数组">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/datastructure/datastructure-01/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="介绍有符号整数的补码表示、Unicode 编码体系与数组的连续存储。">
+<meta property="og:description" content="解析有符号整数补码与溢出语义、IEEE 754 浮点数精度边界、UTF 字符编码三层排错模型及数组的连续存储与内存对齐。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2025-01-21T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-07-15T16:00:00.000Z">
+<meta property="article:modified_time" content="2025-01-21T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="数据结构">
-<meta property="article:tag" content="数字编码">
-<meta property="article:tag" content="字符编码">
-<meta property="article:tag" content="数组">
+<meta property="article:tag" content="线性结构">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -54,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-01/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"整数编码、字符编码与数组","description":"介绍有符号整数的补码表示、Unicode 编码体系与数组的连续存储。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-01/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-01/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"整数编码、字符编码与数组","description":"解析有符号整数补码与溢出语义、IEEE 754 浮点数精度边界、UTF 字符编码三层排错模型及数组的连续存储与内存对齐。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-01/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -64,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/datastructure.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -75,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link active" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link active" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a><a class="link" href="/wiki/datastructure/datastructure-07/"><span class="toc-text">哈希表、冲突解决与动态扩容</span></a><a class="link" href="/wiki/datastructure/datastructure-08/"><span class="toc-text">二叉树遍历、二叉搜索树与堆结构</span></a></div></widget>
 
 
 </div>
@@ -90,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/datastructure/">数据结构</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-01-22">2025-01-22</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-01-21T16:00:00.000Z">2025-01-22</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -103,114 +103,316 @@
     
   </div>
   </div>
-<article class="md-text content"><p>有符号整数、字符和数组在内存中都表现为位与字节。整数编码决定固定位模式如何解释为数值，字符编码建立码点与字节之间的映射，数组则规定一组同类型元素的连续布局。</p>
-<h2 id="有符号整数的补码表示"><a href="#有符号整数的补码表示" class="headerlink" title="有符号整数的补码表示"></a>有符号整数的补码表示</h2><p>原码、反码和补码常用于解释定长有符号整数的二进制表示。以 8 位整数为例，最高位参与符号表示，其余位与它共同确定数值。</p>
+<article class="md-text content"><p>任何数据结构最终都落在定长字节与二进制位之上。整数编码规定位模式如何解释为离散数值并影响溢出语义，浮点编码在有限位宽内折中表示范围与精度，字符编码建立码点与字节流的映射规则，而数组则以最直接的连续布局承载同类型元素并决定了内存访问的地址计算方式。</p>
+<h2 id="有符号整数的补码与模运算"><a href="#有符号整数的补码与模运算" class="headerlink" title="有符号整数的补码与模运算"></a>有符号整数的补码与模运算</h2><p>现代通用处理器统一采用<strong>二进制补码（Two’s Complement）</strong>表示定长有符号整数。对于 <code>N</code> 位有符号整数 <code>b_(N-1) b_(N-2) ... b_0</code>，其数值定义为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">value = -b_(N-1) * 2^(N-1) + sum_&#123;i=0&#125;^&#123;N-2&#125; (b_i * 2^i)</span><br></pre></td></tr></table></figure>
+
+<p>最高位 <code>b_(N-1)</code> 的位权是 <code>-2^(N-1)</code> 而非单纯的符号标志。在这一编码下，整数运算对应模 <code>2^N</code> 的同余环 <code>Z / 2^N Z</code>：</p>
 <ul>
-<li>正数的原码、反码和补码相同。</li>
-<li>负数的反码可由原码保持符号位、其余位取反得到。</li>
-<li>负数的补码可由反码加 <code>1</code> 得到。</li>
+<li>对任意整数 <code>x</code>，其相反数 <code>-x</code> 在模 <code>2^N</code> 下满足 <code>-x ≡ 2^N - x ≡ (~x) + 1 (mod 2^N)</code>，即按位取反再加 <code>1</code>。</li>
+<li>处理器无需将补码还原为原码即可直接复用无符号加法器完成加减与低位乘法，减法 <code>a - b</code> 可直接转换为 <code>a + (-b)</code>。</li>
+<li>零的表示唯一（全 <code>0</code>），消除了原码与反码中 <code>+0</code> 与 <code>-0</code> 的歧义，多出的一个状态 <code>1000...0</code> 分配给了最小值 <code>-2^(N-1)</code>。</li>
 </ul>
-<p>这种转换关系适合手工推导，但不表示处理器会在每次运算前后把数据转换成原码。现代通用处理器通常直接对固定位宽的补码执行算术运算。</p>
-<p>Java 的 <code>byte</code> 是 8 位有符号整数，取值范围为 <code>-128</code> 到 <code>127</code>：</p>
+<p>以 8 位有符号整数（如 Java <code>byte</code> 或 C++ <code>std::int8_t</code>）为例，256 种位模式覆盖 <code>[-128, 127]</code>：</p>
 <table>
 <thead>
 <tr>
 <th>位模式</th>
-<th align="right">十进制值</th>
+<th align="right">无符号解释 (<code>uint8_t</code>)</th>
+<th align="right">补码解释 (<code>int8_t</code>)</th>
+<th>说明</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>0000 0000</code></td>
 <td align="right">0</td>
+<td align="right">0</td>
+<td>唯一零值</td>
+</tr>
+<tr>
+<td><code>0000 0001</code></td>
+<td align="right">1</td>
+<td align="right">1</td>
+<td>最小正数</td>
 </tr>
 <tr>
 <td><code>0111 1111</code></td>
 <td align="right">127</td>
-</tr>
-<tr>
-<td><code>1111 1111</code></td>
-<td align="right">-1</td>
+<td align="right">127</td>
+<td>最大正数 <code>2^7 - 1</code></td>
 </tr>
 <tr>
 <td><code>1000 0000</code></td>
+<td align="right">128</td>
 <td align="right">-128</td>
+<td>最小负数 <code>-2^7</code>，无对称正数</td>
+</tr>
+<tr>
+<td><code>1000 0001</code></td>
+<td align="right">129</td>
+<td align="right">-127</td>
+<td>最大正数的相反数</td>
+</tr>
+<tr>
+<td><code>1111 1111</code></td>
+<td align="right">255</td>
+<td align="right">-1</td>
+<td>全 <code>1</code> 位模式</td>
 </tr>
 </tbody></table>
-<p>8 位编码一共有 256 种状态。补码只保留一个零，因此正数有 <code>127</code> 个，负数有 <code>128</code> 个；<code>1000 0000</code> 对应 <code>-128</code>，不存在与它对称的 <code>+128</code>。</p>
-<h2 id="浮点数的范围与精度"><a href="#浮点数的范围与精度" class="headerlink" title="浮点数的范围与精度"></a>浮点数的范围与精度</h2><p>Java 的 <code>int</code> 和 <code>float</code> 都占 32 位，但位的用途不同。<code>int</code> 直接表示整数，<code>float</code> 采用 IEEE 754 单精度格式，由符号位、指数部分和有效数字部分组成。</p>
-<p>指数扩大了可表示的数量级，有效数字位数则限制了精度。因此，浮点数“范围更大”不等于“能精确表示更多整数或小数”。32 位 <code>float</code> 通常只有约 7 位十进制有效数字。</p>
-<p>这项结论不能直接套到所有 C++ 实现。C++ 基本类型的具体大小与实现有关，应通过目标平台的编译器和 <code>sizeof</code> 确认。</p>
-<h2 id="字符集与字符编码"><a href="#字符集与字符编码" class="headerlink" title="字符集与字符编码"></a>字符集与字符编码</h2><p>字符集定义可使用的字符及其编号，字符编码规定这些编号如何转换成字节。把二者混为一谈，容易误判乱码发生的位置。</p>
-<h3 id="ASCII"><a href="#ASCII" class="headerlink" title="ASCII"></a>ASCII</h3><p>ASCII 的全称是 American Standard Code for Information Interchange。它使用 7 位编码 128 个字符，包括英文字母、数字、标点和控制字符。</p>
-<p>后来出现过多种利用第 8 位的单字节编码，它们常被统称为“扩展 ASCII”，但并不是一套统一编码，不能只凭这个名称判断字节含义。</p>
-<h3 id="GBK"><a href="#GBK" class="headerlink" title="GBK"></a>GBK</h3><p>GBK 扩展自 GB2312。兼容 ASCII 的字符通常使用一个字节，汉字等字符通常使用两个字节。程序出现中文乱码时，常见原因是写入端与读取端使用了不同编码，而不是某个编辑器必须固定使用 GBK。</p>
-<h3 id="Unicode-与-UTF"><a href="#Unicode-与-UTF" class="headerlink" title="Unicode 与 UTF"></a>Unicode 与 UTF</h3><p>Unicode 为字符分配统一的码点，例如字母 <code>A</code> 的码点是 <code>U+0041</code>。UTF-8、UTF-16 和 UTF-32 是把 Unicode 码点编码为字节或代码单元的不同方案。</p>
+<p>正负边界的不对称带来了一个高频缺陷：对最小值取负会越界。以 8 位补码为例，<code>-(-128)</code> 应为 <code>+128</code>，但 <code>~0b1000_0000 + 1</code> 截断为 8 位后仍是 <code>0b1000_0000</code>（<code>-128</code>）。同理，在 32 位 <code>int</code> 下对 <code>INT_MIN</code>（<code>-2147483648</code>）调用绝对值函数会产生溢出。</p>
+<h3 id="有符号溢出语义：C-未定义行为与-Java-回绕"><a href="#有符号溢出语义：C-未定义行为与-Java-回绕" class="headerlink" title="有符号溢出语义：C++ 未定义行为与 Java 回绕"></a>有符号溢出语义：C++ 未定义行为与 Java 回绕</h3><p>尽管硬件 ALU 通常按模 <code>2^N</code> 回绕执行补码加法，不同编程语言在语言规范层对有符号整数溢出的定义截然不同：</p>
 <table>
 <thead>
 <tr>
-<th>编码</th>
-<th>特征</th>
+<th>维度</th>
+<th>C++ (<code>int</code> &#x2F; <code>long long</code>)</th>
+<th>C++ 无符号 (<code>unsigned</code>)</th>
+<th>Java (<code>byte</code> &#x2F; <code>int</code> &#x2F; <code>long</code>)</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>UTF-8</td>
-<td>变长编码，每个码点使用 1 到 4 个字节；ASCII 字节保持兼容</td>
+<td>表示标准</td>
+<td>C++20 起强制补码表示</td>
+<td>标准二进制无符号</td>
+<td>规范固定位宽补码</td>
 </tr>
 <tr>
-<td>UTF-16</td>
-<td>一个码点通常使用 1 个或 2 个 16 位代码单元</td>
+<td>溢出语义</td>
+<td><strong>未定义行为（UB）</strong></td>
+<td>严格按模 <code>2^N</code> 回绕</td>
+<td>严格按模 <code>2^N</code> 回绕</td>
 </tr>
 <tr>
-<td>UTF-32</td>
-<td>每个码点使用一个 32 位代码单元，定位直接但空间开销较大</td>
+<td>编译器优化假设</td>
+<td>假定有符号运算不溢出</td>
+<td>必须保留回绕语义</td>
+<td>JVM 必须保留回绕语义</td>
+</tr>
+<tr>
+<td>异常&#x2F;溢出检测</td>
+<td>需前置条件判断或编译器内建函数</td>
+<td>前置判断 <code>a &gt; UINT_MAX - b</code></td>
+<td><code>Math.addExact</code> &#x2F; <code>Math.multiplyExact</code></td>
 </tr>
 </tbody></table>
-<blockquote>
-<p>2025-01-22：学习到“编程语言中的字符编码”时，源文件编码、运行时字符串表示和终端输出之间的关系还没有理清。</p>
-</blockquote>
-<p>这三个层次不能混用：源文件编码决定编译器如何读取代码文本；运行时字符串由语言和实现定义；终端与文件则按照各自配置完成字节转换。Unicode 与 UTF 只解决其中的字符编号和编码表示问题。</p>
-<h2 id="数组的连续存储"><a href="#数组的连续存储" class="headerlink" title="数组的连续存储"></a>数组的连续存储</h2><p>数组把相同类型的元素放在一段连续内存中，并用索引表示元素相对首地址的位置。对元素类型 <code>T</code>，索引 <code>i</code> 对应的地址可以抽象为：</p>
+<p>在 C++ 中，由于有符号溢出属于未定义行为，开启优化后编译器有权假定 <code>x + 1 &gt; x</code> 恒为真，从而把事后检查代码（如 <code>if (x + 1 &lt; x)</code>）直接优化删除。安全做法是在运算发生前通过减法或除法校验边界，并在二分查找中避免 <code>(left + right) / 2</code> 求和溢出：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;limits&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">bool</span> <span class="title">safe_add_i32</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b, <span class="type">int</span>&amp; out)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> ((b &gt; <span class="number">0</span> &amp;&amp; a &gt; std::numeric_limits&lt;<span class="type">int</span>&gt;::<span class="built_in">max</span>() - b) ||</span><br><span class="line">        (b &lt; <span class="number">0</span> &amp;&amp; a &lt; std::numeric_limits&lt;<span class="type">int</span>&gt;::<span class="built_in">min</span>() - b)) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">false</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    out = a + b;</span><br><span class="line">    <span class="keyword">return</span> <span class="literal">true</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">safe_midpoint</span><span class="params">(<span class="type">int</span> left, <span class="type">int</span> right)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">return</span> left + (right - left) / <span class="number">2</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在 Java 中，整数运算静默回绕不会触发异常，容易导致金额、计数器或排序比较器静默出错（例如 <code>return a - b;</code> 在 <code>a = -2000000000, b = 1000000000</code> 时溢出为正数，破坏排序契约）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 错误写法：减法溢出破坏 Comparator 传递性</span></span><br><span class="line"><span class="comment">// Comparator&lt;Integer&gt; broken = (a, b) -&gt; a - b;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 正确写法：使用标准比较或溢出安全算术</span></span><br><span class="line"><span class="type">int</span> <span class="variable">cmp</span> <span class="operator">=</span> Integer.compare(a, b);</span><br><span class="line"><span class="type">int</span> <span class="variable">sum</span> <span class="operator">=</span> Math.addExact(a, b); <span class="comment">// 溢出时抛出 ArithmeticException</span></span><br><span class="line"><span class="type">int</span> <span class="variable">mid</span> <span class="operator">=</span> (left + right) &gt;&gt;&gt; <span class="number">1</span>; <span class="comment">// 无符号右移对非负索引避免符号位溢出</span></span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>溢出与取负边界陷阱</p>
+</strong></div><div class="body"><ol><li><strong>二分中点</strong>：对任意非负索引，C++ 优先使用 <code>left + (right - left) / 2</code>（或 C++20 <code>std::midpoint</code>），Java 可用 <code>(left + right) &gt;&gt;&gt; 1</code> 或 <code>left + ((right - left) &gt;&gt; 1)</code>。</li><li>**<code>abs(INT_MIN)</code>**：在 Java 中 <code>Math.abs(Integer.MIN_VALUE)</code> 返回 <code>-2147483648</code>（仍为负数）；在 C++ 中 <code>std::abs(INT_MIN)</code> 触发未定义行为。涉及取模分桶时应避免 <code>Math.abs(hash) % n</code>，改用无符号转换或位掩码 <code>hash &amp; 0x7fffffff</code>。</li></ol></div></div>
+
+<h2 id="IEEE-754-浮点数布局与精度边界"><a href="#IEEE-754-浮点数布局与精度边界" class="headerlink" title="IEEE 754 浮点数布局与精度边界"></a>IEEE 754 浮点数布局与精度边界</h2><p>浮点数通过科学计数法的二进制形式，在固定位宽内把表示范围扩展到极大与极小数量级。主流硬件与语言（包括 Java 的 <code>float</code>&#x2F;<code>double</code> 与绝大多数 C++ 平台实现）遵循 <strong>IEEE 754</strong> 标准：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">IEEE 754 单精度 float (32 bit):</span><br><span class="line">+---+------------+-------------------------------+</span><br><span class="line">| S | Exponent E |          Fraction M           |</span><br><span class="line">| 1 |   8 bit    |            23 bit             |</span><br><span class="line">+---+------------+-------------------------------+</span><br><span class="line"> 31  30        23 22                            0   (bias = 127)</span><br><span class="line"></span><br><span class="line">IEEE 754 双精度 double (64 bit):</span><br><span class="line">+---+---------------+----------------------------------------------------+</span><br><span class="line">| S |  Exponent E   |                    Fraction M                      |</span><br><span class="line">| 1 |    11 bit     |                      52 bit                        |</span><br><span class="line">+---+---------------+----------------------------------------------------+</span><br><span class="line"> 63  62           52 51                                                 0   (bias = 1023)</span><br></pre></td></tr></table></figure>
+
+<p>按照指数段 <code>E</code> 的位模式，IEEE 754 将浮点数分为三类编码：</p>
+<ul>
+<li><strong>规格化数（Normalized，<code>0 &lt; E &lt; E_max</code>）</strong>：最高有效位隐含一个前导 <code>1</code>，实际值为 <code>(-1)^S × (1.M)_2 × 2^(E - bias)</code>。因此 <code>float</code> 实际拥有 <code>1 + 23 = 24</code> 位有效二进制位，<code>double</code> 拥有 <code>1 + 52 = 53</code> 位有效二进制位。</li>
+<li><strong>非规格化数（Subnormal，<code>E = 0, M ≠ 0</code>）</strong>：隐含前导 <code>0</code>，值为 <code>(-1)^S × (0.M)_2 × 2^(1 - bias)</code>，用于平滑过渡到零（渐进下溢）。当 <code>E = 0, M = 0</code> 时表示 <code>+0.0</code> 与 <code>-0.0</code>。</li>
+<li><strong>特殊值（<code>E = E_max</code>，全 <code>1</code>）</strong>：<code>M = 0</code> 表示 <code>+∞</code> 与 <code>-∞</code>；<code>M ≠ 0</code> 表示 <code>NaN</code>（Not a Number）。按 IEEE 754 规定，任何涉及 <code>NaN</code> 的有序比较及 <code>NaN == NaN</code> 均返回 <code>false</code>。</li>
+</ul>
+<h3 id="精度损失机理与整数精确上限"><a href="#精度损失机理与整数精确上限" class="headerlink" title="精度损失机理与整数精确上限"></a>精度损失机理与整数精确上限</h3><p>浮点数的两类常见异常直接来源于二进制位宽与底数限制：</p>
+<ol>
+<li><strong>十进制小数无法有限展开（<code>0.1 + 0.2 != 0.3</code>）</strong>：分数 <code>p / q</code> 能在二进制下有限表示，当且仅当约分后分母 <code>q</code> 仅含素因子 <code>2</code>。十进制的 <code>0.1</code>（即 <code>1 / 10</code>）在二进制中是无限循环小数 <code>0.0001100110011...₂</code>，截断舍入到 53 位尾数后已引入微小误差；<code>0.1</code> 与 <code>0.2</code> 各自舍入后的和与 <code>0.3</code> 直接舍入后的位模式在最低有效位（ULP）上不一致，导致 <code>0.1 + 0.2 == 0.30000000000000004</code>。</li>
+<li><strong>大整数间隙扩大（连续整数精确上限）</strong>：指数越大，相邻两个可表示浮点数之间的步长（ULP）越大。当指数达到 <code>2^p</code>（<code>p</code> 为有效位数）时，最低有效位权重变为 <code>2</code>，奇数不再可精确表示：<ul>
+<li>32 位 <code>float</code>（24 位有效位）：连续精确整数上限为 <code>2^24 = 16,777,216</code>。超过该值后，<code>16777216.0f + 1.0f</code> 经偶数舍入仍等于 <code>16777216.0f</code>。</li>
+<li>64 位 <code>double</code>（53 位有效位）：连续精确整数上限为 <code>2^53 = 9,007,199,254,740,992</code>（即 JavaScript 的 <code>Number.MAX_SAFE_INTEGER</code>）。因此把 64 位雪花 ID 或数据库 <code>BIGINT</code> 主键直接以 JSON 数字传给前端 <code>Number</code> 解析时，低位数字会被静默篡改。</li>
+</ul>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th align="right">位宽</th>
+<th align="right">有效二进制位</th>
+<th align="right">约合十进制有效数字</th>
+<th>连续精确整数范围</th>
+<th>最大数量级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>32 位 <code>int</code></td>
+<td align="right">32</td>
+<td align="right">31 + 符号</td>
+<td align="right">9~10 位</td>
+<td><code>[-2^31, 2^31 - 1]</code></td>
+<td><code>≈ 2.14 × 10^9</code></td>
+</tr>
+<tr>
+<td>32 位 <code>float</code></td>
+<td align="right">32</td>
+<td align="right">24（1 隐含 + 23）</td>
+<td align="right">约 7 位</td>
+<td><code>[-2^24, 2^24]</code></td>
+<td><code>≈ 3.40 × 10^38</code></td>
+</tr>
+<tr>
+<td>64 位 <code>long</code></td>
+<td align="right">64</td>
+<td align="right">63 + 符号</td>
+<td align="right">18~19 位</td>
+<td><code>[-2^63, 2^63 - 1]</code></td>
+<td><code>≈ 9.22 × 10^18</code></td>
+</tr>
+<tr>
+<td>64 位 <code>double</code></td>
+<td align="right">64</td>
+<td align="right">53（1 隐含 + 52）</td>
+<td align="right">约 15~17 位</td>
+<td><code>[-2^53, 2^53]</code></td>
+<td><code>≈ 1.79 × 10^308</code></td>
+</tr>
+</tbody></table>
+<p>C++ 基本类型的位宽和浮点格式受目标平台 ABI 约束，应通过 <code>&lt;cstdint&gt;</code>（如 <code>std::int32_t</code>）、<code>sizeof</code> 以及 <code>std::numeric_limits&lt;T&gt;::is_iec559</code> 确认。涉及财务金额、税率或精确十进制计数时，应改用定点数整数（以“分”或更小单位存储）或十进制高精度类型（如 Java <code>BigDecimal</code>，且须以字符串构造而非 <code>new BigDecimal(0.1)</code>）。</p>
+<h2 id="字符集、Unicode-与-UTF-字节布局"><a href="#字符集、Unicode-与-UTF-字节布局" class="headerlink" title="字符集、Unicode 与 UTF 字节布局"></a>字符集、Unicode 与 UTF 字节布局</h2><p>排查文本截断与乱码时，必须区分<strong>字符集（Coded Character Set）</strong>与<strong>字符编码（Character Encoding Scheme）</strong>：前者给每个抽象字符分配唯一编号（码点，Code Point），后者规定如何将码点序列化为内存或网络中的字节序列。</p>
+<h3 id="ASCII-与-GBK"><a href="#ASCII-与-GBK" class="headerlink" title="ASCII 与 GBK"></a>ASCII 与 GBK</h3><ul>
+<li><strong>ASCII</strong> 使用 7 位编码 128 个字符（<code>0x00</code>–<code>0x7F</code>），涵盖控制字符、拉丁字母、数字与常见标点。各种利用第 8 位（<code>0x80</code>–<code>0xFF</code>）的单字节方案常被泛称为“扩展 ASCII”，但 ISO-8859-1、Windows-1252 等彼此冲突，并非统一标准。</li>
+<li><strong>GBK</strong> 向下兼容 ASCII：单字节 <code>0x00</code>–<code>0x7F</code> 表示 ASCII 字符，汉字与中文标点使用双字节编码（首字节落在 <code>0x81</code>–<code>0xFE</code>）。跨平台乱码并非由某个编辑器独占编码导致，而是写入字节流与读取字节流使用了不同编码表。</li>
+</ul>
+<h3 id="Unicode-与-UTF-8-UTF-16-UTF-32-字节布局"><a href="#Unicode-与-UTF-8-UTF-16-UTF-32-字节布局" class="headerlink" title="Unicode 与 UTF-8 &#x2F; UTF-16 &#x2F; UTF-32 字节布局"></a>Unicode 与 UTF-8 &#x2F; UTF-16 &#x2F; UTF-32 字节布局</h3><p><strong>Unicode</strong> 为全球文字与符号分配统一码点，范围 <code>U+0000</code> 到 <code>U+10FFFF</code>（共 17 个平面，首平面 <code>U+0000</code>–<code>U+FFFF</code> 称为基本多文种平面 BMP）。UTF-8、UTF-16 和 UTF-32 是同一套码点表的三种编码方案。</p>
+<p><strong>UTF-8</strong> 采用 1 到 4 字节变长编码，其位模板如下：</p>
+<table>
+<thead>
+<tr>
+<th>码点范围</th>
+<th align="right">字节数</th>
+<th>字节位布局</th>
+<th>典型示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>U+0000</code> – <code>U+007F</code></td>
+<td align="right">1</td>
+<td><code>0xxxxxxx</code></td>
+<td><code>A</code> (<code>U+0041</code>) -&gt; <code>41</code></td>
+</tr>
+<tr>
+<td><code>U+0080</code> – <code>U+07FF</code></td>
+<td align="right">2</td>
+<td><code>110xxxxx 10xxxxxx</code></td>
+<td><code>é</code> (<code>U+00E9</code>) -&gt; <code>C3 A9</code></td>
+</tr>
+<tr>
+<td><code>U+0800</code> – <code>U+FFFF</code></td>
+<td align="right">3</td>
+<td><code>1110xxxx 10xxxxxx 10xxxxxx</code></td>
+<td><code>中</code> (<code>U+4E2D</code>) -&gt; <code>E4 B8 AD</code></td>
+</tr>
+<tr>
+<td><code>U+10000</code> – <code>U+10FFFF</code></td>
+<td align="right">4</td>
+<td><code>11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</code></td>
+<td><code>😀</code> (<code>U+1F600</code>) -&gt; <code>F0 9F 98 80</code></td>
+</tr>
+</tbody></table>
+<p>UTF-8 的位模板具备三项关键工程特性：</p>
+<ol>
+<li><strong>完全向后兼容 ASCII</strong>：单字节以 <code>0</code> 开头，多字节序列的所有字节最高位均为 <code>1</code>，因此 ASCII 分隔符（如 <code>/</code>、<code>\0</code>、<code>=</code>）绝不会误出现在多字节字符内部，大量面向字节流的 C 接口与协议解析器可直接安全处理 UTF-8。</li>
+<li><strong>自同步能力（Self-Synchronizing）</strong>：首字节前缀直接指明总字节数，续字节恒以 <code>10</code> 开头。即便从字节流中间任意位置读取，也能在最多 3 字节内重新对齐到合法字符边界。</li>
+<li><strong>字节序无关</strong>：最小编码单元是单字节，不存在大小端歧义，协议传输无需强制附带 BOM。</li>
+</ol>
+<p>三种 UTF 方案的对比如下：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>代码单元</th>
+<th>长度特征</th>
+<th>字节序依赖</th>
+<th>工程特征与注意事项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>UTF-8</strong></td>
+<td>8 位（1 字节）</td>
+<td>变长（1~4 字节）</td>
+<td>无</td>
+<td>Web、文件、Linux、C++&#x2F;Rust&#x2F;Go 生态默认传输与存储编码；按码点索引为 <code>O(n)</code></td>
+</tr>
+<tr>
+<td><strong>UTF-16</strong></td>
+<td>16 位（2 字节）</td>
+<td>变长（1 或 2 单元）</td>
+<td>有（LE&#x2F;BE）</td>
+<td>BMP 占 2 字节，辅助平面通过代理对（<code>0xD800</code>–<code>0xDBFF</code> + <code>0xDC00</code>–<code>0xDFFF</code>）占 4 字节；Java <code>String.length()</code> 返回的是 UTF-16 代码单元数而非码点数，直接按索引切片可能劈开 Emoji</td>
+</tr>
+<tr>
+<td><strong>UTF-32</strong></td>
+<td>32 位（4 字节）</td>
+<td>定长（4 字节）</td>
+<td>有（LE&#x2F;BE）</td>
+<td>按码点定位为 <code>O(1)</code>，但 ASCII 文本体积膨胀 4 倍；仍无法以 <code>O(1)</code> 切分由组合音标或 ZWJ 构成的视觉字形簇（Grapheme Cluster）</td>
+</tr>
+</tbody></table>
+<h3 id="乱码排查的三层编码模型"><a href="#乱码排查的三层编码模型" class="headerlink" title="乱码排查的三层编码模型"></a>乱码排查的三层编码模型</h3><p>程序运行链路上存在三个相互独立的编码边界，乱码几乎总是发生在相邻两层的编解码假设不一致处：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">[1. 源文件与编译层]              [2. 运行时内存表示层]              [3. 外部 I/O 边界层]</span><br><span class="line">编辑器保存的磁盘字节  --解码--&gt;   语言内部字符串对象                 终端/文件/网络/数据库字节流</span><br><span class="line">(UTF-8 / GBK)       编译器选项   C++: std::string 原始字节  --编码--&gt; 终端代码页 (chcp 65001 / locale)</span><br><span class="line">                    /utf-8       Java: Compact Strings               HTTP Content-Type charset</span><br><span class="line">                    -encoding    Python 3: PEP 393 Unicode           MySQL utf8mb4 连接字符集</span><br></pre></td></tr></table></figure>
+
+<p>排查乱码时按三层逐段定位：</p>
+<ol>
+<li><strong>源文件层</strong>：确认源码文件实际存储编码与编译器输入编码一致（例如 MSVC 默认按系统本地代码页读取源码，未传 <code>/utf-8</code> 时会把 UTF-8 中文字符串字面量错误解码；<code>javac</code> 应显式指定 <code>-encoding UTF-8</code>）。</li>
+<li><strong>运行时内存层</strong>：确认语言内部如何保存字符序列。<code>std::string</code> 不携带编码元信息，仅保存字节数组；Java 9+ 的 <code>String</code> 内部使用 Compact Strings（纯 Latin-1 存 <code>byte[]</code> 单字节，含中文等则切换为 UTF-16 编码的 <code>byte[]</code>），而 <code>getBytes()</code> 不传字符集参数在 JDK 18 之前依赖平台默认编码。</li>
+<li><strong>外部 I&#x2F;O 边界层</strong>：确认终端输出、文件读写流、HTTP 响应头与数据库连接全部显式统一为 <code>UTF-8</code>（MySQL 需用 <code>utf8mb4</code> 而非仅支持 3 字节 BMP 的历史 <code>utf8</code>）。</li>
+</ol>
+<h2 id="数组的连续存储、对齐与初始化"><a href="#数组的连续存储、对齐与初始化" class="headerlink" title="数组的连续存储、对齐与初始化"></a>数组的连续存储、对齐与初始化</h2><p>数组在内存中将同类型元素紧密排列在一段连续地址空间中，元素类型 <code>T</code> 的第 <code>i</code> 个元素（0-based）地址满足线性公式：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">address(array[i]) = base_address + i * sizeof(T)</span><br></pre></td></tr></table></figure>
 
-<p>地址计算只包含固定次数的算术操作，因此按索引访问的时间复杂度为 <code>O(1)</code>。索引是相对位置，不是内存地址本身。</p>
-<h3 id="C-数组初始化"><a href="#C-数组初始化" class="headerlink" title="C++ 数组初始化"></a>C++ 数组初始化</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> uninitialized[<span class="number">5</span>];          <span class="comment">// 自动存储期下，元素值未初始化</span></span><br><span class="line"><span class="type">int</span> zeros[<span class="number">5</span>]&#123;&#125;;                <span class="comment">// 所有元素初始化为 0</span></span><br><span class="line"><span class="type">int</span> values[<span class="number">5</span>]&#123;<span class="number">1</span>, <span class="number">3</span>, <span class="number">2</span>, <span class="number">5</span>, <span class="number">4</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span>* dynamicZeros = <span class="keyword">new</span> <span class="type">int</span>[<span class="number">5</span>]&#123;&#125;;</span><br><span class="line"><span class="keyword">delete</span>[] dynamicZeros;</span><br></pre></td></tr></table></figure>
+<p>该地址计算仅需一次乘法（若 <code>sizeof(T)</code> 为 2 的幂次则退化为移位）和一次加法，与数组总长度 <code>n</code> 无关，因此按索引随机访问的时间复杂度为 <code>O(1)</code>。从 <code>0</code> 开始编号使首元素偏移量恰好为 <code>0</code>，省去了每次寻址前先计算 <code>i - 1</code> 的额外开销。</p>
+<h3 id="内存对齐与多维数组布局"><a href="#内存对齐与多维数组布局" class="headerlink" title="内存对齐与多维数组布局"></a>内存对齐与多维数组布局</h3><p>处理器通常要求 <code>k</code> 字节标量存放在 <code>k</code> 字节对齐的地址上，以减少跨缓存行读取或避免特定架构上的硬件对齐异常。因此复合类型的元素大小 <code>sizeof(T)</code> 必然是其对齐要求 <code>alignof(T)</code> 的整数倍：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">Record</span> &#123;</span><br><span class="line">    <span class="type">char</span> tag;   <span class="comment">// 偏移 0，占 1 字节</span></span><br><span class="line">                <span class="comment">// 偏移 1~3：3 字节填充（padding）</span></span><br><span class="line">    <span class="type">int</span> value;  <span class="comment">// 偏移 4~7，按 4 字节对齐</span></span><br><span class="line">&#125;;</span><br><span class="line"><span class="comment">// sizeof(Record) == 8，alignof(Record) == 4</span></span><br></pre></td></tr></table></figure>
 
-<p>“未指定初值时默认为 0”不是 C++ 的通用规则。上面的 <code>uninitialized</code> 不会自动得到全零元素，初始化行为取决于存储期和初始化语法。</p>
-<h3 id="数组操作的复杂度"><a href="#数组操作的复杂度" class="headerlink" title="数组操作的复杂度"></a>数组操作的复杂度</h3><table>
+<p>数组 <code>Record arr[4]</code> 中每个元素步长均为 <code>8</code> 字节，保证所有 <code>arr[i].value</code> 自动对齐到 4 字节边界。</p>
+<p>对于二维数组 <code>matrix[R][C]</code>，不同语言在物理内存上存在重要差异：</p>
+<ul>
+<li><strong>C &#x2F; C++ 原生二维数组（按行主序连续存储）</strong>：所有 <code>R * C</code> 个元素位于同一块连续内存中，<code>matrix[r][c]</code> 的地址为 <code>base + (r * C + c) * sizeof(T)</code>，行间无指针跳转。</li>
+<li><strong>Java 二维数组（数组的数组）</strong>：<code>int[][]</code> 在堆上是存放 <code>R</code> 个引用的外层数组，每一行都是独立分配的 <code>int[]</code> 堆对象，各行地址不必连续，甚至允许每行长度不同（锯齿数组），但也引入了一层间接寻址与额外对象头开销。</li>
+</ul>
+<h3 id="C-数组初始化规则"><a href="#C-数组初始化规则" class="headerlink" title="C++ 数组初始化规则"></a>C++ 数组初始化规则</h3><p>C++ 不存在“所有变量默认初始化为零”的统一规则，数组元素的初始值由存储期和初始化语法共同决定：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;array&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> global_zeros[<span class="number">5</span>];                <span class="comment">// 静态存储期：程序启动时零初始化为 &#123;0, 0, 0, 0, 0&#125;</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">demo</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> uninitialized[<span class="number">5</span>];           <span class="comment">// 自动存储期：元素为未定义垃圾值，读取触发 UB</span></span><br><span class="line">    <span class="type">int</span> zeros[<span class="number">5</span>]&#123;&#125;;                 <span class="comment">// 值初始化：全部元素置 0</span></span><br><span class="line">    <span class="type">int</span> partial[<span class="number">5</span>]&#123;<span class="number">1</span>, <span class="number">2</span>&#125;;           <span class="comment">// 聚合初始化：前两个为 1、2，其余补 0</span></span><br><span class="line">    std::array&lt;<span class="type">int</span>, 5&gt; safe_arr&#123;&#125;;  <span class="comment">// 保留长度信息、不退化为指针的固定数组封装</span></span><br><span class="line"></span><br><span class="line">    <span class="type">int</span>* heap_zeros = <span class="keyword">new</span> <span class="type">int</span>[<span class="number">5</span>]&#123;&#125;; <span class="comment">// 动态数组值初始化为全 0</span></span><br><span class="line">    <span class="keyword">delete</span>[] heap_zeros;            <span class="comment">// 必须与 new[] 成对使用 delete[]</span></span><br><span class="line"></span><br><span class="line">    (<span class="type">void</span>)uninitialized;</span><br><span class="line">    (<span class="type">void</span>)zeros;</span><br><span class="line">    (<span class="type">void</span>)partial;</span><br><span class="line">    (<span class="type">void</span>)safe_arr;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="固定数组操作复杂度"><a href="#固定数组操作复杂度" class="headerlink" title="固定数组操作复杂度"></a>固定数组操作复杂度</h3><table>
 <thead>
 <tr>
 <th>操作</th>
 <th align="right">典型复杂度</th>
-<th>条件</th>
+<th>触发条件与约束</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>按索引访问</td>
+<td>按索引读取 &#x2F; 修改</td>
 <td align="right"><code>O(1)</code></td>
-<td>索引有效</td>
+<td>索引在 <code>[0, len - 1]</code> 范围内</td>
 </tr>
 <tr>
-<td>线性查找</td>
+<td>无序线性查找</td>
 <td align="right"><code>O(n)</code></td>
-<td>未利用有序性或额外索引</td>
+<td>最坏扫描全部元素</td>
 </tr>
 <tr>
-<td>中间插入</td>
-<td align="right"><code>O(n)</code></td>
-<td>后续元素需要移动</td>
+<td>有序二分查找</td>
+<td align="right"><code>O(log n)</code></td>
+<td>需提前保证元素有序</td>
 </tr>
 <tr>
-<td>中间删除</td>
+<td>头部或中间插入</td>
 <td align="right"><code>O(n)</code></td>
-<td>后续元素需要前移</td>
+<td>需将目标位置及之后元素整体后移一位</td>
 </tr>
 <tr>
-<td>复制到更大空间</td>
+<td>头部或中间删除</td>
 <td align="right"><code>O(n)</code></td>
-<td>静态容量不足或动态数组扩容</td>
+<td>需将目标位置之后元素整体前移一位</td>
+</tr>
+<tr>
+<td>扩容迁移到新数组</td>
+<td align="right"><code>O(n)</code></td>
+<td>固定数组无法原地扩展，需重新申请更大连续空间并复制</td>
 </tr>
 </tbody></table>
-<p>固定数组的容量不能在原位置增长。若已使用长度小于容量，插入可以利用空余位置；只有容量已满而代码仍强行写入时，才会越界或需要舍弃元素。动态数组会申请更大的连续空间，再迁移已有元素。</p>
+<p>静态数组的容量在创建时即固定。若已使用长度小于总容量，尾部写入可在 <code>O(1)</code> 内完成；当容量已满而需要继续增长时，必须由动态数组机制重新申请更大的连续块并迁移已有元素，具体扩容策略与均摊证明见<a href="/wiki/datastructure/datastructure-05/">动态数组与列表操作</a>。</p>
 </article>
 <div class="article-footer">
 
@@ -226,28 +428,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%89%E7%AC%A6%E5%8F%B7%E6%95%B4%E6%95%B0%E7%9A%84%E8%A1%A5%E7%A0%81%E8%A1%A8%E7%A4%BA"><span class="toc-text">有符号整数的补码表示</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%AE%E7%82%B9%E6%95%B0%E7%9A%84%E8%8C%83%E5%9B%B4%E4%B8%8E%E7%B2%BE%E5%BA%A6"><span class="toc-text">浮点数的范围与精度</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%97%E7%AC%A6%E9%9B%86%E4%B8%8E%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81"><span class="toc-text">字符集与字符编码</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ASCII"><span class="toc-text">ASCII</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#GBK"><span class="toc-text">GBK</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Unicode-%E4%B8%8E-UTF"><span class="toc-text">Unicode 与 UTF</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E7%BB%84%E7%9A%84%E8%BF%9E%E7%BB%AD%E5%AD%98%E5%82%A8"><span class="toc-text">数组的连续存储</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#C-%E6%95%B0%E7%BB%84%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">C++ 数组初始化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E7%BB%84%E6%93%8D%E4%BD%9C%E7%9A%84%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="toc-text">数组操作的复杂度</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%89%E7%AC%A6%E5%8F%B7%E6%95%B4%E6%95%B0%E7%9A%84%E8%A1%A5%E7%A0%81%E4%B8%8E%E6%A8%A1%E8%BF%90%E7%AE%97"><span class="toc-text">有符号整数的补码与模运算</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9C%89%E7%AC%A6%E5%8F%B7%E6%BA%A2%E5%87%BA%E8%AF%AD%E4%B9%89%EF%BC%9AC-%E6%9C%AA%E5%AE%9A%E4%B9%89%E8%A1%8C%E4%B8%BA%E4%B8%8E-Java-%E5%9B%9E%E7%BB%95"><span class="toc-text">有符号溢出语义：C++ 未定义行为与 Java 回绕</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#IEEE-754-%E6%B5%AE%E7%82%B9%E6%95%B0%E5%B8%83%E5%B1%80%E4%B8%8E%E7%B2%BE%E5%BA%A6%E8%BE%B9%E7%95%8C"><span class="toc-text">IEEE 754 浮点数布局与精度边界</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%B2%BE%E5%BA%A6%E6%8D%9F%E5%A4%B1%E6%9C%BA%E7%90%86%E4%B8%8E%E6%95%B4%E6%95%B0%E7%B2%BE%E7%A1%AE%E4%B8%8A%E9%99%90"><span class="toc-text">精度损失机理与整数精确上限</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%97%E7%AC%A6%E9%9B%86%E3%80%81Unicode-%E4%B8%8E-UTF-%E5%AD%97%E8%8A%82%E5%B8%83%E5%B1%80"><span class="toc-text">字符集、Unicode 与 UTF 字节布局</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#ASCII-%E4%B8%8E-GBK"><span class="toc-text">ASCII 与 GBK</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Unicode-%E4%B8%8E-UTF-8-UTF-16-UTF-32-%E5%AD%97%E8%8A%82%E5%B8%83%E5%B1%80"><span class="toc-text">Unicode 与 UTF-8 &#x2F; UTF-16 &#x2F; UTF-32 字节布局</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B9%B1%E7%A0%81%E6%8E%92%E6%9F%A5%E7%9A%84%E4%B8%89%E5%B1%82%E7%BC%96%E7%A0%81%E6%A8%A1%E5%9E%8B"><span class="toc-text">乱码排查的三层编码模型</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E7%BB%84%E7%9A%84%E8%BF%9E%E7%BB%AD%E5%AD%98%E5%82%A8%E3%80%81%E5%AF%B9%E9%BD%90%E4%B8%8E%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="toc-text">数组的连续存储、对齐与初始化</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E5%AF%B9%E9%BD%90%E4%B8%8E%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84%E5%B8%83%E5%B1%80"><span class="toc-text">内存对齐与多维数组布局</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#C-%E6%95%B0%E7%BB%84%E5%88%9D%E5%A7%8B%E5%8C%96%E8%A7%84%E5%88%99"><span class="toc-text">C++ 数组初始化规则</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%B0%E7%BB%84%E6%93%8D%E4%BD%9C%E5%A4%8D%E6%9D%82%E5%BA%A6"><span class="toc-text">固定数组操作复杂度</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -869,144 +1069,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

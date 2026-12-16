@@ -1,0 +1,1095 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  <link rel="canonical" href="https://wxi7641.github.io/wiki/datastructure/datastructure-08/">
+  
+  <meta name="generator" content="Hexo 7.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://basis-4317.oss-cn-beijing.aliyuncs.com" crossorigin><link rel="preconnect" href="https://api.iconify.design" crossorigin>
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>数据结构：二叉树遍历、二叉搜索树与堆结构 - Wxi's Blog</title>
+
+  
+    <meta name="description" content="系统阐述二叉树的链式与数组存储、递归与显式栈遍历、二叉搜索树三类删除与平衡树演进，以及二叉堆建堆 O(n) 数学证明与 Top-K 工程应用。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="二叉树遍历、二叉搜索树与堆结构">
+<meta property="og:url" content="https://wxi7641.github.io/wiki/datastructure/datastructure-08/">
+<meta property="og:site_name" content="Wxi&#39;s Blog">
+<meta property="og:description" content="系统阐述二叉树的链式与数组存储、递归与显式栈遍历、二叉搜索树三类删除与平衡树演进，以及二叉堆建堆 O(n) 数学证明与 Top-K 工程应用。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+<meta property="article:published_time" content="2025-02-11T00:00:00.000Z">
+<meta property="article:modified_time" content="2025-02-11T00:00:00.000Z">
+<meta property="article:author" content="Wxi">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="哈希与树">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+  
+  
+  <meta name="keywords" content=",">
+
+  <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/datastructure/datastructure-08/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"二叉树遍历、二叉搜索树与堆结构","description":"系统阐述二叉树的链式与数组存储、递归与显式栈遍历、二叉搜索树三类删除与平衡树演进，以及二叉堆建堆 O(n) 数学证明与 Top-K 工程应用。","url":"https://wxi7641.github.io/wiki/datastructure/datastructure-08/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <link rel="stylesheet" href="/css/custom-effects.css">
+</head>
+<body><div class="sitebg"><div class="siteblur"></div></div>
+
+
+
+<div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/datastructure.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/datastructure/"><div class="main">数据结构</div></a></div></header>
+
+
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"><a class="nav-item" title="主页" href="/" style="color:hsl(145, 45%, 48%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item active" title="探索" href="/wiki/" style="color:hsl(190, 42%, 42%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a></nav>
+</div>
+<div class="widgets">
+
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/datastructure/#start"><span class="toc-text">数据结构</span></a><a class="link" href="/wiki/datastructure/datastructure-01/"><span class="toc-text">整数编码、字符编码与数组</span></a><a class="link" href="/wiki/datastructure/datastructure-02/"><span class="toc-text">单向链表的节点结构</span></a><a class="link" href="/wiki/datastructure/datastructure-03/"><span class="toc-text">单向链表的插入、删除与访问</span></a><a class="link" href="/wiki/datastructure/datastructure-04/"><span class="toc-text">数组与链表的存储特征</span></a><a class="link" href="/wiki/datastructure/datastructure-05/"><span class="toc-text">动态数组与列表操作</span></a><a class="link" href="/wiki/datastructure/datastructure-06/"><span class="toc-text">内存局部性、栈、队列与双端队列</span></a><a class="link" href="/wiki/datastructure/datastructure-07/"><span class="toc-text">哈希表、冲突解决与动态扩容</span></a><a class="link active" href="/wiki/datastructure/datastructure-08/"><span class="toc-text">二叉树遍历、二叉搜索树与堆结构</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div></widget>
+
+
+</div>
+<footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/datastructure/">数据结构</a></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-02-11T00:00:00.000Z">2025-02-11</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>二叉树遍历、二叉搜索树与堆结构</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+<article class="md-text content"><p>当数据需要维护层级结构、动态有序集合（范围查询、前驱后继）或动态最值调度（优先级队列）时，线性表与无序哈希表不再满足要求。二叉树通过每个节点最多两个分支的递归定义，衍生出用于有序检索的二叉搜索树（BST）以及用于高效极值维护的二叉堆（Binary Heap）。</p>
+<h2 id="二叉树形态分类与存储表示"><a href="#二叉树形态分类与存储表示" class="headerlink" title="二叉树形态分类与存储表示"></a>二叉树形态分类与存储表示</h2><h3 id="常见二叉树形态与中英文术语澄清"><a href="#常见二叉树形态与中英文术语澄清" class="headerlink" title="常见二叉树形态与中英文术语澄清"></a>常见二叉树形态与中英文术语澄清</h3><p>在学习树结构时，中文与英文教材在“满二叉树”一词上存在历史命名差异，阅读论文与标准文档时需按结构定义辨别：</p>
+<table>
+<thead>
+<tr>
+<th>英文术语</th>
+<th>中文常见译名</th>
+<th>严格结构定义</th>
+<th>节点数与高度关系（根高度为 0）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Perfect Binary Tree</strong></td>
+<td>完美二叉树（国内教材常称“满二叉树”）</td>
+<td>所有内部节点都有 2 个子节点，且所有叶节点位于同一最底层</td>
+<td>节点数严格等于 <code>2^(h+1) - 1</code></td>
+</tr>
+<tr>
+<td><strong>Full &#x2F; Strict Binary Tree</strong></td>
+<td>完满 &#x2F; 严格二叉树（CLRS 称 Full）</td>
+<td>每个节点要么有 0 个子节点，要么有 2 个子节点（无单子节点）</td>
+<td>叶节点数 &#x3D; 内部节点数 + 1</td>
+</tr>
+<tr>
+<td><strong>Complete Binary Tree</strong></td>
+<td>完全二叉树</td>
+<td>除最底层外每层全满，最底层节点全部紧密靠左排列</td>
+<td>高度 <code>h = floor(log2 n)</code>，适合数组紧凑存储</td>
+</tr>
+<tr>
+<td><strong>Balanced Binary Tree</strong></td>
+<td>平衡二叉树（狭义指 AVL 条件）</td>
+<td>任意节点的左右子树高度差绝对值不超过常数（AVL 为 <code>≤ 1</code>）</td>
+<td>高度保持 <code>O(log n)</code>，防止退化为链表</td>
+</tr>
+</tbody></table>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">完美二叉树 (Perfect)      完全二叉树 (Complete)       完满二叉树 (Full/Strict)</span><br><span class="line">       (1)                       (1)                         (1)</span><br><span class="line">      /   \                     /   \                       /   \</span><br><span class="line">    (2)   (3)                 (2)   (3)                   (2)   (3)</span><br><span class="line">    / \   / \                 / \   /                           / \</span><br><span class="line">  (4)(5)(6)(7)              (4)(5)(6)                         (6) (7)</span><br></pre></td></tr></table></figure>
+
+<h3 id="链式表示与数组表示"><a href="#链式表示与数组表示" class="headerlink" title="链式表示与数组表示"></a>链式表示与数组表示</h3><p>二叉树在内存中主要有两种物理承载方式：</p>
+<ol>
+<li><strong>链式节点表示</strong>：每个节点维护值以及 <code>left</code>、<code>right</code> 两个子节点指针（按需可加 <code>parent</code> 指针），适合任意形态的通用二叉树与搜索树：</li>
+</ol>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">TreeNode</span> &#123;</span><br><span class="line">    <span class="type">int</span> val;</span><br><span class="line">    TreeNode* left = <span class="literal">nullptr</span>;</span><br><span class="line">    TreeNode* right = <span class="literal">nullptr</span>;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">TreeNode</span><span class="params">(<span class="type">int</span> v)</span> : val(v) &#123;</span>&#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li><strong>连续数组表示（面向完全二叉树）</strong>：按层序从上到下、从左到右把节点连续编号存入数组，彻底省去所有左右子指针开销并获得连续内存的缓存局部性。对于 <strong>0-based 下标</strong> <code>i</code>：</li>
+</ol>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">left_child(i)  = 2 * i + 1</span><br><span class="line">right_child(i) = 2 * i + 2</span><br><span class="line">parent(i)      = (i - 1) / 2    (i &gt; 0)</span><br></pre></td></tr></table></figure>
+
+<p>（若采用 <strong>1-based 下标</strong>并空出 <code>0</code> 号槽，关系可简化为位运算 <code>left = i &lt;&lt; 1</code>、<code>right = (i &lt;&lt; 1) | 1</code>、<code>parent = i &gt;&gt; 1</code>。）</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">逻辑完全二叉树：                  连续数组表示 (0-based)：</span><br><span class="line">        10 (0)                    索引:   0    1    2    3    4    5</span><br><span class="line">       /      \                   值:   [ 10 | 20 | 30 | 40 | 50 | 60 ]</span><br><span class="line">    20 (1)    30 (2)                      ^    ^    ^</span><br><span class="line">    /   \      /                         根   左子  右子 (2*0+1, 2*0+2)</span><br><span class="line"> 40(3) 50(4) 60(5)</span><br></pre></td></tr></table></figure>
+
+<p>数组表示只适合<strong>完全二叉树（尤其是二叉堆）</strong>和线段树等密集结构。如果把一棵深度为 <code>h</code> 的单边斜树强行映射进数组，数组长度将膨胀到 <code>2^(h+1) - 1</code>，空间浪费呈指数级；而完全二叉树在数组中的空间利用率为 100%，无任何空洞。</p>
+<h2 id="深度优先遍历与广度优先遍历"><a href="#深度优先遍历与广度优先遍历" class="headerlink" title="深度优先遍历与广度优先遍历"></a>深度优先遍历与广度优先遍历</h2><p>树不是线性结构，遍历将二维树形拓扑映射为确定性的线性访问序列。按访问方向分为三类深度优先遍历（DFS）与一类广度优先遍历（BFS）。</p>
+<p>以如下二叉树为例：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">    1</span><br><span class="line">   / \</span><br><span class="line">  2   3</span><br><span class="line"> / \   \</span><br><span class="line">4   5   6</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>前序遍历（Pre-order：<code>根 -&gt; 左 -&gt; 右</code>）</strong>：<code>[1, 2, 4, 5, 3, 6]</code></li>
+<li><strong>中序遍历（In-order：<code>左 -&gt; 根 -&gt; 右</code>）</strong>：<code>[4, 2, 5, 1, 3, 6]</code></li>
+<li><strong>后序遍历（Post-order：<code>左 -&gt; 右 -&gt; 根</code>）</strong>：<code>[4, 5, 2, 6, 3, 1]</code></li>
+<li><strong>层序遍历（Level-order &#x2F; BFS）</strong>：<code>[[1], [2, 3], [4, 5, 6]]</code></li>
+</ul>
+<h3 id="递归遍历与显式栈迭代遍历"><a href="#递归遍历与显式栈迭代遍历" class="headerlink" title="递归遍历与显式栈迭代遍历"></a>递归遍历与显式栈迭代遍历</h3><p>递归遍历写法简洁，每个节点恰好访问一次，时间复杂度为 <code>O(n)</code>，空间复杂度为调用栈深度 <code>O(h)</code>（最坏斜树下为 <code>O(n)</code>，可能引发栈溢出）。在深度不可控的生产场景中，常改用堆上显式栈实现迭代遍历：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;queue&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stack&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 1. 递归中序遍历（前序、后序仅调整 visit 相对位置）</span></span><br><span class="line"><span class="function"><span class="type">void</span> <span class="title">inorder_recursive</span><span class="params">(<span class="type">const</span> TreeNode* root, std::vector&lt;<span class="type">int</span>&gt;&amp; out)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (root == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="built_in">inorder_recursive</span>(root-&gt;left, out);</span><br><span class="line">    out.<span class="built_in">push_back</span>(root-&gt;val);</span><br><span class="line">    <span class="built_in">inorder_recursive</span>(root-&gt;right, out);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 迭代前序遍历：先压右子再压左子，保证左子先出栈</span></span><br><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">preorder_iterative</span><span class="params">(<span class="type">const</span> TreeNode* root)</span> </span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; out;</span><br><span class="line">    <span class="keyword">if</span> (root == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> out;</span><br><span class="line">    &#125;</span><br><span class="line">    std::stack&lt;<span class="type">const</span> TreeNode*&gt; st;</span><br><span class="line">    st.<span class="built_in">push</span>(root);</span><br><span class="line">    <span class="keyword">while</span> (!st.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">        <span class="type">const</span> TreeNode* node = st.<span class="built_in">top</span>();</span><br><span class="line">        st.<span class="built_in">pop</span>();</span><br><span class="line">        out.<span class="built_in">push_back</span>(node-&gt;val);</span><br><span class="line">        <span class="keyword">if</span> (node-&gt;right != <span class="literal">nullptr</span>) st.<span class="built_in">push</span>(node-&gt;right);</span><br><span class="line">        <span class="keyword">if</span> (node-&gt;left != <span class="literal">nullptr</span>) st.<span class="built_in">push</span>(node-&gt;left);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> out;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 迭代中序遍历：一路向左压栈，弹栈访问后转向右子树</span></span><br><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">inorder_iterative</span><span class="params">(<span class="type">const</span> TreeNode* root)</span> </span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; out;</span><br><span class="line">    std::stack&lt;<span class="type">const</span> TreeNode*&gt; st;</span><br><span class="line">    <span class="type">const</span> TreeNode* curr = root;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (curr != <span class="literal">nullptr</span> || !st.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">        <span class="keyword">while</span> (curr != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            st.<span class="built_in">push</span>(curr);</span><br><span class="line">            curr = curr-&gt;left;</span><br><span class="line">        &#125;</span><br><span class="line">        curr = st.<span class="built_in">top</span>();</span><br><span class="line">        st.<span class="built_in">pop</span>();</span><br><span class="line">        out.<span class="built_in">push_back</span>(curr-&gt;val);</span><br><span class="line">        curr = curr-&gt;right;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> out;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 迭代后序遍历：用 last_visited 区分“刚从左子树返回”还是“刚从右子树返回”</span></span><br><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">postorder_iterative</span><span class="params">(<span class="type">const</span> TreeNode* root)</span> </span>&#123;</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; out;</span><br><span class="line">    std::stack&lt;<span class="type">const</span> TreeNode*&gt; st;</span><br><span class="line">    <span class="type">const</span> TreeNode* curr = root;</span><br><span class="line">    <span class="type">const</span> TreeNode* last_visited = <span class="literal">nullptr</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (curr != <span class="literal">nullptr</span> || !st.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">        <span class="keyword">if</span> (curr != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            st.<span class="built_in">push</span>(curr);</span><br><span class="line">            curr = curr-&gt;left;</span><br><span class="line">        &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">            <span class="type">const</span> TreeNode* peek = st.<span class="built_in">top</span>();</span><br><span class="line">            <span class="keyword">if</span> (peek-&gt;right != <span class="literal">nullptr</span> &amp;&amp; last_visited != peek-&gt;right) &#123;</span><br><span class="line">                curr = peek-&gt;right; <span class="comment">// 右子树尚未访问，先进入右子树</span></span><br><span class="line">            &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">                out.<span class="built_in">push_back</span>(peek-&gt;val);</span><br><span class="line">                last_visited = peek;</span><br><span class="line">                st.<span class="built_in">pop</span>();</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> out;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 5. 层序遍历（BFS）：按当前队列长度分层收集</span></span><br><span class="line">std::vector&lt;std::vector&lt;<span class="type">int</span>&gt;&gt; <span class="built_in">level_order</span>(<span class="type">const</span> TreeNode* root) &#123;</span><br><span class="line">    std::vector&lt;std::vector&lt;<span class="type">int</span>&gt;&gt; levels;</span><br><span class="line">    <span class="keyword">if</span> (root == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> levels;</span><br><span class="line">    &#125;</span><br><span class="line">    std::queue&lt;<span class="type">const</span> TreeNode*&gt; q;</span><br><span class="line">    q.<span class="built_in">push</span>(root);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (!q.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">        <span class="type">const</span> std::<span class="type">size_t</span> level_size = q.<span class="built_in">size</span>();</span><br><span class="line">        std::vector&lt;<span class="type">int</span>&gt; current_level;</span><br><span class="line">        current_level.<span class="built_in">reserve</span>(level_size);</span><br><span class="line">        <span class="keyword">for</span> (std::<span class="type">size_t</span> i = <span class="number">0</span>; i &lt; level_size; ++i) &#123;</span><br><span class="line">            <span class="type">const</span> TreeNode* node = q.<span class="built_in">front</span>();</span><br><span class="line">            q.<span class="built_in">pop</span>();</span><br><span class="line">            current_level.<span class="built_in">push_back</span>(node-&gt;val);</span><br><span class="line">            <span class="keyword">if</span> (node-&gt;left != <span class="literal">nullptr</span>) q.<span class="built_in">push</span>(node-&gt;left);</span><br><span class="line">            <span class="keyword">if</span> (node-&gt;right != <span class="literal">nullptr</span>) q.<span class="built_in">push</span>(node-&gt;right);</span><br><span class="line">        &#125;</span><br><span class="line">        levels.<span class="built_in">push_back</span>(std::<span class="built_in">move</span>(current_level));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> levels;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="遍历方式与工程场景对照"><a href="#遍历方式与工程场景对照" class="headerlink" title="遍历方式与工程场景对照"></a>遍历方式与工程场景对照</h3><table>
+<thead>
+<tr>
+<th>遍历方式</th>
+<th>辅助容器</th>
+<th>峰值空间复杂度</th>
+<th>典型工程用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前序 DFS</td>
+<td>栈</td>
+<td><code>O(h)</code>（树高）</td>
+<td>树的序列化、目录树结构打印、表达式前缀生成与克隆</td>
+</tr>
+<tr>
+<td>中序 DFS</td>
+<td>栈</td>
+<td><code>O(h)</code></td>
+<td>二叉搜索树按升序输出、中缀表达式还原</td>
+</tr>
+<tr>
+<td>后序 DFS</td>
+<td>栈</td>
+<td><code>O(h)</code></td>
+<td>自底向上统计子树大小&#x2F;高度、安全释放整棵树节点内存</td>
+</tr>
+<tr>
+<td>层序 BFS</td>
+<td>队列</td>
+<td><code>O(w)</code>（最大层宽，最坏约 <code>n / 2</code>）</td>
+<td>树中最短路径（最少边数）、按层视图与完全二叉树数组化</td>
+</tr>
+</tbody></table>
+<h2 id="二叉搜索树与自平衡演进"><a href="#二叉搜索树与自平衡演进" class="headerlink" title="二叉搜索树与自平衡演进"></a>二叉搜索树与自平衡演进</h2><p><strong>二叉搜索树（Binary Search Tree，BST）</strong>在二叉树上施加全局有序不变量：对树中任意节点 <code>x</code>，其左子树所有节点的键均严格小于 <code>x-&gt;val</code>，其右子树所有节点的键均严格大于 <code>x-&gt;val</code>（若允许重复键，可在节点内维护计数 <code>count</code> 或统一约定放一侧）。由此立得一条重要性质：<strong>对 BST 执行中序遍历得到的序列严格单调递增</strong>。</p>
+<h3 id="查找、插入与三类删除分支"><a href="#查找、插入与三类删除分支" class="headerlink" title="查找、插入与三类删除分支"></a>查找、插入与三类删除分支</h3><p>查找与插入沿根到叶的单条路径比较下降，步数不超过树高 <code>h</code>，复杂度为 <code>O(h)</code>。</p>
+<p>删除目标节点 <code>target</code> 时，为了不破坏全局有序性，必须按其子节点数量分三类处理：</p>
+<ol>
+<li><strong>情况一（0 个子节点，叶节点）</strong>：直接删除并令父节点对应指针置空。</li>
+<li><strong>情况二（仅有 1 个子节点）</strong>：用唯一的左子或右子直接顶替被删节点的位置。</li>
+<li><strong>情况三（同时有左右 2 个子节点）</strong>：不能直接摘除，需寻找 <code>target</code> 的<strong>中序后继（右子树中的最小节点）</strong>或<strong>中序前驱（左子树中的最大节点）</strong>。以中序后继 <code>succ</code> 为例，由于它是右子树最左节点，<strong>必然没有左子节点</strong>（至多只有右子节点）。只需将 <code>succ-&gt;val</code> 覆盖到 <code>target-&gt;val</code>，再按情况一或情况二删除 <code>succ</code> 即可保持整棵树的 BST 不变量。</li>
+</ol>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">删除双子节点 [50]（右子树最小节点 succ = [60]）：</span><br><span class="line"></span><br><span class="line">        50 (待删)                        60 (值替换)</span><br><span class="line">       /  \                             /  \</span><br><span class="line">     30    70          ====&gt;          30    70</span><br><span class="line">          /  \                                \</span><br><span class="line">        60    80  (succ=60 无左子)             80</span><br><span class="line">          \        (用 65 顶替 60)             /</span><br><span class="line">          65                                 65 (挂载到 70-&gt;left)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"><span class="function">TreeNode* <span class="title">bst_insert</span><span class="params">(TreeNode* root, <span class="type">int</span> key)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (root == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="built_in">TreeNode</span>(key);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (key &lt; root-&gt;val) &#123;</span><br><span class="line">        root-&gt;left = <span class="built_in">bst_insert</span>(root-&gt;left, key);</span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (key &gt; root-&gt;val) &#123;</span><br><span class="line">        root-&gt;right = <span class="built_in">bst_insert</span>(root-&gt;right, key);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> root;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="function">TreeNode* <span class="title">bst_erase</span><span class="params">(TreeNode* root, <span class="type">int</span> key)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (root == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">nullptr</span>;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">if</span> (key &lt; root-&gt;val) &#123;</span><br><span class="line">        root-&gt;left = <span class="built_in">bst_erase</span>(root-&gt;left, key);</span><br><span class="line">    &#125; <span class="keyword">else</span> <span class="keyword">if</span> (key &gt; root-&gt;val) &#123;</span><br><span class="line">        root-&gt;right = <span class="built_in">bst_erase</span>(root-&gt;right, key);</span><br><span class="line">    &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">        <span class="comment">// 情况一与情况二：无子节点或仅有一个子节点</span></span><br><span class="line">        <span class="keyword">if</span> (root-&gt;left == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            TreeNode* right = root-&gt;right;</span><br><span class="line">            <span class="keyword">delete</span> root;</span><br><span class="line">            <span class="keyword">return</span> right;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">if</span> (root-&gt;right == <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            TreeNode* left = root-&gt;left;</span><br><span class="line">            <span class="keyword">delete</span> root;</span><br><span class="line">            <span class="keyword">return</span> left;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// 情况三：有两个子节点，查找右子树最小节点（中序后继）</span></span><br><span class="line">        TreeNode* succ = root-&gt;right;</span><br><span class="line">        <span class="keyword">while</span> (succ-&gt;left != <span class="literal">nullptr</span>) &#123;</span><br><span class="line">            succ = succ-&gt;left;</span><br><span class="line">        &#125;</span><br><span class="line">        root-&gt;val = succ-&gt;val;</span><br><span class="line">        root-&gt;right = <span class="built_in">bst_erase</span>(root-&gt;right, succ-&gt;val);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> root;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="退化危机与自平衡树演进（AVL-vs-红黑树）"><a href="#退化危机与自平衡树演进（AVL-vs-红黑树）" class="headerlink" title="退化危机与自平衡树演进（AVL vs 红黑树）"></a>退化危机与自平衡树演进（AVL vs 红黑树）</h3><p>普通 BST 的性能完全取决于输入顺序。当按键的升序（如自增时间戳或有序日志 ID <code>1, 2, 3, ..., n</code>）依次插入时，所有节点全部偏向右子树，树高退化为 <code>h = n - 1</code>，所有增删改查从期望 <code>O(log n)</code> 暴跌至链表级别的 <code>O(n)</code>。</p>
+<p>为了在任意输入序列下锁死 <code>O(log n)</code> 最坏上界，工程上引入通过<strong>左旋&#x2F;右旋</strong>动态维持高度约束的<strong>自平衡二叉搜索树</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>普通 BST</th>
+<th>AVL 树</th>
+<th>红黑树（Red-Black Tree）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>平衡不变量</td>
+<td>无</td>
+<td>任意节点左右子树高度差 <code>≤ 1</code></td>
+<td>根与空叶为黑、无连续红节点、任意节点到叶黑高相等</td>
+</tr>
+<tr>
+<td>最坏树高上界</td>
+<td><code>n - 1</code></td>
+<td><code>≈ 1.44 log2(n + 2)</code></td>
+<td><code>≤ 2 log2(n + 1)</code></td>
+</tr>
+<tr>
+<td>查找性能</td>
+<td>退化 <code>O(n)</code></td>
+<td>最优（树更低矮）</td>
+<td><code>O(log n)</code>（略逊于 AVL）</td>
+</tr>
+<tr>
+<td>插入旋转次数</td>
+<td>0</td>
+<td>最多 2 次单&#x2F;双旋（<code>O(1)</code>）</td>
+<td>最多 2 次旋转（变色可能上溯）</td>
+</tr>
+<tr>
+<td>删除旋转次数</td>
+<td>0</td>
+<td>最坏 <code>O(log n)</code> 次（需沿路径一路上溯）</td>
+<td><strong>最多 3 次旋转</strong>（<code>O(1)</code> 结构调整）</td>
+</tr>
+<tr>
+<td>工程典型落地</td>
+<td>仅作教学或静态已知随机输入</td>
+<td>读极多写极少的内存有序索引</td>
+<td>C++ <code>std::map</code>&#x2F;<code>std::set</code>、Java <code>TreeMap</code>&#x2F;<code>HashMap</code> 树化桶、Linux <code>epoll</code> 与 CFS 调度器</td>
+</tr>
+</tbody></table>
+<p>面对磁盘或 SSD 上的海量外存索引（如 MySQL InnoDB），二叉树因单个节点仅 2 个分支导致树高过大、随机页 I&#x2F;O 过多，进一步演化为高扇出多路平衡树——<strong>B+ 树</strong>，把千万级记录的树高压低到 3 至 4 层，匹配 16 KB 磁盘页读取模型。</p>
+<h2 id="二叉堆、Floyd-建堆-O-n-证明与优先队列"><a href="#二叉堆、Floyd-建堆-O-n-证明与优先队列" class="headerlink" title="二叉堆、Floyd 建堆 O(n) 证明与优先队列"></a>二叉堆、Floyd 建堆 O(n) 证明与优先队列</h2><p><strong>二叉堆（Binary Heap）</strong>同时满足两条约束：</p>
+<ol>
+<li><strong>结构性</strong>：是一棵完全二叉树，直接以 0-based 连续数组存储，无指针开销；</li>
+<li><strong>堆序性</strong>：<ul>
+<li><strong>大顶堆（Max-Heap）</strong>：对任意非根节点 <code>i</code>，<code>heap[parent(i)] &gt;= heap[i]</code>，堆顶 <code>heap[0]</code> 恒为全局最大值；</li>
+<li><strong>小顶堆（Min-Heap）</strong>：对任意非根节点 <code>i</code>，<code>heap[parent(i)] &lt;= heap[i]</code>，堆顶 <code>heap[0]</code> 恒为全局最小值。</li>
+</ul>
+</li>
+</ol>
+<p>注意堆只保证父子之间的局部偏序，<strong>不保证兄弟之间有序，也不保证整体有序</strong>，换来的是比 BST 更低的内存占用与更快的极值维护常数因子。</p>
+<h3 id="siftUp-与-siftDown-核心原语"><a href="#siftUp-与-siftDown-核心原语" class="headerlink" title="siftUp 与 siftDown 核心原语"></a><code>siftUp</code> 与 <code>siftDown</code> 核心原语</h3><ul>
+<li><strong>插入（<code>push</code> + <code>siftUp</code>）</strong>：把新元素追加到数组末尾维持完全二叉树形状，随后不断与其父节点比较并向上交换（上浮），直到满足堆序或抵达堆顶。最多沿树高上升 <code>floor(log2 n)</code> 层，时间复杂度 <code>O(log n)</code>。</li>
+<li><strong>弹出堆顶（<code>pop</code> + <code>siftDown</code>）</strong>：记录 <code>heap[0]</code>，用数组最后一个元素覆盖 <code>heap[0]</code> 并弹出末尾槽位，随后从根开始与优先级更高的子节点比较并向下交换（下沉），直至满足堆序或落到叶层。时间复杂度 <code>O(log n)</code>。</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;cstddef&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdexcept&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;utility&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">MinHeap</span> &#123;</span><br><span class="line">  <span class="keyword">private</span>:</span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; data_;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">sift_up</span><span class="params">(std::<span class="type">size_t</span> idx)</span> </span>&#123;</span><br><span class="line">        <span class="keyword">while</span> (idx &gt; <span class="number">0</span>) &#123;</span><br><span class="line">            <span class="type">const</span> std::<span class="type">size_t</span> parent = (idx - <span class="number">1</span>) / <span class="number">2</span>;</span><br><span class="line">            <span class="keyword">if</span> (data_[idx] &lt; data_[parent]) &#123;</span><br><span class="line">                std::<span class="built_in">swap</span>(data_[idx], data_[parent]);</span><br><span class="line">                idx = parent;</span><br><span class="line">            &#125; <span class="keyword">else</span> &#123;</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">sift_down</span><span class="params">(std::<span class="type">size_t</span> idx)</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> std::<span class="type">size_t</span> n = data_.<span class="built_in">size</span>();</span><br><span class="line">        <span class="keyword">while</span> (<span class="literal">true</span>) &#123;</span><br><span class="line">            <span class="type">const</span> std::<span class="type">size_t</span> left = <span class="number">2</span> * idx + <span class="number">1</span>;</span><br><span class="line">            <span class="type">const</span> std::<span class="type">size_t</span> right = <span class="number">2</span> * idx + <span class="number">2</span>;</span><br><span class="line">            std::<span class="type">size_t</span> smallest = idx;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">if</span> (left &lt; n &amp;&amp; data_[left] &lt; data_[smallest]) &#123;</span><br><span class="line">                smallest = left;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">if</span> (right &lt; n &amp;&amp; data_[right] &lt; data_[smallest]) &#123;</span><br><span class="line">                smallest = right;</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">if</span> (smallest == idx) &#123;</span><br><span class="line">                <span class="keyword">break</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            std::<span class="built_in">swap</span>(data_[idx], data_[smallest]);</span><br><span class="line">            idx = smallest;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">public</span>:</span><br><span class="line">    <span class="built_in">MinHeap</span>() = <span class="keyword">default</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// Floyd 自底向上建堆：O(n) 时间原地将任意数组调整为合法小顶堆</span></span><br><span class="line">    <span class="function"><span class="keyword">explicit</span> <span class="title">MinHeap</span><span class="params">(std::vector&lt;<span class="type">int</span>&gt; initial)</span> : data_(std::move(initial)) &#123;</span></span><br><span class="line">        <span class="keyword">if</span> (data_.<span class="built_in">size</span>() &gt;= <span class="number">2</span>) &#123;</span><br><span class="line">            <span class="keyword">for</span> (std::<span class="type">size_t</span> i = data_.<span class="built_in">size</span>() / <span class="number">2</span>; i-- &gt; <span class="number">0</span>;) &#123;</span><br><span class="line">                <span class="built_in">sift_down</span>(i);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">bool</span> <span class="title">empty</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> data_.<span class="built_in">empty</span>(); &#125;</span><br><span class="line">    <span class="function">std::<span class="type">size_t</span> <span class="title">size</span><span class="params">()</span> <span class="type">const</span> <span class="keyword">noexcept</span> </span>&#123; <span class="keyword">return</span> data_.<span class="built_in">size</span>(); &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">top</span><span class="params">()</span> <span class="type">const</span> </span>&#123;</span><br><span class="line">        <span class="keyword">if</span> (data_.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="keyword">throw</span> std::<span class="built_in">out_of_range</span>(<span class="string">&quot;heap is empty&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> data_.<span class="built_in">front</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">void</span> <span class="title">push</span><span class="params">(<span class="type">int</span> value)</span> </span>&#123;</span><br><span class="line">        data_.<span class="built_in">push_back</span>(value);</span><br><span class="line">        <span class="built_in">sift_up</span>(data_.<span class="built_in">size</span>() - <span class="number">1</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="type">int</span> <span class="title">pop</span><span class="params">()</span> </span>&#123;</span><br><span class="line">        <span class="type">const</span> <span class="type">int</span> min_val = <span class="built_in">top</span>();</span><br><span class="line">        data_.<span class="built_in">front</span>() = data_.<span class="built_in">back</span>();</span><br><span class="line">        data_.<span class="built_in">pop_back</span>();</span><br><span class="line">        <span class="keyword">if</span> (!data_.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">            <span class="built_in">sift_down</span>(<span class="number">0</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> min_val;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Floyd-自底向上建堆的-O-n-证明"><a href="#Floyd-自底向上建堆的-O-n-证明" class="headerlink" title="Floyd 自底向上建堆的 O(n) 证明"></a>Floyd 自底向上建堆的 O(n) 证明</h3><p>把一个含 <code>n</code> 个元素的无序数组建成二叉堆有两种思路：</p>
+<ul>
+<li><strong>自顶向下逐个插入（<code>n</code> 次 <code>siftUp</code>）</strong>：位于最底层的约 <code>n / 2</code> 个叶节点每个最多上浮 <code>log2 n</code> 层，总时间复杂度为 <code>Θ(n log n)</code>。</li>
+<li><strong>Floyd 自底向上建堆（从最后一个非叶节点 <code>n / 2 - 1</code> 逆序至 <code>0</code> 执行 <code>siftDown</code>）</strong>：总时间复杂度严格收敛为 **<code>O(n)</code>**。</li>
+</ul>
+<p>数学推导如下：</p>
+<p>设节点高度 <code>h</code> 为该节点到其子树最远叶节点的边数（叶节点 <code>h = 0</code>，根节点 <code>h = floor(log2 n)</code>）。在含 <code>n</code> 个节点的完全二叉树中：</p>
+<ul>
+<li>高度为 <code>h</code> 的节点数量至多为 <code>ceil(n / 2^(h+1))</code>（叶层占了一半节点，且高度为 <code>0</code>，需要 <code>0</code> 次下沉）；</li>
+<li>每个高度为 <code>h</code> 的节点调用 <code>siftDown</code> 至多下降 <code>h</code> 层。</li>
+</ul>
+<p>全部 <code>siftDown</code> 的总层数上界满足：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">T(n) &lt;= sum_&#123;h=0&#125;^&#123;floor(log2 n)&#125; ( n / 2^(h+1) ) * h</span><br><span class="line">      = (n / 2) * sum_&#123;h=1&#125;^&#123;floor(log2 n)&#125; ( h / 2^h )</span><br></pre></td></tr></table></figure>
+
+<p>对无穷等比级数 <code>sum_&#123;h=0&#125;^&#123;inf&#125; x^h = 1 / (1 - x)</code>（<code>|x| &lt; 1</code>）两边求导再乘 <code>x</code>，得 <code>sum_&#123;h=1&#125;^&#123;inf&#125; h * x^h = x / (1 - x)^2</code>。代入 <code>x = 1 / 2</code>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sum_&#123;h=1&#125;^&#123;inf&#125; ( h / 2^h ) = (1 / 2) / (1 - 1 / 2)^2 = 2</span><br></pre></td></tr></table></figure>
+
+<p>因此总下沉步数严格受限于：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">T(n) &lt;= (n / 2) * 2 = n = O(n)</span><br></pre></td></tr></table></figure>
+
+<p>从直观上对比：<code>siftUp</code> 把最多的工作量压在了节点数量最多的最底层（约一半节点都在最底层，路径最长）；而 Floyd 的 <code>siftDown</code> 让占总量一半的叶节点做 <strong>0 次</strong> 操作，节点越少的高层才走较长路径，节点数按指数衰减彻底抵消了高度的线性增长。</p>
+<h3 id="堆排序与-Top-K-问题"><a href="#堆排序与-Top-K-问题" class="headerlink" title="堆排序与 Top-K 问题"></a>堆排序与 Top-K 问题</h3><ul>
+<li><strong>堆排序（Heap Sort）</strong>：先用 Floyd 建堆在 <code>O(n)</code> 内构造大顶堆，随后重复 <code>n - 1</code> 次把堆顶最大值交换到数组当前末尾并缩小堆范围执行 <code>siftDown</code>。时间复杂度恒为 <code>O(n log n)</code>（无最坏退化），原地排序额外空间 <code>O(1)</code>，但属于不稳定排序，且跳跃访问父子节点导致缓存局部性弱于快速排序。C++ <code>std::sort</code> 采用的内省排序（Introsort）把堆排序作为快排递归过深时的 <code>O(n log n)</code> 兜底算法。</li>
+<li><strong>海量数据 Top-K 问题（<code>O(n log k)</code> 时间，<code>O(k)</code> 空间）</strong>：求 <code>n</code> 个数中最大的 <code>k</code> 个数（<code>n &gt;&gt; k</code>）时，无需全量排序（<code>O(n log n)</code> 时间与 <code>O(n)</code> 空间），只需维护一个容量固定为 <code>k</code> 的<strong>小顶堆</strong>。堆顶始终守着当前前 <code>k</code> 大集合的“门槛（最小值）”：新元素若不大于堆顶直接丢弃；若大于堆顶则弹出旧门槛并压入新元素。单遍流式扫描即可完成：</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;functional&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;queue&gt;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;vector&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="function">std::vector&lt;<span class="type">int</span>&gt; <span class="title">top_k_largest</span><span class="params">(<span class="type">const</span> std::vector&lt;<span class="type">int</span>&gt;&amp; stream, std::<span class="type">size_t</span> k)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">if</span> (k == <span class="number">0</span>) &#123;</span><br><span class="line">        <span class="keyword">return</span> &#123;&#125;;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// 使用 std::greater&lt;&gt; 将 std::priority_queue 配置为小顶堆</span></span><br><span class="line">    std::priority_queue&lt;<span class="type">int</span>, std::vector&lt;<span class="type">int</span>&gt;, std::greater&lt;<span class="type">int</span>&gt;&gt; min_heap;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> value : stream) &#123;</span><br><span class="line">        <span class="keyword">if</span> (min_heap.<span class="built_in">size</span>() &lt; k) &#123;</span><br><span class="line">            min_heap.<span class="built_in">push</span>(value);</span><br><span class="line">        &#125; <span class="keyword">else</span> <span class="keyword">if</span> (value &gt; min_heap.<span class="built_in">top</span>()) &#123;</span><br><span class="line">            min_heap.<span class="built_in">pop</span>();</span><br><span class="line">            min_heap.<span class="built_in">push</span>(value);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    std::vector&lt;<span class="type">int</span>&gt; result;</span><br><span class="line">    result.<span class="built_in">reserve</span>(min_heap.<span class="built_in">size</span>());</span><br><span class="line">    <span class="keyword">while</span> (!min_heap.<span class="built_in">empty</span>()) &#123;</span><br><span class="line">        result.<span class="built_in">push_back</span>(min_heap.<span class="built_in">top</span>());</span><br><span class="line">        min_heap.<span class="built_in">pop</span>();</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> result;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="优先队列的工程应用与标准库对照"><a href="#优先队列的工程应用与标准库对照" class="headerlink" title="优先队列的工程应用与标准库对照"></a>优先队列的工程应用与标准库对照</h3><p>优先队列（Priority Queue）是二叉堆最直接的抽象接口，在系统与算法工程中承担多项高频职责：</p>
+<ul>
+<li><strong>图论与路径规划</strong>：Dijkstra 最短路径与 A* 搜索按当前最小代价弹出下一个待扩展顶点。</li>
+<li><strong>多路归并（K-Way Merge）</strong>：外部归并排序以及 LSM-Tree（如 RocksDB）多张有序 SSTable 合并时，用大小为 <code>k</code> 的小顶堆在 <code>O(N log k)</code> 内选出当前最小键。</li>
+<li><strong>定时任务调度器</strong>：小顶堆按最近到期时间戳排序，事件循环只需 <code>O(1)</code> 窥视堆顶即可确定 <code>epoll_wait</code> 的下一次超时时间。</li>
+<li><strong>数据流动态中位数</strong>：维护一个存较小半区的大顶堆与一个存较大半区的小顶堆，使两堆大小差不超过 <code>1</code>，在 <code>O(log n)</code> 插入与 <code>O(1)</code> 查询下实时返回中位数。</li>
+<li><strong>哈夫曼编码（Huffman Coding）</strong>：反复弹出权值最小的两棵子树合并，构造最优前缀编码树。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>C++ <code>std::priority_queue&lt;T&gt;</code></th>
+<th>Java <code>PriorityQueue&lt;E&gt;</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>默认堆序</td>
+<td><strong>大顶堆</strong>（默认比较器 <code>std::less&lt;T&gt;</code>）</td>
+<td><strong>小顶堆</strong>（默认自然升序）</td>
+</tr>
+<tr>
+<td>切换反向堆序</td>
+<td>传入 <code>std::greater&lt;T&gt;</code></td>
+<td>传入 <code>Comparator.reverseOrder()</code></td>
+</tr>
+<tr>
+<td>底层默认容器</td>
+<td><code>std::vector&lt;T&gt;</code>（连续数组）</td>
+<td>动态 <code>Object[]</code> 连续数组</td>
+</tr>
+<tr>
+<td>批量构造建堆复杂度</td>
+<td>传入迭代器区间调用 <code>std::make_heap</code>，为 <code>O(n)</code></td>
+<td>传入 <code>Collection</code> 调用 <code>heapify()</code>，为 <code>O(n)</code></td>
+</tr>
+<tr>
+<td>任意元素修改优先级 (<code>decreaseKey</code>)</td>
+<td>标准接口不支持直接按句柄更新</td>
+<td><code>remove(Object)</code> 需先线性扫描，为 <code>O(n)</code></td>
+</tr>
+</tbody></table>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>优先队列缺少原位更新时的工程处理</p>
+</strong></div><div class="body"><p>在 Dijkstra 等需要更新堆内已有节点权重的算法中，标准 <code>std::priority_queue</code> 与 Java <code>PriorityQueue</code> 不提供 <code>O(log n)</code> 的原位 <code>decreaseKey</code>。常见工程解法有两种：一是<strong>惰性删除（Lazy Deletion）</strong>，直接推入带新权重的副本，弹出时若发现权重已过时则跳过，实现简洁且常优于复杂数据结构；二是在需要严格限制堆大小的场景中维护<strong>索引堆（Indexed Binary Heap）</strong>，用额外映射数组记录每个业务 ID 在堆中的当前下标，实现 <code>O(log n)</code> 原位修改。</p></div></div>
+</article>
+<div class="article-footer">
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/datastructure/datastructure-07/">哈希表、冲突解决与动态扩容</a></div><div class="item" id="next"></div></section></div>
+
+
+
+
+<footer class="page-footer site-public-stats footnote">
+  <hr>
+  <div class="site-public-stats__inner">
+    <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
+    <p class="meta-line meta-line--accent">
+      运营 <strong>1,058</strong> 天
+      
+        <span class="sep">·</span>
+        始于 2024-01-24
+      
+    </p>
+    <p class="meta-line">
+      共收录 <strong>175</strong> 篇公开文章
+      <span class="sep">·</span>
+      累计 <strong>317,842</strong> 字
+    </p>
+  </div>
+</footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E5%8F%89%E6%A0%91%E5%BD%A2%E6%80%81%E5%88%86%E7%B1%BB%E4%B8%8E%E5%AD%98%E5%82%A8%E8%A1%A8%E7%A4%BA"><span class="toc-text">二叉树形态分类与存储表示</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E4%BA%8C%E5%8F%89%E6%A0%91%E5%BD%A2%E6%80%81%E4%B8%8E%E4%B8%AD%E8%8B%B1%E6%96%87%E6%9C%AF%E8%AF%AD%E6%BE%84%E6%B8%85"><span class="toc-text">常见二叉树形态与中英文术语澄清</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%93%BE%E5%BC%8F%E8%A1%A8%E7%A4%BA%E4%B8%8E%E6%95%B0%E7%BB%84%E8%A1%A8%E7%A4%BA"><span class="toc-text">链式表示与数组表示</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B7%B1%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86%E4%B8%8E%E5%B9%BF%E5%BA%A6%E4%BC%98%E5%85%88%E9%81%8D%E5%8E%86"><span class="toc-text">深度优先遍历与广度优先遍历</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%92%E5%BD%92%E9%81%8D%E5%8E%86%E4%B8%8E%E6%98%BE%E5%BC%8F%E6%A0%88%E8%BF%AD%E4%BB%A3%E9%81%8D%E5%8E%86"><span class="toc-text">递归遍历与显式栈迭代遍历</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%81%8D%E5%8E%86%E6%96%B9%E5%BC%8F%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%9C%BA%E6%99%AF%E5%AF%B9%E7%85%A7"><span class="toc-text">遍历方式与工程场景对照</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E5%8F%89%E6%90%9C%E7%B4%A2%E6%A0%91%E4%B8%8E%E8%87%AA%E5%B9%B3%E8%A1%A1%E6%BC%94%E8%BF%9B"><span class="toc-text">二叉搜索树与自平衡演进</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9F%A5%E6%89%BE%E3%80%81%E6%8F%92%E5%85%A5%E4%B8%8E%E4%B8%89%E7%B1%BB%E5%88%A0%E9%99%A4%E5%88%86%E6%94%AF"><span class="toc-text">查找、插入与三类删除分支</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%80%80%E5%8C%96%E5%8D%B1%E6%9C%BA%E4%B8%8E%E8%87%AA%E5%B9%B3%E8%A1%A1%E6%A0%91%E6%BC%94%E8%BF%9B%EF%BC%88AVL-vs-%E7%BA%A2%E9%BB%91%E6%A0%91%EF%BC%89"><span class="toc-text">退化危机与自平衡树演进（AVL vs 红黑树）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E5%8F%89%E5%A0%86%E3%80%81Floyd-%E5%BB%BA%E5%A0%86-O-n-%E8%AF%81%E6%98%8E%E4%B8%8E%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97"><span class="toc-text">二叉堆、Floyd 建堆 O(n) 证明与优先队列</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#siftUp-%E4%B8%8E-siftDown-%E6%A0%B8%E5%BF%83%E5%8E%9F%E8%AF%AD"><span class="toc-text">siftUp 与 siftDown 核心原语</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Floyd-%E8%87%AA%E5%BA%95%E5%90%91%E4%B8%8A%E5%BB%BA%E5%A0%86%E7%9A%84-O-n-%E8%AF%81%E6%98%8E"><span class="toc-text">Floyd 自底向上建堆的 O(n) 证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A0%86%E6%8E%92%E5%BA%8F%E4%B8%8E-Top-K-%E9%97%AE%E9%A2%98"><span class="toc-text">堆排序与 Top-K 问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97%E7%9A%84%E5%B7%A5%E7%A8%8B%E5%BA%94%E7%94%A8%E4%B8%8E%E6%A0%87%E5%87%86%E5%BA%93%E5%AF%B9%E7%85%A7"><span class="toc-text">优先队列的工程应用与标准库对照</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only mobile-theme-toggle mobile' aria-label='切换浅色、深色或跟随系统主题' title='切换浅色、深色或跟随系统主题' onclick='switchTheme()'>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":"wxi7641.github.io","officialHosts":["localhost","wxi7641.github.io"],"encoded":"d3hpNzY0MS5naXRodWIuaW8="};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":["404.html"],"codeblock":false,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `https://gcore.jsdelivr.net/npm/jquery@3.7/dist/jquery.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+<script src="/js/site-experience.js" defer></script>
+</div></body></html>

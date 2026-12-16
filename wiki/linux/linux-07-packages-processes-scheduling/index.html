@@ -20,29 +20,29 @@
   <title>Linux：Linux 软件包、进程、服务与任务调度 - Wxi's Blog</title>
 
   
-    <meta name="description" content="整理 Debian 系软件包管理、进程信号、systemd 服务及定时任务。">
+    <meta name="description" content="梳理 APT&#x2F;dpkg 与 DNF&#x2F;rpm 软件包管理、进程状态与信号机制、systemd 服务生命周期与日志观测，以及 Cron 与 systemd timer 任务调度。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Linux 软件包、进程、服务与任务调度">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/linux/linux-07-packages-processes-scheduling/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="整理 Debian 系软件包管理、进程信号、systemd 服务及定时任务。">
+<meta property="og:description" content="梳理 APT&#x2F;dpkg 与 DNF&#x2F;rpm 软件包管理、进程状态与信号机制、systemd 服务生命周期与日志观测，以及 Cron 与 systemd timer 任务调度。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2026-07-07T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-08-03T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-07-07T16:00:00.000Z">
 <meta property="article:author" content="Wxi">
 <meta property="article:tag" content="Linux">
-<meta property="article:tag" content="systemd">
-<meta property="article:tag" content="APT">
-<meta property="article:tag" content="进程管理">
+<meta property="article:tag" content="系统管理">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
   
   
-  <meta name="keywords" content=",,,">
+  <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -54,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/linux/linux-07-packages-processes-scheduling/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Linux 软件包、进程、服务与任务调度","description":"整理 Debian 系软件包管理、进程信号、systemd 服务及定时任务。","url":"https://wxi7641.github.io/wiki/linux/linux-07-packages-processes-scheduling/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/linux/linux-07-packages-processes-scheduling/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Linux 软件包、进程、服务与任务调度","description":"梳理 APT/dpkg 与 DNF/rpm 软件包管理、进程状态与信号机制、systemd 服务生命周期与日志观测，以及 Cron 与 systemd timer 任务调度。","url":"https://wxi7641.github.io/wiki/linux/linux-07-packages-processes-scheduling/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -64,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/linux/"><div class="main">Linux</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/linux.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/linux/"><div class="main">Linux</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -78,12 +78,6 @@
 <widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/linux/#start"><span class="toc-text">Linux</span></a><a class="link" href="/wiki/linux/linux-01-system-structure/"><span class="toc-text">Linux 系统组成、发行版与目录层次</span></a><a class="link" href="/wiki/linux/linux-02-shell-and-help/"><span class="toc-text">Linux Shell、终端与命令帮助</span></a><a class="link" href="/wiki/linux/linux-03-paths-and-files/"><span class="toc-text">Linux 路径、目录与文件操作</span></a><a class="link" href="/wiki/linux/linux-04-vim/"><span class="toc-text">Vim 模式、移动与文本修改</span></a><a class="link" href="/wiki/linux/linux-05-find-redirection-text-processing/"><span class="toc-text">Linux 文件检索、重定向与文本处理</span></a><a class="link" href="/wiki/linux/linux-06-permissions-and-users/"><span class="toc-text">Linux 文件权限、所有权与用户管理</span></a><a class="link active" href="/wiki/linux/linux-07-packages-processes-scheduling/"><span class="toc-text">Linux 软件包、进程、服务与任务调度</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/linux/linux-08-network-backup-filesystems/"><span class="toc-text">Linux 网络服务、备份与文件系统</span></a></div></widget>
 
 
-
-<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
-  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
-  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
-</div>
-</div></widget>
 </div>
 <footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
 </div></aside><div class="l_main" id="main">
@@ -96,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/linux/">Linux</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-07-08">2026-07-08</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-07-07T16:00:00.000Z">2026-07-08</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -109,36 +103,273 @@
     
   </div>
   </div>
-<article class="md-text content"><p>软件包管理、进程控制、服务管理和任务调度处于不同层次。APT 维护软件安装状态，内核管理进程和信号，systemd 管理单元生命周期，Cron 和 systemd timer 负责按时间触发任务。</p>
-<h2 id="APT-与-dpkg"><a href="#APT-与-dpkg" class="headerlink" title="APT 与 dpkg"></a>APT 与 dpkg</h2><p>Debian 系发行版使用 <code>.deb</code> 软件包。<code>dpkg</code> 操作本地包数据库和单个包文件，APT 在其上处理仓库索引、依赖关系与下载。</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">sudo apt update</span><br><span class="line">apt search nginx</span><br><span class="line">apt show nginx</span><br><span class="line">sudo apt install nginx</span><br><span class="line">dpkg -L nginx</span><br><span class="line">dpkg -S /usr/sbin/nginx</span><br></pre></td></tr></table></figure>
+<article class="md-text content"><p>软件包管理、内核进程与信号控制、服务生命周期托管以及定时任务调度分别位于系统运维的不同层次：包管理器维护二进制与依赖数据库，内核负责进程状态机与信号投递，<code>systemd</code> 统一管理守护进程及其日志，Cron 与 <code>systemd</code> timer 负责按时间触发任务。</p>
+<h2 id="软件包管理：apt-dpkg-与-dnf-rpm"><a href="#软件包管理：apt-dpkg-与-dnf-rpm" class="headerlink" title="软件包管理：apt&#x2F;dpkg 与 dnf&#x2F;rpm"></a>软件包管理：<code>apt</code>&#x2F;<code>dpkg</code> 与 <code>dnf</code>&#x2F;<code>rpm</code></h2><p>主流 Linux 发行版的包管理均分为两层：<strong>底层包操作工具</strong>（<code>dpkg</code> &#x2F; <code>rpm</code>）负责解包、校验签名与读写本地安装数据库，但不会自动从远程仓库下载缺失依赖；<strong>高层包管理器</strong>（<code>apt</code> &#x2F; <code>dnf</code>）负责同步仓库元数据、求解依赖图、下载缓存与安全升级。</p>
+<table>
+<thead>
+<tr>
+<th>操作任务</th>
+<th>Debian &#x2F; Ubuntu（<code>apt</code> &#x2F; <code>dpkg</code>）</th>
+<th>RHEL &#x2F; Rocky &#x2F; Fedora（<code>dnf</code> &#x2F; <code>rpm</code>）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>刷新仓库索引</td>
+<td><code>sudo apt update</code></td>
+<td><code>sudo dnf makecache</code>（执行 install&#x2F;upgrade 时通常自动刷新）</td>
+</tr>
+<tr>
+<td>升级已安装软件</td>
+<td><code>sudo apt upgrade</code> &#x2F; <code>sudo apt full-upgrade</code></td>
+<td><code>sudo dnf upgrade</code></td>
+</tr>
+<tr>
+<td>搜索与查看包信息</td>
+<td><code>apt search nginx</code> &#x2F; <code>apt show nginx</code></td>
+<td><code>dnf search nginx</code> &#x2F; <code>dnf info nginx</code></td>
+</tr>
+<tr>
+<td>安装远程仓库软件</td>
+<td><code>sudo apt install nginx</code></td>
+<td><code>sudo dnf install nginx</code></td>
+</tr>
+<tr>
+<td>安装本地包文件（含依赖解析）</td>
+<td><code>sudo apt install ./pkg.deb</code>（优于 <code>dpkg -i</code>）</td>
+<td><code>sudo dnf install ./pkg.rpm</code>（优于 <code>rpm -ivh</code>）</td>
+</tr>
+<tr>
+<td>卸载（保留 &#x2F; 清除配置）</td>
+<td><code>sudo apt remove pkg</code> &#x2F; <code>sudo apt purge pkg</code></td>
+<td><code>sudo dnf remove pkg</code></td>
+</tr>
+<tr>
+<td>清理孤立依赖与下载缓存</td>
+<td><code>sudo apt autoremove --purge &amp;&amp; sudo apt clean</code></td>
+<td><code>sudo dnf autoremove &amp;&amp; sudo dnf clean all</code></td>
+</tr>
+<tr>
+<td>列出包内全部文件</td>
+<td><code>dpkg -L nginx</code></td>
+<td><code>rpm -ql nginx</code></td>
+</tr>
+<tr>
+<td>反查某文件属于哪个包</td>
+<td><code>dpkg -S /usr/sbin/nginx</code></td>
+<td><code>rpm -qf /usr/sbin/nginx</code>（未安装包可用 <code>dnf provides</code>）</td>
+</tr>
+<tr>
+<td>校验已安装包文件完整性</td>
+<td><code>dpkg --verify &lt;pkg&gt;</code></td>
+<td><code>rpm -V &lt;pkg&gt;</code></td>
+</tr>
+</tbody></table>
+<p>依赖与包卫生边界：</p>
+<ul>
+<li><code>apt update</code> 仅刷新本地仓库索引缓存，不会升级任何已安装软件包；<code>apt upgrade</code> 跳过需要移除现有包的大版本变更，而 <code>apt full-upgrade</code> 允许按依赖图增删包（常用于内核与发行版小版本升级）。</li>
+<li>通过 <code>git clone</code> 克隆源码或手动 <code>make install</code> 写入 <code>/usr/local/</code> 不会登记到 <code>dpkg</code>&#x2F;<code>rpm</code> 数据库，后续安全补丁与依赖冲突无法由系统包管理器追踪；生产服务优先使用官方仓库或自建规范 <code>.deb</code>&#x2F;<code>.rpm</code> 包。</li>
+</ul>
+<h2 id="进程状态、僵尸与孤儿进程"><a href="#进程状态、僵尸与孤儿进程" class="headerlink" title="进程状态、僵尸与孤儿进程"></a>进程状态、僵尸与孤儿进程</h2><p>内核通过 <code>task_struct</code> 追踪每个进程与线程的调度状态。在 <code>ps aux</code>、<code>ps -ef</code> 或 <code>top</code> 的 <code>STAT</code> 列中，单字母状态码含义如下：</p>
+<table>
+<thead>
+<tr>
+<th>状态码</th>
+<th>英文名称</th>
+<th>含义与排查特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>R</code></td>
+<td>Running &#x2F; Runnable</td>
+<td>正在 CPU 上执行或在运行队列中等待调度；大量 <code>R</code> 状态伴随高 Load 表示 CPU 饱和</td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td>Interruptible Sleep</td>
+<td>可中断睡眠，等待事件或 I&#x2F;O（绝大多数空闲守护进程处于此状态），可响应信号</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>Uninterruptible Sleep</td>
+<td>不可中断睡眠，通常阻塞在底层磁盘、NFS 挂载或内核锁上；<strong>连 <code>SIGKILL (9)</code> 也无法立即终止</strong>，进程会在系统调用返回时才处理待决信号，且计入系统 Load Average</td>
+</tr>
+<tr>
+<td><code>Z</code></td>
+<td>Zombie</td>
+<td>僵尸进程：已执行结束、释放了内存与文件描述符，仅保留 PID 与退出状态等待父进程调用 <code>wait(2)</code> 回收</td>
+</tr>
+<tr>
+<td><code>T</code> &#x2F; <code>t</code></td>
+<td>Stopped &#x2F; Traced</td>
+<td>被 <code>SIGSTOP</code>&#x2F;<code>SIGTSTP</code>（<code>Ctrl-Z</code>）挂起，或被调试器（<code>gdb</code>&#x2F;<code>strace</code>）断点暂停</td>
+</tr>
+</tbody></table>
+<p><code>STAT</code> 列后续的小写&#x2F;符号修饰符（如 <code>Ss+</code>、<code>Sl</code>）表示附加属性：<code>s</code> 为会话首进程、<code>l</code> 为多线程、<code>+</code> 位于前台进程组、<code>&lt;</code> 高优先级、<code>N</code> 低优先级。</p>
+<h3 id="僵尸进程与孤儿进程对照"><a href="#僵尸进程与孤儿进程对照" class="headerlink" title="僵尸进程与孤儿进程对照"></a>僵尸进程与孤儿进程对照</h3><ul>
+<li><strong>孤儿进程（Orphan）</strong>：父进程先于子进程退出，子进程仍正常运行。内核会立即将其 <code>PPID</code> 重挂到 PID 1（<code>systemd</code>）或最近的 <code>subreaper</code> 进程名下，待其结束时由 PID 1 自动回收，通常无害。</li>
+<li><strong>僵尸进程（Zombie）</strong>：子进程已退出，但存活的父进程未调用 <code>wait()</code>&#x2F;<code>waitpid()</code> 回收退出状态。对僵尸进程执行 <code>kill -9 &lt;zombie_pid&gt;</code> 无效，因为它已不是可调度实体；定位方式是用 <code>ps -eo pid,ppid,stat,comm | awk &#39;$3 ~ /^Z/&#39;</code> 找出其父进程 <code>PPID</code>，修复父进程缺陷、向父进程发送 <code>SIGCHLD</code> 或重启父进程后，僵尸条目才会消失。</li>
+</ul>
+<h3 id="高频进程与资源观测命令"><a href="#高频进程与资源观测命令" class="headerlink" title="高频进程与资源观测命令"></a>高频进程与资源观测命令</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">ps aux --<span class="built_in">sort</span>=-%mem | <span class="built_in">head</span> -n 15     <span class="comment"># 按内存占用降序查看前 15 个进程</span></span><br><span class="line">ps -ef --forest                      <span class="comment"># 以进程树形态展示父子层级关系</span></span><br><span class="line">pgrep -af sshd                       <span class="comment"># 按进程名或完整命令行检索 PID</span></span><br><span class="line">top                                  <span class="comment"># 实时观测 Load、%Cpu(us/sy/wa)、VIRT/RES 内存（或使用 htop）</span></span><br><span class="line">lsof -i :8080                        <span class="comment"># 查看占用 TCP/UDP 8080 端口的进程</span></span><br><span class="line">lsof -p &lt;pid&gt;                        <span class="comment"># 查看指定进程打开的全部文件、库与套接字</span></span><br><span class="line">lsof +L1                             <span class="comment"># 查找链接数为 0（已删除但仍被进程打开）的文件</span></span><br></pre></td></tr></table></figure>
 
-<p><code>apt update</code> 只刷新软件包索引，不会升级已安装软件。<code>dpkg -i package.deb</code> 不会像 APT 一样自动从仓库解析全部依赖，安装本地包时可使用 <code>apt install ./package.deb</code> 让 APT 参与依赖处理。</p>
-<p><code>git clone</code> 获取的是版本库内容，不是系统软件包安装。它不会自动安装依赖、注册包数据库或配置服务。</p>
-<h2 id="进程与信号"><a href="#进程与信号" class="headerlink" title="进程与信号"></a>进程与信号</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">ps aux</span><br><span class="line">pgrep -a sshd</span><br><span class="line">top</span><br><span class="line"><span class="built_in">kill</span> &lt;pid&gt;</span><br><span class="line"><span class="built_in">kill</span> -TERM &lt;pid&gt;</span><br><span class="line"><span class="built_in">kill</span> -KILL &lt;pid&gt;</span><br></pre></td></tr></table></figure>
+<h2 id="信号机制与作业控制"><a href="#信号机制与作业控制" class="headerlink" title="信号机制与作业控制"></a>信号机制与作业控制</h2><p>信号（Signal）是内核向进程发送的异步软件中断。不带信号参数的 <code>kill &lt;pid&gt;</code> 默认发送 <code>SIGTERM (15)</code>，而非强制杀掉进程：</p>
+<table>
+<thead>
+<tr>
+<th>信号名</th>
+<th>编号</th>
+<th>默认行为</th>
+<th>可捕获&#x2F;忽略</th>
+<th>工程用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SIGHUP</code></td>
+<td><code>1</code></td>
+<td>终止</td>
+<td>是</td>
+<td>控制终端挂断通知；许多守护进程（如 <code>nginx</code>、<code>sshd</code>）复用其触发平滑重载配置</td>
+</tr>
+<tr>
+<td><code>SIGINT</code></td>
+<td><code>2</code></td>
+<td>终止</td>
+<td>是</td>
+<td>终端按 <code>Ctrl-C</code> 发送的中断请求，允许程序清理临时资源后退出</td>
+</tr>
+<tr>
+<td><code>SIGQUIT</code></td>
+<td><code>3</code></td>
+<td>终止并转储核心</td>
+<td>是</td>
+<td>终端按 <code>Ctrl-\</code> 发送，常用于要求进程生成 core dump 或打印线程栈</td>
+</tr>
+<tr>
+<td><code>SIGKILL</code></td>
+<td><code>9</code></td>
+<td>立即终止</td>
+<td><strong>否</strong></td>
+<td>内核直接销毁进程，不给程序刷盘、释放锁或清理临时文件的机会，仅作最后手段</td>
+</tr>
+<tr>
+<td><code>SIGTERM</code></td>
+<td><code>15</code></td>
+<td>终止</td>
+<td>是</td>
+<td>标准优雅停机信号，服务应捕获并完成在途请求后退出</td>
+</tr>
+<tr>
+<td><code>SIGCONT</code></td>
+<td><code>18</code></td>
+<td>继续运行</td>
+<td>可捕获（必恢复）</td>
+<td>恢复被 <code>SIGSTOP</code>&#x2F;<code>SIGTSTP</code> 暂停的进程</td>
+</tr>
+<tr>
+<td><code>SIGSTOP</code> &#x2F; <code>SIGTSTP</code></td>
+<td><code>19</code> &#x2F; <code>20</code></td>
+<td>暂停</td>
+<td><code>19</code> 否 &#x2F; <code>20</code> 是</td>
+<td>暂停进程执行；<code>Ctrl-Z</code> 发送 <code>SIGTSTP</code></td>
+</tr>
+</tbody></table>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">kill</span> -TERM &lt;pid&gt;          <span class="comment"># 发送 15 信号请求优雅退出（等价于 kill &lt;pid&gt;）</span></span><br><span class="line"><span class="built_in">kill</span> -HUP &lt;pid&gt;           <span class="comment"># 请求支持重载的服务重新加载配置</span></span><br><span class="line"><span class="built_in">kill</span> -KILL &lt;pid&gt;          <span class="comment"># 进程彻底卡死且无响应时再使用 9 信号</span></span><br><span class="line">pkill -f <span class="string">&quot;python3 worker&quot;</span> <span class="comment"># 按命令行模式批量发信号（建议先用 pgrep -af 验证匹配对象）</span></span><br></pre></td></tr></table></figure>
 
-<p>不带参数的 <code>kill</code> 默认发送 SIGTERM，允许程序执行清理。SIGKILL 无法被捕获、阻塞或忽略，应留给进程无法响应正常终止的情况；它可能留下未完成写入、临时文件或外部状态。</p>
-<p>Shell 中的 <code>&amp;</code> 把命令放到后台，<code>jobs</code>、<code>fg</code>、<code>bg</code> 管理当前 Shell 的作业。Shell 作业控制与 systemd 服务不是同一套生命周期机制。</p>
-<h2 id="systemd-服务"><a href="#systemd-服务" class="headerlink" title="systemd 服务"></a>systemd 服务</h2><p>systemd 使用 unit 描述服务、挂载、Socket、路径和计时器等对象：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">systemctl status ssh</span><br><span class="line">sudo systemctl start ssh</span><br><span class="line">sudo systemctl stop ssh</span><br><span class="line">sudo systemctl <span class="built_in">enable</span> --now ssh</span><br><span class="line">journalctl -u ssh --since today</span><br></pre></td></tr></table></figure>
+<p>Shell 作业控制（<code>cmd &amp;</code> 后台运行、<code>Ctrl-Z</code> 挂起、<code>jobs</code> 查看、<code>bg %1</code> 后台继续、<code>fg %1</code> 切回前台、<code>nohup cmd &gt;app.log 2&gt;&amp;1 &amp;</code> 或 <code>disown</code> 脱离终端 <code>SIGHUP</code>）仅适合临时交互任务。长期运行的后台服务应交给 <code>systemd</code> 托管，而需要持久保留交互终端时使用 <code>tmux</code> 或 <code>screen</code>。</p>
+<h2 id="systemd-服务生命周期与日志观测"><a href="#systemd-服务生命周期与日志观测" class="headerlink" title="systemd 服务生命周期与日志观测"></a><code>systemd</code> 服务生命周期与日志观测</h2><p><code>systemd</code> 以 <strong>Unit（单元）</strong> 统一抽象系统对象，常见类型包括 <code>.service</code>（后台服务）、<code>.socket</code>（套接字按需激活）、<code>.timer</code>（定时器）、<code>.mount</code>（挂载点）与 <code>.target</code>（状态分组）。发行版默认单元文件位于 <code>/usr/lib/systemd/system/</code>，管理员自定义或覆盖配置放在 <code>/etc/systemd/system/</code>（优先级更高，推荐使用 <code>sudo systemctl edit &lt;unit&gt;</code> 创建 drop-in 片段，避免升级覆盖）。</p>
+<h3 id="systemctl-生命周期契约"><a href="#systemctl-生命周期契约" class="headerlink" title="systemctl 生命周期契约"></a><code>systemctl</code> 生命周期契约</h3><table>
+<thead>
+<tr>
+<th>命令</th>
+<th>行为说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>systemctl status &lt;unit&gt;</code></td>
+<td>查看运行状态、主 PID、cgroup 进程树、内存占用与最近日志</td>
+</tr>
+<tr>
+<td><code>sudo systemctl start / stop &lt;unit&gt;</code></td>
+<td>立即启动或停止服务（仅影响当前运行态）</td>
+</tr>
+<tr>
+<td><code>sudo systemctl reload &lt;unit&gt;</code></td>
+<td>执行 <code>ExecReload</code>（常为平滑重读配置），不中断已有连接</td>
+</tr>
+<tr>
+<td><code>sudo systemctl restart / reload-or-restart &lt;unit&gt;</code></td>
+<td>重启服务 &#x2F; 支持 reload 时优先 reload 否则重启</td>
+</tr>
+<tr>
+<td><code>sudo systemctl enable / disable &lt;unit&gt;</code></td>
+<td>配置或取消开机自启软链接（加 <code>--now</code> 同时执行 <code>start</code>&#x2F;<code>stop</code>）</td>
+</tr>
+<tr>
+<td><code>sudo systemctl mask / unmask &lt;unit&gt;</code></td>
+<td>将单元链接至 <code>/dev/null</code>，彻底禁止任何手动或依赖拉起</td>
+</tr>
+<tr>
+<td><code>sudo systemctl daemon-reload</code></td>
+<td>修改 <code>.service</code>&#x2F;<code>.timer</code> 文件后必须执行，使 <code>systemd</code> 重新加载定义</td>
+</tr>
+<tr>
+<td><code>systemctl list-units --type=service --failed</code></td>
+<td>快速列出当前处于失败状态的所有服务</td>
+</tr>
+</tbody></table>
+<p>服务名称随发行版打包习惯略有差异，例如 OpenSSH 在 Debian&#x2F;Ubuntu 上常为 <code>ssh.service</code>，在 RHEL&#x2F;Rocky 上常为 <code>sshd.service</code>。</p>
+<p>最小生产可用 <code>.service</code> 单元示例（<code>/etc/systemd/system/myapp.service</code>）：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[Unit]</span></span><br><span class="line"><span class="attr">Description</span>=MyApp Background Worker</span><br><span class="line"><span class="attr">After</span>=network-<span class="literal">on</span>line.target</span><br><span class="line"><span class="attr">Wants</span>=network-<span class="literal">on</span>line.target</span><br><span class="line"></span><br><span class="line"><span class="section">[Service]</span></span><br><span class="line"><span class="attr">Type</span>=simple</span><br><span class="line"><span class="attr">User</span>=myapp</span><br><span class="line"><span class="attr">Group</span>=myapp</span><br><span class="line"><span class="attr">WorkingDirectory</span>=/srv/myapp</span><br><span class="line"><span class="attr">EnvironmentFile</span>=-/etc/myapp/env</span><br><span class="line"><span class="attr">ExecStart</span>=/srv/myapp/bin/worker --config /etc/myapp/config.yaml</span><br><span class="line"><span class="attr">Restart</span>=<span class="literal">on</span>-failure</span><br><span class="line"><span class="attr">RestartSec</span>=<span class="number">5</span>s</span><br><span class="line"><span class="attr">NoNewPrivileges</span>=<span class="literal">true</span></span><br><span class="line"></span><br><span class="line"><span class="section">[Install]</span></span><br><span class="line"><span class="attr">WantedBy</span>=multi-user.target</span><br></pre></td></tr></table></figure>
 
-<p><code>start</code> 影响当前运行状态，<code>enable</code> 建立开机启动依赖，二者可以独立使用。服务实际名称因发行版和软件包而异，例如 OpenSSH 在 Debian 系常用 <code>ssh.service</code>，其他系统可能使用 <code>sshd.service</code>。</p>
-<p>systemd 广泛用于现代 Linux 发行版，但不是 Solaris 的服务管理器，也不是所有 Linux 系统的默认选择。</p>
-<h2 id="systemd-timer"><a href="#systemd-timer" class="headerlink" title="systemd timer"></a>systemd timer</h2><p>systemd timer 由 <code>.timer</code> 和被触发的 <code>.service</code> 配合：</p>
-<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="section">[Unit]</span></span><br><span class="line"><span class="attr">Description</span>=Run backup daily</span><br><span class="line"></span><br><span class="line"><span class="section">[Timer]</span></span><br><span class="line"><span class="attr">OnCalendar</span>=daily</span><br><span class="line"><span class="attr">Persistent</span>=<span class="literal">true</span></span><br><span class="line"></span><br><span class="line"><span class="section">[Install]</span></span><br><span class="line"><span class="attr">WantedBy</span>=timers.target</span><br></pre></td></tr></table></figure>
+<h3 id="journalctl-结构化日志排查"><a href="#journalctl-结构化日志排查" class="headerlink" title="journalctl 结构化日志排查"></a><code>journalctl</code> 结构化日志排查</h3><p><code>systemd-journald</code> 收集内核日志、服务标准输出&#x2F;标准错误与 syslog 事件，按单元、时间与严重级别检索远快于手翻散落文本文件：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">journalctl -u nginx -f                       <span class="comment"># 实时追踪 nginx 服务日志</span></span><br><span class="line">journalctl -u nginx --since <span class="string">&quot;1 hour ago&quot;</span>     <span class="comment"># 查看最近 1 小时日志</span></span><br><span class="line">journalctl -u nginx -p err -b                <span class="comment"># 仅看本次启动 (-b) 中 err 及以上级别报错</span></span><br><span class="line">journalctl -xeu myapp                        <span class="comment"># 查看服务失败前后的详细上下文与解释</span></span><br><span class="line">journalctl --disk-usage                      <span class="comment"># 查看日志总磁盘占用（必要时 --vacuum-size=500M 清理）</span></span><br></pre></td></tr></table></figure>
 
-<p><code>Persistent=true</code> 可以在设备错过计划时间后，于下次启动补执行一次。启用后可检查调度状态：</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">sudo systemctl <span class="built_in">enable</span> --now backup.timer</span><br><span class="line">systemctl list-timers</span><br></pre></td></tr></table></figure>
+<h2 id="定时任务：Cron-与-systemd-timer"><a href="#定时任务：Cron-与-systemd-timer" class="headerlink" title="定时任务：Cron 与 systemd timer"></a>定时任务：Cron 与 <code>systemd</code> timer</h2><h3 id="Cron-5-字段语法与系统级配置"><a href="#Cron-5-字段语法与系统级配置" class="headerlink" title="Cron 5 字段语法与系统级配置"></a>Cron 5 字段语法与系统级配置</h3><p>用户级定时任务通过 <code>crontab -e</code> 编辑、<code>crontab -l</code> 查看，格式为 5 个时间字段加执行命令：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"># ┌───────────── 分钟 (0 - 59)</span><br><span class="line"># │ ┌───────────── 小时 (0 - 23)</span><br><span class="line"># │ │ ┌───────────── 日期 (1 - 31)</span><br><span class="line"># │ │ │ ┌───────────── 月份 (1 - 12)</span><br><span class="line"># │ │ │ │ ┌───────────── 星期 (0 - 7，0 和 7 均代表周日)</span><br><span class="line"># │ │ │ │ │</span><br><span class="line"># * * * * *  command</span><br><span class="line">  15 2 * * * /usr/local/bin/backup.sh &gt;&gt; /var/log/backup.log 2&gt;&amp;1</span><br><span class="line">  */5 * * * * /usr/bin/flock -n /run/lock/sync.lock /usr/local/bin/sync.sh &gt;&gt; /var/log/sync.log 2&gt;&amp;1</span><br></pre></td></tr></table></figure>
 
-<h2 id="Cron"><a href="#Cron" class="headerlink" title="Cron"></a>Cron</h2><p>用户级任务通过 <code>crontab -e</code> 配置：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">15 2 * * * /home/user/bin/backup.sh &gt;&gt;/home/user/log/backup.log 2&gt;&amp;1</span><br></pre></td></tr></table></figure>
+<p>特殊语法包括 <code>,</code>（枚举）、<code>-</code>（区间）、<code>*/N</code>（步长）及宏 <code>@reboot</code>、<code>@daily</code>、<code>@hourly</code>。需区分用户 crontab 与系统目录 <code>/etc/crontab</code>、<code>/etc/cron.d/*</code>——后者在第 5 字段与命令之间<strong>多出一个执行用户名字段</strong>（如 <code>15 2 * * * root /usr/local/bin/backup.sh</code>）。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>Cron 生产常见故障</p>
+</strong></div><div class="body"><p>Cron 运行在极简非交互环境中，四类陷阱占比最高：一是 <code>PATH</code> 通常仅含 <code>/usr/bin:/bin</code>，且不加载 <code>~/.bashrc</code> 或 <code>nvm</code>&#x2F;<code>conda</code> 路径，因此应在 crontab 顶部显式声明 <code>PATH=</code> 并在脚本中使用绝对路径；二是命令行中未转义的 <code>%</code> 会被 Cron 解释为换行符并将其后内容作为标准输入传入（如 <code>date +\%F</code> 必须转义）；三是未重定向输出时，输出会被发往本地邮件队列导致 <code>/var/mail</code> 膨胀或在无 MTA 时静默丢弃；四是任务执行耗时超过触发周期会并发重叠，应使用 <code>flock -n</code> 加非阻塞文件锁防重入。</p></div></div>
 
-<p>Cron 环境通常比交互式 Shell 简单，<code>PATH</code>、当前目录和环境变量可能不同。脚本应使用绝对路径、明确解释器并处理并发执行和退出状态。</p>
-<p>systemd timer 便于集成日志、依赖和失败状态；Cron 配置简单且广泛可用。选择取决于目标系统的初始化环境与任务要求。</p>
+<h3 id="systemd-timer"><a href="#systemd-timer" class="headerlink" title="systemd timer"></a><code>systemd</code> timer</h3><p><code>systemd</code> timer 通过成对的 <code>.timer</code> 与 <code>.service</code>（常设 <code>Type=oneshot</code>）协同工作，原生获得 <code>journalctl</code> 日志记录、依赖约束、资源限额与补执行能力：</p>
+<figure class="highlight ini"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># /etc/systemd/system/backup.timer</span></span><br><span class="line"><span class="section">[Unit]</span></span><br><span class="line"><span class="attr">Description</span>=Run daily backup timer</span><br><span class="line"></span><br><span class="line"><span class="section">[Timer]</span></span><br><span class="line"><span class="attr">OnCalendar</span>=*-*-* <span class="number">02</span>:<span class="number">15</span>:<span class="number">00</span></span><br><span class="line"><span class="attr">RandomizedDelaySec</span>=<span class="number">10</span>m</span><br><span class="line"><span class="attr">Persistent</span>=<span class="literal">true</span></span><br><span class="line"></span><br><span class="line"><span class="section">[Install]</span></span><br><span class="line"><span class="attr">WantedBy</span>=timers.target</span><br></pre></td></tr></table></figure>
+
+<p><code>Persistent=true</code> 会在主机关机错过触发点时，于下次开机后自动补跑一次；<code>RandomizedDelaySec</code> 可错开多台主机的任务峰值。启用与校验命令如下：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">systemd-analyze calendar <span class="string">&quot;*-*-* 02:15:00&quot;</span>   <span class="comment"># 校验 OnCalendar 表达式与后续触发时间</span></span><br><span class="line">sudo systemctl daemon-reload</span><br><span class="line">sudo systemctl <span class="built_in">enable</span> --now backup.timer</span><br><span class="line">systemctl list-timers --all                  <span class="comment"># 查看所有 timer 的上次与下次执行时间</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Cron-与-systemd-timer-选型对照"><a href="#Cron-与-systemd-timer-选型对照" class="headerlink" title="Cron 与 systemd timer 选型对照"></a>Cron 与 <code>systemd</code> timer 选型对照</h3><table>
+<thead>
+<tr>
+<th>评估维度</th>
+<th>Cron</th>
+<th><code>systemd</code> timer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>配置简洁度与跨平台兼容性</td>
+<td>单行即可配置，几乎所有类 Unix 与精简容器通用</td>
+<td>需配对编写 <code>.timer</code> 与 <code>.service</code>，依赖 <code>systemd</code></td>
+</tr>
+<tr>
+<td>日志与失败观测</td>
+<td>需手工重定向日志文件</td>
+<td>自动接入 <code>journalctl -u</code>，可检查上次退出码</td>
+</tr>
+<tr>
+<td>错过时间补执行与随机抖动</td>
+<td>原生不支持（需额外依赖 <code>anacron</code>）</td>
+<td>内置 <code>Persistent=true</code> 与 <code>RandomizedDelaySec</code></td>
+</tr>
+<tr>
+<td>权限隔离与资源限制</td>
+<td>仅支持切换用户</td>
+<td>支持 cgroups 内存&#x2F;CPU 限额、私有 <code>/tmp</code> 与依赖编排</td>
+</tr>
+</tbody></table>
 <h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
 <li><a target="_blank" rel="noopener" href="https://www.debian.org/doc/manuals/debian-handbook/apt.en.html">Debian Administrator’s Handbook: Package Management</a></li>
-<li><a target="_blank" rel="noopener" href="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html">systemd.timer</a></li>
-<li><a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux signal overview</a></li>
+<li><a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux <code>signal(7)</code> Manual Page</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html">systemd.service &amp; systemd.timer Documentation</a></li>
+<li><a target="_blank" rel="noopener" href="https://man7.org/linux/man-pages/man5/crontab.5.html">Linux <code>crontab(5)</code> Manual Page</a></li>
 </ul>
 </article>
 <div class="article-footer">
@@ -155,28 +386,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#APT-%E4%B8%8E-dpkg"><span class="toc-text">APT 与 dpkg</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E7%A8%8B%E4%B8%8E%E4%BF%A1%E5%8F%B7"><span class="toc-text">进程与信号</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#systemd-%E6%9C%8D%E5%8A%A1"><span class="toc-text">systemd 服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#systemd-timer"><span class="toc-text">systemd timer</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Cron"><span class="toc-text">Cron</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BD%AF%E4%BB%B6%E5%8C%85%E7%AE%A1%E7%90%86%EF%BC%9Aapt-dpkg-%E4%B8%8E-dnf-rpm"><span class="toc-text">软件包管理：apt&#x2F;dpkg 与 dnf&#x2F;rpm</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%9B%E7%A8%8B%E7%8A%B6%E6%80%81%E3%80%81%E5%83%B5%E5%B0%B8%E4%B8%8E%E5%AD%A4%E5%84%BF%E8%BF%9B%E7%A8%8B"><span class="toc-text">进程状态、僵尸与孤儿进程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%83%B5%E5%B0%B8%E8%BF%9B%E7%A8%8B%E4%B8%8E%E5%AD%A4%E5%84%BF%E8%BF%9B%E7%A8%8B%E5%AF%B9%E7%85%A7"><span class="toc-text">僵尸进程与孤儿进程对照</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E9%A2%91%E8%BF%9B%E7%A8%8B%E4%B8%8E%E8%B5%84%E6%BA%90%E8%A7%82%E6%B5%8B%E5%91%BD%E4%BB%A4"><span class="toc-text">高频进程与资源观测命令</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%A1%E5%8F%B7%E6%9C%BA%E5%88%B6%E4%B8%8E%E4%BD%9C%E4%B8%9A%E6%8E%A7%E5%88%B6"><span class="toc-text">信号机制与作业控制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#systemd-%E6%9C%8D%E5%8A%A1%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E6%97%A5%E5%BF%97%E8%A7%82%E6%B5%8B"><span class="toc-text">systemd 服务生命周期与日志观测</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#systemctl-%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E5%A5%91%E7%BA%A6"><span class="toc-text">systemctl 生命周期契约</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#journalctl-%E7%BB%93%E6%9E%84%E5%8C%96%E6%97%A5%E5%BF%97%E6%8E%92%E6%9F%A5"><span class="toc-text">journalctl 结构化日志排查</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E6%97%B6%E4%BB%BB%E5%8A%A1%EF%BC%9ACron-%E4%B8%8E-systemd-timer"><span class="toc-text">定时任务：Cron 与 systemd timer</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Cron-5-%E5%AD%97%E6%AE%B5%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%B3%BB%E7%BB%9F%E7%BA%A7%E9%85%8D%E7%BD%AE"><span class="toc-text">Cron 5 字段语法与系统级配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#systemd-timer"><span class="toc-text">systemd timer</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Cron-%E4%B8%8E-systemd-timer-%E9%80%89%E5%9E%8B%E5%AF%B9%E7%85%A7"><span class="toc-text">Cron 与 systemd timer 选型对照</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -798,144 +1027,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

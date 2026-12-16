@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /search.json
 Disallow: /404.html
+
+Sitemap: https://wxi7641.github.io/sitemap.xml

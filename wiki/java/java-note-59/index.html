@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记59-IntelliJIDEA常用操作 - Wxi's Blog</title>
 
   
-    <meta name="description" content="以下快捷键基于 IntelliJ IDEA 的 Windows 默认键位。自定义 Keymap、插件和不同版本可能改变实际绑定，可在 Settings | Keymap 中查询当前配置。  代码补全与生成常用补全与生成操作如下：    操作 作用    main &#x2F; psvm 快速生成 main 方法   sout 快速生成 System.out.println()   fori 生成普">
+    <meta name="description" content="IntelliJ IDEA 日常开发参考手册，涵盖符号导航、安全重构、Live Templates、Maven&#x2F;SDK&#x2F;UTF-8 环境配置及条件断点、表达式求值、Stream 追踪与远程调试。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记59-IntelliJIDEA常用操作">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-59/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="以下快捷键基于 IntelliJ IDEA 的 Windows 默认键位。自定义 Keymap、插件和不同版本可能改变实际绑定，可在 Settings | Keymap 中查询当前配置。  代码补全与生成常用补全与生成操作如下：    操作 作用    main &#x2F; psvm 快速生成 main 方法   sout 快速生成 System.out.println()   fori 生成普">
+<meta property="og:description" content="IntelliJ IDEA 日常开发参考手册，涵盖符号导航、安全重构、Live Templates、Maven&#x2F;SDK&#x2F;UTF-8 环境配置及条件断点、表达式求值、Stream 追踪与远程调试。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-06-27T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-06-27T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="IDEA">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Java基础">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-59/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记59-IntelliJIDEA常用操作","description":"以下快捷键基于 IntelliJ IDEA 的 Windows 默认键位。自定义 Keymap、插件和不同版本可能改变实际绑定，可在 Settings | Keymap 中查询当前配置。\n\n代码补全与生成常用补全与生成操作如下：\n\n\n\n操作\n作用\n\n\n\nmain &#x2F; psvm\n快速生成 main 方法\n\n\nsout\n快速生成 System.out.println()\n\n\nfori\n...","url":"https://wxi7641.github.io/wiki/java/java-note-59/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-59/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记59-IntelliJIDEA常用操作","description":"IntelliJ IDEA 日常开发参考手册，涵盖符号导航、安全重构、Live Templates、Maven/SDK/UTF-8 环境配置及条件断点、表达式求值、Stream 追踪与远程调试。","url":"https://wxi7641.github.io/wiki/java/java-note-59/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link active" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link active" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-06-27">2024-06-27</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-06-27T00:00:00.000Z">2024-06-27</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,145 +103,345 @@
     
   </div>
   </div>
-<article class="md-text content"><p>以下快捷键基于 IntelliJ IDEA 的 Windows 默认键位。自定义 Keymap、插件和不同版本可能改变实际绑定，可在 <code>Settings | Keymap</code> 中查询当前配置。</p>
-<hr>
-<h2 id="代码补全与生成"><a href="#代码补全与生成" class="headerlink" title="代码补全与生成"></a>代码补全与生成</h2><p>常用补全与生成操作如下：</p>
-<table>
+<article class="md-text content"><p>本手册面向 IntelliJ IDEA 日常 Java 开发与调试工作流，快捷键基于 <strong>Windows &#x2F; Linux 默认 Keymap</strong>（macOS 默认映射一般将 <code>Ctrl</code> 对应 <code>Cmd</code>、<code>Alt</code> 对应 <code>Option</code>，具体绑定以 <code>Settings | Keymap</code> 查询结果为准）。</p>
+<h2 id="代码补全、Live-Templates-与后缀补全"><a href="#代码补全、Live-Templates-与后缀补全" class="headerlink" title="代码补全、Live Templates 与后缀补全"></a>代码补全、Live Templates 与后缀补全</h2><h3 id="高频补全与生成快捷键"><a href="#高频补全与生成快捷键" class="headerlink" title="高频补全与生成快捷键"></a>高频补全与生成快捷键</h3><table>
 <thead>
 <tr>
 <th>操作</th>
-<th>作用</th>
+<th>快捷键</th>
+<th>用途与说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>意图动作与快速修复</td>
+<td><code>Alt + Enter</code></td>
+<td>导包、声明局部变量、生成缺失方法、处理编译错误与代码异味建议</td>
+</tr>
+<tr>
+<td>基础 &#x2F; 智能补全</td>
+<td><code>Ctrl + Space</code> &#x2F; <code>Ctrl + Shift + Space</code></td>
+<td>智能补全按当前上下文目标类型过滤候选符号</td>
+</tr>
+<tr>
+<td>自动补全当前语句</td>
+<td><code>Ctrl + Shift + Enter</code></td>
+<td>自动补齐括号、花括号、分号并将光标移至下一行</td>
+</tr>
+<tr>
+<td>代码生成菜单</td>
+<td><code>Alt + Insert</code></td>
+<td>生成构造方法、<code>equals</code>&#x2F;<code>hashCode</code>、<code>toString</code>、委托方法与单元测试类</td>
+</tr>
+<tr>
+<td>重写 &#x2F; 实现方法</td>
+<td><code>Ctrl + O</code> &#x2F; <code>Ctrl + I</code></td>
+<td>快速覆写父类方法或实现接口抽象方法</td>
+</tr>
+<tr>
+<td>方法参数提示</td>
+<td><code>Ctrl + P</code></td>
+<td>查看当前方法的所有重载签名与参数位置</td>
+</tr>
+<tr>
+<td>快速文档悬浮窗</td>
+<td><code>Ctrl + Q</code></td>
+<td>查看类或方法的 Javadoc、泛型边界与异常说明</td>
+</tr>
+</tbody></table>
+<h3 id="Live-Templates-与-Postfix-Completion"><a href="#Live-Templates-与-Postfix-Completion" class="headerlink" title="Live Templates 与 Postfix Completion"></a>Live Templates 与 Postfix Completion</h3><p>Live Templates（实时模板）通过缩写加 <code>Tab</code> &#x2F; <code>Enter</code> 展开代码块，可在 <code>Settings | Editor | Live Templates</code> 自定义：</p>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>展开内容</th>
+<th>常见场景</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>main</code> &#x2F; <code>psvm</code></td>
-<td>快速生成 <code>main</code> 方法</td>
+<td><code>public static void main(String[] args)</code></td>
+<td>编写独立入口测试类</td>
 </tr>
 <tr>
-<td><code>sout</code></td>
-<td>快速生成 <code>System.out.println()</code></td>
+<td><code>sout</code> &#x2F; <code>soutv</code> &#x2F; <code>soutm</code></td>
+<td>打印语句 &#x2F; 打印最近变量名与值 &#x2F; 打印当前类名与方法名</td>
+<td>临时调试输出</td>
 </tr>
 <tr>
-<td><code>fori</code></td>
-<td>生成普通 <code>for</code> 循环</td>
+<td><code>fori</code> &#x2F; <code>iter</code></td>
+<td>索引 <code>for</code> 循环 &#x2F; 增强 <code>for-each</code> 循环</td>
+<td>遍历数组与集合</td>
 </tr>
 <tr>
-<td><code>iter</code></td>
-<td>生成增强 <code>for</code> 循环</td>
-</tr>
-<tr>
-<td><code>Alt + Enter</code></td>
-<td>导包、修复提示、快速处理警告</td>
+<td><code>ifn</code> &#x2F; <code>inn</code></td>
+<td><code>if (x == null)</code> &#x2F; <code>if (x != null)</code></td>
+<td>快速编写判空卫语句</td>
 </tr>
 </tbody></table>
-<p><code>main</code>、<code>psvm</code>、<code>sout</code> 等属于 Live Templates，模板名称可在设置中查看和修改。</p>
-<h2 id="编辑操作"><a href="#编辑操作" class="headerlink" title="编辑操作"></a>编辑操作</h2><table>
+<p><strong>Postfix Completion（后缀补全）</strong>允许先写表达式再通过 <code>.</code> 触发结构包裹，无需把光标移回行首：</p>
+<table>
 <thead>
 <tr>
-<th>快捷键</th>
-<th>作用</th>
+<th>输入示例</th>
+<th>展开结果</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>Ctrl + D</code></td>
-<td>复制当前行</td>
+<td><code>new ArrayList&lt;String&gt;().var</code></td>
+<td><code>ArrayList&lt;String&gt; list = new ArrayList&lt;String&gt;();</code></td>
 </tr>
 <tr>
-<td><code>Ctrl + /</code></td>
-<td>单行注释</td>
+<td><code>order.null</code> &#x2F; <code>order.nn</code></td>
+<td><code>if (order == null)</code> &#x2F; <code>if (order != null)</code></td>
 </tr>
 <tr>
-<td><code>Ctrl + Alt + L</code></td>
-<td>格式化代码</td>
+<td><code>users.for</code> &#x2F; <code>users.fori</code></td>
+<td>遍历 <code>users</code> 的 <code>for-each</code> 或索引循环</td>
 </tr>
 <tr>
-<td><code>Alt + Insert</code></td>
-<td>快速生成构造器、<code>getter/setter</code>、<code>toString()</code></td>
+<td><code>result.return</code></td>
+<td><code>return result;</code></td>
 </tr>
 <tr>
-<td><code>Shift + F6</code></td>
-<td>重命名变量、方法、类</td>
+<td><code>parse(input).try</code></td>
+<td>用 <code>try &#123; ... &#125; catch (...)</code> 包裹调用</td>
 </tr>
 </tbody></table>
-<p>其中两项涉及代码结构：</p>
-<ul>
-<li><code>Alt + Insert</code>：写实体类、普通 JavaBean 时非常高频。</li>
-<li><code>Shift + F6</code>：执行基于符号引用的重命名，比文本替换更能保持引用一致。</li>
-</ul>
-<h2 id="查找、跳转与方法签名"><a href="#查找、跳转与方法签名" class="headerlink" title="查找、跳转与方法签名"></a>查找、跳转与方法签名</h2><table>
+<h2 id="符号导航与源码阅读"><a href="#符号导航与源码阅读" class="headerlink" title="符号导航与源码阅读"></a>符号导航与源码阅读</h2><p>阅读大型工程或 JDK &#x2F; Spring 源码时，优先通过语义索引跳转而非肉眼翻目录树：</p>
+<table>
 <thead>
 <tr>
 <th>快捷键</th>
-<th>作用</th>
+<th>动作</th>
+<th>典型用途</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>Ctrl + B</code></td>
-<td>跳到定义</td>
-</tr>
-<tr>
-<td><code>Ctrl + P</code></td>
-<td>查看方法参数提示</td>
-</tr>
-<tr>
 <td><code>Shift + Shift</code></td>
-<td>全局搜索类、文件、符号、动作</td>
+<td>Search Everywhere</td>
+<td>统一搜索类、文件、方法符号、Git 提交与 IDE 设置项</td>
+</tr>
+<tr>
+<td><code>Ctrl + N</code></td>
+<td>Go to Class</td>
+<td>按驼峰缩写跳转类（如输入 <code>CHM</code> 直达 <code>ConcurrentHashMap</code>，按两次含依赖库类）</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + N</code></td>
+<td>Go to File</td>
+<td>定位配置文件、XML、SQL 或前端资源</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Shift + N</code></td>
+<td>Go to Symbol</td>
+<td>按方法名或字段名跨项目定位</td>
+</tr>
+<tr>
+<td><code>Ctrl + B</code></td>
+<td>Go to Declaration or Usages</td>
+<td>跳至声明处；光标已在声明处时列出所有调用点</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + B</code></td>
+<td>Go to Implementation(s)</td>
+<td><strong>从接口或抽象方法直达具体实现类</strong>（阅读面向接口编程代码的高频键）</td>
+</tr>
+<tr>
+<td><code>Ctrl + H</code></td>
+<td>Type Hierarchy</td>
+<td>查看类的完整继承树与所有子类&#x2F;实现类</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + H</code></td>
+<td>Call Hierarchy</td>
+<td>追溯方法的上游调用链与下游被调用链</td>
+</tr>
+<tr>
+<td><code>Ctrl + F12</code></td>
+<td>File Structure</td>
+<td>弹窗过滤当前类的全部字段、方法（再按一次显示继承成员）</td>
 </tr>
 <tr>
 <td><code>Ctrl + E</code></td>
-<td>最近打开的文件</td>
+<td>Recent Files</td>
+<td>在近期编辑文件与工具窗口间快速切换</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + Left / Right</code></td>
+<td>Navigate Back &#x2F; Forward</td>
+<td>跳进源码后原路返回上一光标位置</td>
 </tr>
 </tbody></table>
-<p>阅读源码时可以组合使用：</p>
-<ul>
-<li>先用 <code>Ctrl + B</code> 跳实现</li>
-<li>再用 <code>Ctrl + P</code> 看参数</li>
-<li>找不到文件时直接 <code>Shift + Shift</code></li>
-</ul>
-<p><code>Ctrl + B</code> 的目标取决于光标位置；查看接口实现还可以使用 IDE 的实现跳转动作，并以当前 Keymap 显示的快捷键为准。</p>
-<h2 id="运行与调试"><a href="#运行与调试" class="headerlink" title="运行与调试"></a>运行与调试</h2><table>
+<h2 id="基于符号的安全重构"><a href="#基于符号的安全重构" class="headerlink" title="基于符号的安全重构"></a>基于符号的安全重构</h2><p>IDEA 的重构操作基于抽象语法树（AST）与跨文件引用图，相比全局文本替换能同步更新调用点、导入语句、测试类乃至配置文件引用：</p>
+<table>
 <thead>
 <tr>
 <th>快捷键</th>
-<th>作用</th>
+<th>重构操作</th>
+<th>工程作用</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>Shift + F10</code></td>
-<td>运行当前程序</td>
+<td><code>Shift + F6</code></td>
+<td>Rename</td>
+<td>重命名类、方法、字段、参数或文件并自动同步全部引用</td>
 </tr>
 <tr>
+<td><code>Ctrl + Alt + M</code></td>
+<td>Extract Method</td>
+<td>将选中代码块抽离为私有方法，自动推导参数与返回类型</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + V</code></td>
+<td>Extract Variable</td>
+<td>将重复子表达式提取为局部变量</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + C</code> &#x2F; <code>F</code> &#x2F; <code>P</code></td>
+<td>Extract Constant &#x2F; Field &#x2F; Parameter</td>
+<td>分别提取为常量、类字段或方法入参</td>
+</tr>
+<tr>
+<td><code>Ctrl + F6</code></td>
+<td>Change Signature</td>
+<td>安全增删改方法参数顺序与默认值并同步改写所有调用方</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + N</code></td>
+<td>Inline</td>
+<td>内联冗余临时变量或单行包装方法</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + L</code></td>
+<td>Reformat Code</td>
+<td>按项目代码风格规则格式化代码</td>
+</tr>
+<tr>
+<td><code>Ctrl + Alt + O</code></td>
+<td>Optimize Imports</td>
+<td>移除未使用的 <code>import</code> 并规范排序</td>
+</tr>
+</tbody></table>
+<p>重构前确保工作区处于 Git 干净状态，完成后通过 <code>Git Diff</code> 审查自动变更范围。</p>
+<h2 id="项目环境配置基线：SDK、Maven-与-UTF-8"><a href="#项目环境配置基线：SDK、Maven-与-UTF-8" class="headerlink" title="项目环境配置基线：SDK、Maven 与 UTF-8"></a>项目环境配置基线：SDK、Maven 与 UTF-8</h2><p>大量本地编译报错与运行时 <code>UnsupportedClassVersionError</code>、乱码问题源自三处配置不一致，新建或导入项目时应按以下清单一次性对齐：</p>
+<h3 id="SDK-与字节码目标版本对齐"><a href="#SDK-与字节码目标版本对齐" class="headerlink" title="SDK 与字节码目标版本对齐"></a>SDK 与字节码目标版本对齐</h3><ol>
+<li>打开 <code>File | Project Structure (Ctrl + Alt + Shift + S)</code>：<ul>
+<li><strong>Project</strong>：核对 <code>SDK</code>（例如 JDK 17 &#x2F; JDK 21）与 <code>Language level</code> 一致。</li>
+<li><strong>Modules</strong>：检查多模块项目的每个子模块 <code>Language level</code> 未停留在旧版本（如 <code>8</code>）。</li>
+</ul>
+</li>
+<li>打开 <code>Settings | Build, Execution, Deployment | Compiler | Java Compiler</code>：<ul>
+<li>核对 <code>Project bytecode version</code> 及各模块的 <code>Target bytecode version</code>，避免出现“源码级别 17 但输出字节码 8”或反向错配。</li>
+</ul>
+</li>
+</ol>
+<h3 id="Maven-构建与依赖排错配置"><a href="#Maven-构建与依赖排错配置" class="headerlink" title="Maven 构建与依赖排错配置"></a>Maven 构建与依赖排错配置</h3><ol>
+<li>打开 <code>Settings | Build, Execution, Deployment | Build Tools | Maven</code>：<ul>
+<li>显式指定 <code>Maven home path</code>、<code>User settings file</code>（指向配置了国内镜像或企业私服的 <code>settings.xml</code>）和 <code>Local repository</code>，勾选对应 <code>Override</code>。</li>
+<li>检查 <code>Maven | Runner</code> 中的 <code>JRE</code> 与项目 SDK 一致，避免 Maven 构建使用的 JDK 与运行使用的 JDK 版本分裂。</li>
+</ul>
+</li>
+<li>常用日常操作：<ul>
+<li>修改 <code>pom.xml</code> 后点击工具窗 <strong>Reload All Maven Projects</strong> 同步依赖索引。</li>
+<li>在 Maven 面板勾选 <code>Toggle &#39;Skip Tests&#39; Mode</code> 加速本地打包（合并前仍需执行完整测试）。</li>
+<li>右键 <code>pom.xml</code> 选择 <code>Diagrams | Show Dependencies</code>（或借助依赖树面板）排查传递依赖版本冲突。</li>
+</ul>
+</li>
+</ol>
+<h3 id="全局-UTF-8-编码锁定"><a href="#全局-UTF-8-编码锁定" class="headerlink" title="全局 UTF-8 编码锁定"></a>全局 UTF-8 编码锁定</h3><p>打开 <code>Settings | Editor | File Encodings</code>，将以下三项统一设为 <code>UTF-8</code>：</p>
+<ul>
+<li><strong>Global Encoding</strong>：<code>UTF-8</code></li>
+<li><strong>Project Encoding</strong>：<code>UTF-8</code></li>
+<li><strong>Default encoding for properties files</strong>：<code>UTF-8</code>，并勾选 <strong>Transparent native-to-ascii conversion</strong>（避免传统 <code>.properties</code> 文件中出现中文乱码或难以阅读的 <code>\uXXXX</code> 转义串）。</li>
+</ul>
+<h2 id="调试器（Debugger）高阶工作流"><a href="#调试器（Debugger）高阶工作流" class="headerlink" title="调试器（Debugger）高阶工作流"></a>调试器（Debugger）高阶工作流</h2><h3 id="单步与断点基础快捷键"><a href="#单步与断点基础快捷键" class="headerlink" title="单步与断点基础快捷键"></a>单步与断点基础快捷键</h3><table>
+<thead>
+<tr>
+<th>快捷键</th>
+<th>动作</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
 <td><code>Shift + F9</code></td>
-<td>调试当前程序</td>
+<td>Debug</td>
+<td>以调试模式启动当前运行配置</td>
 </tr>
 <tr>
 <td><code>Ctrl + F8</code></td>
-<td>添加 &#x2F; 取消断点</td>
+<td>Toggle Line Breakpoint</td>
+<td>在当前行添加或取消断点</td>
+</tr>
+<tr>
+<td><code>Ctrl + Shift + F8</code></td>
+<td>View Breakpoints</td>
+<td>管理所有行断点、异常断点、字段监视断点与条件</td>
 </tr>
 <tr>
 <td><code>F8</code></td>
-<td>单步跳过</td>
+<td>Step Over</td>
+<td>单步跳过（不进入方法内部）</td>
 </tr>
 <tr>
 <td><code>F7</code></td>
-<td>单步进入</td>
+<td>Step Into</td>
+<td>单步进入自定义方法（自动跳过 JDK&#x2F;框架包）</td>
+</tr>
+<tr>
+<td><code>Alt + Shift + F7</code></td>
+<td>Force Step Into</td>
+<td><strong>强制进入任意方法</strong>（包含 JDK 标准库与第三方代理类）</td>
+</tr>
+<tr>
+<td><code>Shift + F8</code></td>
+<td>Step Out</td>
+<td>跳出当前方法回到调用方</td>
+</tr>
+<tr>
+<td><code>F9</code></td>
+<td>Resume Program</td>
+<td>恢复运行直至命中下一个断点</td>
+</tr>
+<tr>
+<td><code>Alt + F9</code></td>
+<td>Run to Cursor</td>
+<td>运行到当前光标所在行，无需临时加删断点</td>
 </tr>
 </tbody></table>
-<p>多线程调试会改变线程调度时序，不能把调试器中观察到的顺序直接当作正常运行时的固定行为。</p>
-<h2 id="常用工作方式"><a href="#常用工作方式" class="headerlink" title="常用工作方式"></a>常用工作方式</h2><ol>
-<li>对红线和警告使用 <code>Alt + Enter</code> 查看 IDE 提供的修复项，并确认修改语义。</li>
-<li>需要补构造器、<code>getter/setter</code>、<code>toString()</code> 时优先 <code>Alt + Insert</code>。</li>
-<li>重命名不要手改，直接用 <code>Shift + F6</code>。</li>
-<li>想看源码定义、接口实现、方法参数时，优先 <code>Ctrl + B</code> 和 <code>Ctrl + P</code>。</li>
-<li>根据问题选择断点、日志或测试；调试器不适合验证时序敏感的性能结论。</li>
+<h3 id="条件断点与非阻塞日志断点"><a href="#条件断点与非阻塞日志断点" class="headerlink" title="条件断点与非阻塞日志断点"></a>条件断点与非阻塞日志断点</h3><p>在循环处理成千上万条记录或高并发请求时，普通断点会频繁中断执行：</p>
+<ul>
+<li><strong>条件断点（Conditional Breakpoint）</strong>：右键行断点红点，在 <code>Condition</code> 框输入任意布尔 Java 表达式（例如 <code>orderId == 10042L &amp;&amp; items.isEmpty()</code>），仅当表达式为 <code>true</code> 时暂停。</li>
+<li><strong>日志断点（Logpoint）</strong>：右键断点取消勾选 <code>Suspend</code>（不挂起线程），勾选 <code>Evaluate and log</code> 并输入表达式（如 <code>&quot;user=&quot; + user.getId() + &quot;, status=&quot; + status</code>）。程序会在不改源码、不重新编译、不暂停线程的情况下向控制台打印运行状态。</li>
+</ul>
+<h3 id="表达式求值（Alt-F8）与实时改值"><a href="#表达式求值（Alt-F8）与实时改值" class="headerlink" title="表达式求值（Alt + F8）与实时改值"></a>表达式求值（<code>Alt + F8</code>）与实时改值</h3><p>在断点挂起状态下：</p>
+<ul>
+<li>按 <code>Alt + F8</code> 打开 <strong>Evaluate Expression</strong> 窗口，可在当前栈帧作用域内直接执行任意 Java 表达式、调用辅助方法、过滤集合或尝试修复分支逻辑，验证假设后再改代码。</li>
+<li>在 <code>Variables</code> 面板选中变量按 <code>F2</code>（Set Value），可直接修改局部变量或对象字段值，强行覆盖错误路径或边界分支测试。</li>
+</ul>
+<h3 id="栈帧回退（Drop-Frame）"><a href="#栈帧回退（Drop-Frame）" class="headerlink" title="栈帧回退（Drop Frame）"></a>栈帧回退（Drop Frame）</h3><p>单步调试不小心 <code>F8</code> 跳过目标分支时，不必重启整个应用：在 <code>Frames</code> 调用栈面板中右键当前栈帧并选择 <strong>Drop Frame</strong>（或点击工具栏回退图标），调试器会弹出当前栈帧并将执行指针重置回该方法入口处。</p>
+<p>需要注意回退边界：<code>Drop Frame</code> 只重置当前方法内的栈帧局部变量与程序计数器，<strong>无法回滚已经产生的外部副作用</strong>（堆上共享对象字段的修改、静态变量变更、数据库写操作、文件写入与网络请求均保持已执行状态）。</p>
+<h3 id="Stream-链可视化追踪"><a href="#Stream-链可视化追踪" class="headerlink" title="Stream 链可视化追踪"></a>Stream 链可视化追踪</h3><p>排查复杂的 Java Stream 管道（多级 <code>filter</code>、<code>map</code>、<code>flatMap</code>、<code>sorted</code>、<code>collect</code>）时，在 Stream 语句处打断点并挂起，点击 Debug 工具栏的 <strong>Trace Current Stream Chain</strong> 按钮，IDEA 会弹出交互式数据流视图，逐阶段展示每个元素在每个算子前后的映射、过滤与丢失位置。</p>
+<h3 id="远程-JVM-调试（Remote-JVM-Debug）"><a href="#远程-JVM-调试（Remote-JVM-Debug）" class="headerlink" title="远程 JVM 调试（Remote JVM Debug）"></a>远程 JVM 调试（Remote JVM Debug）</h3><p>定位测试环境或容器内无法在本地复现的问题时，可通过 JDWP（Java Debug Wire Protocol）远程挂载调试器：</p>
+<ol>
+<li>在目标 JVM 启动命令中加入 JDWP 代理参数：</li>
 </ol>
-<h2 id="使用边界"><a href="#使用边界" class="headerlink" title="使用边界"></a>使用边界</h2><p>生成代码、自动修复和重构都应在版本控制下执行并审查差异。IDE 能识别大量语法与引用关系，但不能替代测试和技术判断。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># JDK 9+（注意：JDK 9 起 address=5005 默认仅监听 127.0.0.1，跨主机连接需写 address=*:5005）</span></span><br><span class="line">java -agentlib:jdwp=transport=dt_socket,server=y,<span class="built_in">suspend</span>=n,address=*:5005 -jar app.jar</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>suspend=n</code>：JVM 正常启动，等待调试器随时接入。</li>
+<li><code>suspend=y</code>：JVM 启动即阻塞，直到 IDEA 远程调试器连上才开始执行 <code>main</code>（适合排查容器启动期故障）。</li>
+</ul>
+<ol start="2">
+<li>在 IDEA 中打开 <code>Run | Edit Configurations</code>，新增 <strong>Remote JVM Debug</strong> 配置，填入目标主机 IP 与端口 <code>5005</code>，点击 Debug 即可挂载并命中本地源码对应断点（要求本地源码与远端部署的 <code>.class</code> 字节码版本一致）。</li>
+</ol>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>远程调试安全红线与多线程调试边界</p>
+</strong></div><div class="body"><ol><li><strong>严禁向公网或不可信网络暴露 JDWP 端口</strong>：JDWP 协议本身不包含认证机制，任何能连通 <code>5005</code> 端口的客户端均可通过调试指令在目标 JVM 上执行任意代码（远程代码执行 RCE）。远程调试仅限受控测试环境，或通过 SSH 隧道转发并严格绑定 <code>127.0.0.1</code>。</li><li><strong>严禁在生产高并发节点随意打挂起断点</strong>：默认断点挂起策略为 <code>Suspend: All</code>，会冻结整个 JVM 的全部业务线程直至超时雪崩；排查多线程问题时应将断点策略调整为 <code>Suspend: Thread</code> 并优先使用非阻塞日志断点。</li><li><strong>调试器会改变并发时序</strong>：断点挂起与单步执行会彻底破坏线程调度节奏，不能将调试状态下观察到的线程交替顺序或吞吐表现当作正常运行的固定行为。</li></ol></div></div>
 </article>
 <div class="article-footer">
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-39/">Java笔记39-Bootstrap前端资源准备</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-50/">Java笔记50-JDBC分页与JSP展示</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/java/java-note-30/">Java笔记30-枚举类型</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/java/java-note-24/">Java笔记24-Collection、List与迭代器</a></div></section></div>
 
 
 
@@ -249,28 +451,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E8%A1%A5%E5%85%A8%E4%B8%8E%E7%94%9F%E6%88%90"><span class="toc-text">代码补全与生成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BC%96%E8%BE%91%E6%93%8D%E4%BD%9C"><span class="toc-text">编辑操作</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9F%A5%E6%89%BE%E3%80%81%E8%B7%B3%E8%BD%AC%E4%B8%8E%E6%96%B9%E6%B3%95%E7%AD%BE%E5%90%8D"><span class="toc-text">查找、跳转与方法签名</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%BF%90%E8%A1%8C%E4%B8%8E%E8%B0%83%E8%AF%95"><span class="toc-text">运行与调试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E7%94%A8%E5%B7%A5%E4%BD%9C%E6%96%B9%E5%BC%8F"><span class="toc-text">常用工作方式</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="toc-text">使用边界</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E8%A1%A5%E5%85%A8%E3%80%81Live-Templates-%E4%B8%8E%E5%90%8E%E7%BC%80%E8%A1%A5%E5%85%A8"><span class="toc-text">代码补全、Live Templates 与后缀补全</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AB%98%E9%A2%91%E8%A1%A5%E5%85%A8%E4%B8%8E%E7%94%9F%E6%88%90%E5%BF%AB%E6%8D%B7%E9%94%AE"><span class="toc-text">高频补全与生成快捷键</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Live-Templates-%E4%B8%8E-Postfix-Completion"><span class="toc-text">Live Templates 与 Postfix Completion</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%A6%E5%8F%B7%E5%AF%BC%E8%88%AA%E4%B8%8E%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB"><span class="toc-text">符号导航与源码阅读</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E7%AC%A6%E5%8F%B7%E7%9A%84%E5%AE%89%E5%85%A8%E9%87%8D%E6%9E%84"><span class="toc-text">基于符号的安全重构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%B9%E7%9B%AE%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE%E5%9F%BA%E7%BA%BF%EF%BC%9ASDK%E3%80%81Maven-%E4%B8%8E-UTF-8"><span class="toc-text">项目环境配置基线：SDK、Maven 与 UTF-8</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#SDK-%E4%B8%8E%E5%AD%97%E8%8A%82%E7%A0%81%E7%9B%AE%E6%A0%87%E7%89%88%E6%9C%AC%E5%AF%B9%E9%BD%90"><span class="toc-text">SDK 与字节码目标版本对齐</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Maven-%E6%9E%84%E5%BB%BA%E4%B8%8E%E4%BE%9D%E8%B5%96%E6%8E%92%E9%94%99%E9%85%8D%E7%BD%AE"><span class="toc-text">Maven 构建与依赖排错配置</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%A8%E5%B1%80-UTF-8-%E7%BC%96%E7%A0%81%E9%94%81%E5%AE%9A"><span class="toc-text">全局 UTF-8 编码锁定</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%B0%83%E8%AF%95%E5%99%A8%EF%BC%88Debugger%EF%BC%89%E9%AB%98%E9%98%B6%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="toc-text">调试器（Debugger）高阶工作流</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%95%E6%AD%A5%E4%B8%8E%E6%96%AD%E7%82%B9%E5%9F%BA%E7%A1%80%E5%BF%AB%E6%8D%B7%E9%94%AE"><span class="toc-text">单步与断点基础快捷键</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E6%96%AD%E7%82%B9%E4%B8%8E%E9%9D%9E%E9%98%BB%E5%A1%9E%E6%97%A5%E5%BF%97%E6%96%AD%E7%82%B9"><span class="toc-text">条件断点与非阻塞日志断点</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%B1%82%E5%80%BC%EF%BC%88Alt-F8%EF%BC%89%E4%B8%8E%E5%AE%9E%E6%97%B6%E6%94%B9%E5%80%BC"><span class="toc-text">表达式求值（Alt + F8）与实时改值</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%88%E5%B8%A7%E5%9B%9E%E9%80%80%EF%BC%88Drop-Frame%EF%BC%89"><span class="toc-text">栈帧回退（Drop Frame）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Stream-%E9%93%BE%E5%8F%AF%E8%A7%86%E5%8C%96%E8%BF%BD%E8%B8%AA"><span class="toc-text">Stream 链可视化追踪</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BF%9C%E7%A8%8B-JVM-%E8%B0%83%E8%AF%95%EF%BC%88Remote-JVM-Debug%EF%BC%89"><span class="toc-text">远程 JVM 调试（Remote JVM Debug）</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -892,144 +1092,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,

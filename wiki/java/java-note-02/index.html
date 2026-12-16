@@ -20,19 +20,19 @@
   <title>Java学习：Java笔记02-基本类型、变量与类型转换 - Wxi's Blog</title>
 
   
-    <meta name="description" content="Java 的八种基本类型直接表示数值、字符编码单元或布尔状态。对象类型的变量保存引用，两类变量在赋值、比较和默认值方面存在不同规则。 八种基本类型   类型 位数或表示 说明    byte 8 位有符号整数 -128 到 127   short 16 位有符号整数 -32768 到 32767   int 32 位有符号整数 整数字面量的默认类型   long 64 位有符号整数 字面量常使用">
+    <meta name="description" content="梳理 Java 八种基本类型的位宽、范围与默认值，剖析运算自动提升、窄化截断、BigDecimal 构造陷阱及自动装箱缓存与拆箱空指针机制。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Java笔记02-基本类型、变量与类型转换">
 <meta property="og:url" content="https://wxi7641.github.io/wiki/java/java-note-02/">
 <meta property="og:site_name" content="Wxi&#39;s Blog">
-<meta property="og:description" content="Java 的八种基本类型直接表示数值、字符编码单元或布尔状态。对象类型的变量保存引用，两类变量在赋值、比较和默认值方面存在不同规则。 八种基本类型   类型 位数或表示 说明    byte 8 位有符号整数 -128 到 127   short 16 位有符号整数 -32768 到 32767   int 32 位有符号整数 整数字面量的默认类型   long 64 位有符号整数 字面量常使用">
+<meta property="og:description" content="梳理 Java 八种基本类型的位宽、范围与默认值，剖析运算自动提升、窄化截断、BigDecimal 构造陷阱及自动装箱缓存与拆箱空指针机制。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
 <meta property="article:published_time" content="2024-05-06T00:00:00.000Z">
 <meta property="article:modified_time" content="2024-05-06T00:00:00.000Z">
 <meta property="article:author" content="Wxi">
-<meta property="article:tag" content="基础语法">
 <meta property="article:tag" content="Java">
+<meta property="article:tag" content="Java基础">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
   
@@ -41,6 +41,8 @@
   <meta name="keywords" content=",">
 
   <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
   
 
   <link rel="stylesheet" href="/css/main.css?v=1.33.1">
@@ -52,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-02/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记02-基本类型、变量与类型转换","description":"Java 的八种基本类型直接表示数值、字符编码单元或布尔状态。对象类型的变量保存引用，两类变量在赋值、比较和默认值方面存在不同规则。\n八种基本类型\n\n\n类型\n位数或表示\n说明\n\n\n\nbyte\n8 位有符号整数\n-128 到 127\n\n\nshort\n16 位有符号整数\n-32768 到 32767\n\n\nint\n32 位有符号整数\n整数字面量的默认类型\n\n\nlong\n64 位有符号整数\n字面量常...","url":"https://wxi7641.github.io/wiki/java/java-note-02/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/java/java-note-02/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"Java笔记02-基本类型、变量与类型转换","description":"梳理 Java 八种基本类型的位宽、范围与默认值，剖析运算自动提升、窄化截断、BigDecimal 构造陷阱及自动装箱缓存与拆箱空指针机制。","url":"https://wxi7641.github.io/wiki/java/java-note-02/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
   <link rel="stylesheet" href="/css/custom-effects.css">
 </head>
 <body><div class="sitebg"><div class="siteblur"></div></div>
@@ -62,7 +64,7 @@
 <div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
 
 
-<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2779789.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/java.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/java/"><div class="main">Java学习</div></a></div></header>
 
 
 <div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
@@ -73,7 +75,7 @@
 </div>
 <div class="widgets">
 
-<widget class="widget-wrapper doc-tree post-list"><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link active" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a></div><div class="widget-header dis-select"><span class="name">...</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-16/"><span class="toc-text">Java笔记16-枚举</span></a></div></widget>
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">专栏首页</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/#start"><span class="toc-text">Java学习</span></a></div><div class="widget-header dis-select"><span class="name">基础语法与面向对象</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-18/"><span class="toc-text">Java笔记18-Java程序的编译与启动</span></a><a class="link" href="/wiki/java/java-note-01/"><span class="toc-text">Java笔记01-Java平台与运行机制</span></a><a class="link active" href="/wiki/java/java-note-02/"><span class="toc-text">Java笔记02-基本类型、变量与类型转换</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/java/java-note-03/"><span class="toc-text">Java笔记03-标识符、关键字与运算符</span></a><a class="link" href="/wiki/java/java-note-04/"><span class="toc-text">Java笔记04-数组的创建、访问与复制</span></a><a class="link" href="/wiki/java/java-note-05/"><span class="toc-text">Java笔记05-条件分支与循环</span></a><a class="link" href="/wiki/java/java-note-19/"><span class="toc-text">Java笔记19-分支判断、字符串比较与循环边界</span></a><a class="link" href="/wiki/java/java-note-20/"><span class="toc-text">Java笔记20-数组遍历与冒泡排序</span></a><a class="link" href="/wiki/java/java-note-21/"><span class="toc-text">Java笔记21-类、对象与面向对象特性</span></a><a class="link" href="/wiki/java/java-note-22/"><span class="toc-text">Java笔记22-String与可变字符串</span></a><a class="link" href="/wiki/java/java-note-23/"><span class="toc-text">Java笔记23-日期时间与Math工具类</span></a><a class="link" href="/wiki/java/java-note-30/"><span class="toc-text">Java笔记30-枚举类型</span></a><a class="link" href="/wiki/java/java-note-59/"><span class="toc-text">Java笔记59-IntelliJIDEA常用操作</span></a></div><div class="widget-header dis-select"><span class="name">集合框架</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-24/"><span class="toc-text">Java笔记24-Collection、List与迭代器</span></a><a class="link" href="/wiki/java/java-note-25/"><span class="toc-text">Java笔记25-LinkedList与Vector</span></a><a class="link" href="/wiki/java/java-note-26/"><span class="toc-text">Java笔记26-ArrayList、LinkedList与Vector对比</span></a><a class="link" href="/wiki/java/java-note-27/"><span class="toc-text">Java笔记27-HashSet去重与相等性</span></a><a class="link" href="/wiki/java/java-note-15/"><span class="toc-text">Java笔记15-HashSet插入过程源码跟踪</span></a><a class="link" href="/wiki/java/java-note-29/"><span class="toc-text">Java笔记29-Map接口与遍历视图</span></a><a class="link" href="/wiki/java/java-note-29-hashmap/"><span class="toc-text">Java笔记29补充-HashMap底层结构、扩容与并发边界</span></a><a class="link" href="/wiki/java/java-note-28/"><span class="toc-text">Java笔记28-Hashtable与现代映射实现</span></a></div><div class="widget-header dis-select"><span class="name">IO 与泛型</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-31/"><span class="toc-text">Java笔记31-File类基础</span></a><a class="link" href="/wiki/java/java-note-32/"><span class="toc-text">Java笔记32-字节流与缓冲流</span></a><a class="link" href="/wiki/java/java-note-33/"><span class="toc-text">Java笔记33-字符流读写文件</span></a><a class="link" href="/wiki/java/java-note-34/"><span class="toc-text">Java笔记34-泛型入门</span></a></div><div class="widget-header dis-select"><span class="name">多线程与并发</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-17/"><span class="toc-text">Java笔记17-线程学习实验记录</span></a><a class="link" href="/wiki/java/java-note-35/"><span class="toc-text">Java笔记35-线程创建方式</span></a><a class="link" href="/wiki/java/java-note-36/"><span class="toc-text">Java笔记36-线程常用方法与同步</span></a><a class="link" href="/wiki/java/java-note-37/"><span class="toc-text">Java笔记37-wait与notify</span></a><a class="link" href="/wiki/java/java-note-38/"><span class="toc-text">Java笔记38-Lock与线程池</span></a><a class="link" href="/wiki/java/java-note-38-jmm-volatile/"><span class="toc-text">Java笔记38补充-Java内存模型、volatile与原子类</span></a></div><div class="widget-header dis-select"><span class="name">Web、JDBC 与 MyBatis</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-39/"><span class="toc-text">Java笔记39-Bootstrap前端资源准备</span></a><a class="link" href="/wiki/java/java-note-50/"><span class="toc-text">Java笔记50-JDBC分页与JSP展示</span></a><a class="link" href="/wiki/java/java-note-40/"><span class="toc-text">Java笔记40-Servlet与JDBC小项目</span></a><a class="link" href="/wiki/java/java-note-47/"><span class="toc-text">Java笔记47-JDBC连接与工具类封装</span></a><a class="link" href="/wiki/java/java-note-48/"><span class="toc-text">Java笔记48-JDBC品牌管理CRUD</span></a><a class="link" href="/wiki/java/java-note-49/"><span class="toc-text">Java笔记49-JDBC登录注册与过滤器</span></a><a class="link" href="/wiki/java/java-note-41/"><span class="toc-text">Java笔记41-MavenWeb工程</span></a><a class="link" href="/wiki/java/java-note-42/"><span class="toc-text">Java笔记42-MyBatis动态SQL</span></a></div><div class="widget-header dis-select"><span class="name">Spring 与 Spring MVC</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-43/"><span class="toc-text">Java笔记43-Spring核心思想</span></a><a class="link" href="/wiki/java/java-note-51/"><span class="toc-text">Java笔记51-SpringIOC与DI</span></a><a class="link" href="/wiki/java/java-note-52/"><span class="toc-text">Java笔记52-Spring静态代理</span></a><a class="link" href="/wiki/java/java-note-53/"><span class="toc-text">Java笔记53-Spring动态代理与AOP通知</span></a><a class="link" href="/wiki/java/java-note-54/"><span class="toc-text">Java笔记54-Spring注解开发与组件扫描</span></a><a class="link" href="/wiki/java/java-note-54-spring-tx/"><span class="toc-text">Java笔记54补充-Spring事务传播行为、隔离级别与失效边界</span></a><a class="link" href="/wiki/java/java-note-44/"><span class="toc-text">Java笔记44-SpringMVC请求处理</span></a></div><div class="widget-header dis-select"><span class="name">SSM 整合实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-46/"><span class="toc-text">Java笔记46-SSM整合项目</span></a><a class="link" href="/wiki/java/java-note-55/"><span class="toc-text">Java笔记55-SSM整合配置总览</span></a><a class="link" href="/wiki/java/java-note-68/"><span class="toc-text">Java笔记68-SSM容器启动与请求入口</span></a><a class="link" href="/wiki/java/java-note-69/"><span class="toc-text">Java笔记69-SSM数据源、MyBatis与Mapper扫描</span></a><a class="link" href="/wiki/java/java-note-70/"><span class="toc-text">Java笔记70-SSM事务管理与分页查询</span></a><a class="link" href="/wiki/java/java-note-56/"><span class="toc-text">Java笔记56-SSM用户登录与权限拦截</span></a><a class="link" href="/wiki/java/java-note-71/"><span class="toc-text">Java笔记71-SSM登录拦截与Session校验</span></a><a class="link" href="/wiki/java/java-note-57/"><span class="toc-text">Java笔记57-SSM品牌模块</span></a><a class="link" href="/wiki/java/java-note-58/"><span class="toc-text">Java笔记58-SSM事务边界与状态更新</span></a></div><div class="widget-header dis-select"><span class="name">Spring Boot 实战</span></div><div class="widget-body fs14"><a class="link" href="/wiki/java/java-note-45/"><span class="toc-text">Java笔记45-SpringBoot快速入门</span></a><a class="link" href="/wiki/java/java-note-60/"><span class="toc-text">Java笔记60-SpringBoot启动类与自动配置</span></a><a class="link" href="/wiki/java/java-note-61/"><span class="toc-text">Java笔记61-SpringBoot配置文件与多环境思路</span></a><a class="link" href="/wiki/java/java-note-62/"><span class="toc-text">Java笔记62-SpringBoot整合MyBatis与分层调用</span></a><a class="link" href="/wiki/java/java-note-63/"><span class="toc-text">Java笔记63-SpringBoot返回JSON与参数绑定</span></a><a class="link" href="/wiki/java/java-note-64/"><span class="toc-text">Java笔记64-SpringBoot分页、多条件搜索与PageHelper</span></a><a class="link" href="/wiki/java/java-note-65/"><span class="toc-text">Java笔记65-SpringBoot文件上传与静态资源映射</span></a><a class="link" href="/wiki/java/java-note-66/"><span class="toc-text">Java笔记66-SpringBoot登录认证、拦截器与JWT</span></a><a class="link" href="/wiki/java/java-note-67/"><span class="toc-text">Java笔记67-SpringBoot整合MyBatis-Plus</span></a></div></widget>
 
 
 </div>
@@ -88,7 +90,7 @@
   <div class="content">
     <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
 <span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/java/">Java学习</a></div>
-<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-06">2024-05-06</time></span></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2024-05-06T00:00:00.000Z">2024-05-06</time></span></div>
 </div></div>
     
     <div class="bottom only-title">
@@ -101,74 +103,169 @@
     
   </div>
   </div>
-<article class="md-text content"><p>Java 的八种基本类型直接表示数值、字符编码单元或布尔状态。对象类型的变量保存引用，两类变量在赋值、比较和默认值方面存在不同规则。</p>
-<h2 id="八种基本类型"><a href="#八种基本类型" class="headerlink" title="八种基本类型"></a>八种基本类型</h2><table>
+<article class="md-text content"><p>Java 的类型系统分为<strong>基本数据类型（Primitive Types）</strong>与<strong>引用数据类型（Reference Types）</strong>。八种基本类型直接保存数值、UTF-16 字符单元或布尔值，具备确定的位宽与值拷贝语义；引用类型变量保存指向堆上对象的引用。类型转换、运算提升、十进制精度以及自动装箱的隐式行为，是业务代码中最密集的基础缺陷来源。</p>
+<h2 id="八种基本类型契约"><a href="#八种基本类型契约" class="headerlink" title="八种基本类型契约"></a>八种基本类型契约</h2><p>Java 语言规范固定了所有数值类型的二进制位宽与补码表示，不随 32 位或 64 位操作系统变化：</p>
+<table>
 <thead>
 <tr>
-<th>类型</th>
-<th>位数或表示</th>
-<th>说明</th>
+<th>基本类型</th>
+<th>包装类</th>
+<th>位宽</th>
+<th>取值范围</th>
+<th>字段&#x2F;数组默认值</th>
+<th>字面量与表示要点</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>byte</code></td>
-<td>8 位有符号整数</td>
-<td>-128 到 127</td>
+<td><code>Byte</code></td>
+<td>8 位有符号</td>
+<td>$-128 \sim 127$（$-2^7 \sim 2^7-1$）</td>
+<td><code>0</code></td>
+<td>常用于字节流缓冲与协议编解码</td>
 </tr>
 <tr>
 <td><code>short</code></td>
-<td>16 位有符号整数</td>
-<td>-32768 到 32767</td>
+<td><code>Short</code></td>
+<td>16 位有符号</td>
+<td>$-32768 \sim 32767$（$-2^{15} \sim 2^{15}-1$）</td>
+<td><code>0</code></td>
+<td>较少用于常规计算，运算时会先提升为 <code>int</code></td>
 </tr>
 <tr>
 <td><code>int</code></td>
-<td>32 位有符号整数</td>
-<td>整数字面量的默认类型</td>
+<td><code>Integer</code></td>
+<td>32 位有符号</td>
+<td>$-2^{31} \sim 2^{31}-1$（约 $\pm 2.14 \times 10^9$）</td>
+<td><code>0</code></td>
+<td>整数字面量默认类型；支持下划线分隔如 <code>1_000_000</code></td>
 </tr>
 <tr>
 <td><code>long</code></td>
-<td>64 位有符号整数</td>
-<td>字面量常使用 <code>L</code> 后缀</td>
+<td><code>Long</code></td>
+<td>64 位有符号</td>
+<td>$-2^{63} \sim 2^{63}-1$（约 $\pm 9.22 \times 10^{18}$）</td>
+<td><code>0L</code></td>
+<td>超出 <code>int</code> 范围的字面量必须加后缀 <code>L</code>（避免使用易与 <code>1</code> 混淆的小写 <code>l</code>）</td>
 </tr>
 <tr>
 <td><code>float</code></td>
-<td>IEEE 754 binary32</td>
-<td>字面量使用 <code>F</code> 后缀</td>
+<td><code>Float</code></td>
+<td>32 位 IEEE 754</td>
+<td>约 $\pm 1.4 \times 10^{-45} \sim \pm 3.4 \times 10^{38}$</td>
+<td><code>0.0f</code></td>
+<td>24 位有效二进制位（约 6~7 位十进制有效数字），字面量需加 <code>F</code>&#x2F;<code>f</code></td>
 </tr>
 <tr>
 <td><code>double</code></td>
-<td>IEEE 754 binary64</td>
-<td>浮点字面量的默认类型</td>
+<td><code>Double</code></td>
+<td>64 位 IEEE 754</td>
+<td>约 $\pm 4.9 \times 10^{-324} \sim \pm 1.8 \times 10^{308}$</td>
+<td><code>0.0d</code></td>
+<td>53 位有效二进制位（约 15~17 位十进制有效数字），浮点字面量默认类型</td>
 </tr>
 <tr>
 <td><code>char</code></td>
-<td>16 位无符号整数</td>
-<td>表示一个 UTF-16 代码单元</td>
+<td><code>Character</code></td>
+<td>16 位无符号</td>
+<td><code>0 ~ 65535</code>（<code>\u0000</code> ~ <code>\uffff</code>）</td>
+<td><code>&#39;\u0000&#39;</code></td>
+<td>表示单个 UTF-16 代码单元，可参与整数运算</td>
 </tr>
 <tr>
 <td><code>boolean</code></td>
+<td><code>Boolean</code></td>
+<td>规范未固定</td>
 <td><code>true</code> 或 <code>false</code></td>
-<td>存储尺寸不由 Java 语言规范固定</td>
+<td><code>false</code></td>
+<td>不可与 <code>0</code>&#x2F;<code>1</code> 互转；HotSpot 中单个变量占 4 字节槽位，<code>boolean[]</code> 每元素占 1 字节</td>
 </tr>
 </tbody></table>
-<p><code>char</code> 不一定能独立表示一个完整 Unicode 字符。基本多文种平面之外的字符需要一对 UTF-16 代理项，按 Unicode 码点处理文本时可使用 <code>String.codePoints()</code> 等 API。</p>
-<h2 id="变量、字段与默认值"><a href="#变量、字段与默认值" class="headerlink" title="变量、字段与默认值"></a>变量、字段与默认值</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="variable">age</span> <span class="operator">=</span> <span class="number">18</span>;</span><br><span class="line"><span class="type">double</span> <span class="variable">score</span> <span class="operator">=</span> <span class="number">92.5</span>;</span><br><span class="line"><span class="type">char</span> <span class="variable">grade</span> <span class="operator">=</span> <span class="string">&#x27;A&#x27;</span>;</span><br><span class="line"><span class="type">boolean</span> <span class="variable">passed</span> <span class="operator">=</span> <span class="literal">true</span>;</span><br></pre></td></tr></table></figure>
+<h3 id="char-与-Unicode-代理对边界"><a href="#char-与-Unicode-代理对边界" class="headerlink" title="char 与 Unicode 代理对边界"></a><code>char</code> 与 Unicode 代理对边界</h3><p>单个 <code>char</code> 只能表示基本多文种平面（BMP，<code>U+0000</code> ~ <code>U+FFFF</code>）内的字符。增补平面字符（如常见 Emoji 或部分罕见汉字）在 UTF-16 中需要由<strong>一对代理项（Surrogate Pair，即两个 <code>char</code>）</strong>共同编码：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">String</span> <span class="variable">emoji</span> <span class="operator">=</span> <span class="string">&quot;🚀&quot;</span>;</span><br><span class="line">System.out.println(emoji.length());                         <span class="comment">// 2（UTF-16 代码单元数）</span></span><br><span class="line">System.out.println(emoji.codePointCount(<span class="number">0</span>, emoji.length())); <span class="comment">// 1（真实 Unicode 码点数）</span></span><br></pre></td></tr></table></figure>
 
-<p>局部变量必须先赋值再读取；对象字段和数组元素则会获得默认值。数值类型默认为零，<code>boolean</code> 默认为 <code>false</code>，引用类型默认为 <code>null</code>。</p>
-<p><code>final</code> 限制的是变量再次赋值：</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">final</span> <span class="type">int</span> <span class="variable">maxRetry</span> <span class="operator">=</span> <span class="number">3</span>;</span><br><span class="line"><span class="keyword">final</span> List&lt;String&gt; names = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">names.add(<span class="string">&quot;Alice&quot;</span>);</span><br></pre></td></tr></table></figure>
+<p>按真实字符截断或遍历多语言文本时，应使用 <code>String.codePoints()</code> 或 <code>Character.offsetByCodePoints()</code>，直接按 <code>charAt()</code> 切片可能把一个代理对从中间劈开造成乱码。</p>
+<h2 id="变量作用域、默认值与-final"><a href="#变量作用域、默认值与-final" class="headerlink" title="变量作用域、默认值与 final"></a>变量作用域、默认值与 <code>final</code></h2><p>不同声明位置的变量在初始化约束上有严格区别：</p>
+<ul>
+<li><strong>局部变量</strong>（方法体、构造器、代码块及形参）：分配在当前线程栈帧的局部变量表中，<strong>没有默认值</strong>。编译器执行确定赋值分析（Definite Assignment），未初始化即读取会导致编译报错。</li>
+<li><strong>实例字段、静态字段与数组元素</strong>：随对象或类元数据分配时由 JVM 统一清零，赋予上表中的类型默认值（引用类型默认为 <code>null</code>）。</li>
+</ul>
+<p><code>final</code> 修饰变量时只禁止<strong>变量本身被重新赋值</strong>，并不赋予目标对象不可变性：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">final</span> <span class="type">int</span> <span class="variable">maxRetry</span> <span class="operator">=</span> <span class="number">3</span>;</span><br><span class="line"><span class="comment">// maxRetry = 4; // 编译错误：cannot assign a value to final variable</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">final</span> List&lt;String&gt; names = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">names.add(<span class="string">&quot;Alice&quot;</span>); <span class="comment">// 合法：修改的是引用所指向对象的内部状态</span></span><br><span class="line"><span class="comment">// names = new ArrayList&lt;&gt;(); // 编译错误：不能更改引用绑定</span></span><br></pre></td></tr></table></figure>
 
-<p>第二个例子中的 <code>names</code> 不能改为指向另一个列表，但列表对象本身仍然可以修改。不可重新赋值与对象不可变是两个不同概念。</p>
-<h2 id="数值转换与运算提升"><a href="#数值转换与运算提升" class="headerlink" title="数值转换与运算提升"></a>数值转换与运算提升</h2><p>较小整数类型向较大类型转换通常可以隐式完成，可能丢失范围或精度的转换需要显式类型转换。</p>
-<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="variable">count</span> <span class="operator">=</span> <span class="number">10</span>;</span><br><span class="line"><span class="type">long</span> <span class="variable">total</span> <span class="operator">=</span> count;</span><br><span class="line"><span class="type">int</span> <span class="variable">truncated</span> <span class="operator">=</span> (<span class="type">int</span>) <span class="number">3.99</span>;</span><br></pre></td></tr></table></figure>
+<p>需要创建不可变集合视图或快照时，应显式使用 <code>List.of(...)</code> 或 <code>List.copyOf(names)</code>。</p>
+<h2 id="数值自动提升与窄化截断"><a href="#数值自动提升与窄化截断" class="headerlink" title="数值自动提升与窄化截断"></a>数值自动提升与窄化截断</h2><h3 id="表达式中的自动数值提升"><a href="#表达式中的自动数值提升" class="headerlink" title="表达式中的自动数值提升"></a>表达式中的自动数值提升</h3><p>Java 语言规范（JLS 5.6）规定了两条运算提升规则：</p>
+<ol>
+<li><strong>小整型提升</strong>：任何 <code>byte</code>、<code>short</code>、<code>char</code> 参与一元正负号、算术运算或位运算之前，**一律先提升为 <code>int</code>**。</li>
+<li><strong>二元宽化对齐</strong>：若操作数类型不同，按 <code>int -&gt; long -&gt; float -&gt; double</code> 的顺序将较窄类型自动提升为较宽类型后再计算。</li>
+</ol>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">byte</span> <span class="variable">a</span> <span class="operator">=</span> <span class="number">10</span>;</span><br><span class="line"><span class="type">byte</span> <span class="variable">b</span> <span class="operator">=</span> <span class="number">20</span>;</span><br><span class="line"><span class="comment">// byte c = a + b;        // 编译错误：a + b 的表达式类型为 int，不能隐式赋给 byte</span></span><br><span class="line"><span class="type">byte</span> <span class="variable">c</span> <span class="operator">=</span> (<span class="type">byte</span>) (a + b);  <span class="comment">// 必须显式强制转换</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">final</span> <span class="type">byte</span> <span class="variable">x</span> <span class="operator">=</span> <span class="number">10</span>;</span><br><span class="line"><span class="keyword">final</span> <span class="type">byte</span> <span class="variable">y</span> <span class="operator">=</span> <span class="number">20</span>;</span><br><span class="line"><span class="type">byte</span> <span class="variable">z</span> <span class="operator">=</span> x + y;           <span class="comment">// 编译通过：编译期常量表达式折叠为 30，确认在 byte 范围内</span></span><br></pre></td></tr></table></figure>
 
-<p>算术表达式还会发生数值提升。例如 <code>byte</code>、<code>short</code> 和 <code>char</code> 参与整数运算时通常先提升为 <code>int</code>。强制转换不会检查数值是否超出目标范围；窄化转换可能截断高位，浮点数转整数会丢弃小数部分。</p>
-<h2 id="字面量与溢出"><a href="#字面量与溢出" class="headerlink" title="字面量与溢出"></a>字面量与溢出</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">long</span> <span class="variable">distance</span> <span class="operator">=</span> <span class="number">3_000_000_000L</span>;</span><br><span class="line"><span class="type">float</span> <span class="variable">ratio</span> <span class="operator">=</span> <span class="number">0.75F</span>;</span><br><span class="line"><span class="type">int</span> <span class="variable">binary</span> <span class="operator">=</span> <span class="number">0b1010</span>;</span><br><span class="line"><span class="type">int</span> <span class="variable">hex</span> <span class="operator">=</span> <span class="number">0xFF</span>;</span><br></pre></td></tr></table></figure>
+<p>隐式宽化转换并不总能保持精度：<code>int</code>（31 位数值位）转 <code>float</code>（24 位有效尾数）或 <code>long</code>（63 位数值位）转 <code>double</code>（53 位有效尾数）虽然允许隐式转换，但大数值的低位会被舍入丢弃。</p>
+<h3 id="窄化强制转换与静默溢出"><a href="#窄化强制转换与静默溢出" class="headerlink" title="窄化强制转换与静默溢出"></a>窄化强制转换与静默溢出</h3><p>将较宽类型显式强制转换为较窄类型时，编译器关闭范围安全检查：</p>
+<ul>
+<li><strong>整数窄化</strong>：直接丢弃高位，仅保留低位补码。例如 <code>(byte) 130</code> 的低 8 位为 <code>1000_0010</code>，按有符号补码解释为 <code>-126</code>。</li>
+<li><strong>浮点转整数</strong>：直接向零截断小数部分（<code>(int) -3.99</code> 得 <code>-3</code>）；超出目标整数范围时饱和到 <code>MAX_VALUE</code> 或 <code>MIN_VALUE</code>，<code>NaN</code> 转换为 <code>0</code>。</li>
+<li><strong>整数静默回绕</strong>：Java 整数算术按固定位宽模 $2^N$ 回绕，溢出不抛异常。常见事故是右侧先以 <code>int</code> 完成运算并溢出，再赋给 <code>long</code>：</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 缺陷：右侧全部为 int，乘法结果在赋值前已溢出为 -727379968</span></span><br><span class="line"><span class="type">long</span> <span class="variable">wrongMicrosPerDay</span> <span class="operator">=</span> <span class="number">24</span> * <span class="number">60</span> * <span class="number">60</span> * <span class="number">1000</span> * <span class="number">1000</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 正确：首项声明为 long，触发整条乘法链提升至 long</span></span><br><span class="line"><span class="type">long</span> <span class="variable">microsPerDay</span> <span class="operator">=</span> <span class="number">24L</span> * <span class="number">60</span> * <span class="number">60</span> * <span class="number">1000</span> * <span class="number">1000</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 需要将溢出视为异常中断时使用 Exact 系列方法</span></span><br><span class="line"><span class="type">int</span> <span class="variable">safeSum</span> <span class="operator">=</span> Math.addExact(Integer.MAX_VALUE, <span class="number">1</span>); <span class="comment">// 抛出 ArithmeticException</span></span><br></pre></td></tr></table></figure>
 
-<p>整数运算溢出不会自动抛出异常。需要检测溢出时可以使用 <code>Math.addExact()</code>、<code>Math.multiplyExact()</code> 等方法；货币等十进制精确计算通常使用 <code>BigDecimal</code>，而不是 <code>float</code> 或 <code>double</code>。</p>
-<h2 id="控制台输入输出"><a href="#控制台输入输出" class="headerlink" title="控制台输入输出"></a>控制台输入输出</h2><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">try</span> (<span class="type">Scanner</span> <span class="variable">scanner</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Scanner</span>(System.in)) &#123;</span><br><span class="line">    <span class="type">int</span> <span class="variable">age</span> <span class="operator">=</span> scanner.nextInt();</span><br><span class="line">    scanner.nextLine();</span><br><span class="line">    <span class="type">String</span> <span class="variable">name</span> <span class="operator">=</span> scanner.nextLine();</span><br><span class="line">    System.out.printf(<span class="string">&quot;name=%s, age=%d%n&quot;</span>, name, age);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="浮点精度与-BigDecimal-构造陷阱"><a href="#浮点精度与-BigDecimal-构造陷阱" class="headerlink" title="浮点精度与 BigDecimal 构造陷阱"></a>浮点精度与 <code>BigDecimal</code> 构造陷阱</h2><p>IEEE 754 二进制浮点数无法有限展开多数十进制小数（如 $0.1 &#x3D; 1&#x2F;10$ 的分母包含素因子 <code>5</code>），因此 <code>0.1 + 0.2</code> 在 <code>double</code> 下等于 <code>0.30000000000000004</code>。金额、费率与财务清算必须使用 <code>java.math.BigDecimal</code>，但错误使用 <code>BigDecimal</code> 同样会引入精度事故：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> java.math.BigDecimal;</span><br><span class="line"><span class="keyword">import</span> java.math.RoundingMode;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 陷阱 1：直接使用 double 构造方法，会把二进制浮点近似误差原样写入 BigDecimal</span></span><br><span class="line"><span class="type">BigDecimal</span> <span class="variable">bad</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">BigDecimal</span>(<span class="number">0.1</span>);</span><br><span class="line"><span class="comment">// bad.toString() -&gt; &quot;0.1000000000000000055511151231257827021181583404541015625&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 正确：使用 String 构造方法或 BigDecimal.valueOf(double)（内部基于 Double.toString）</span></span><br><span class="line"><span class="type">BigDecimal</span> <span class="variable">price</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">BigDecimal</span>(<span class="string">&quot;0.1&quot;</span>);</span><br><span class="line"><span class="type">BigDecimal</span> <span class="variable">tax</span> <span class="operator">=</span> BigDecimal.valueOf(<span class="number">0.2</span>);</span><br><span class="line"><span class="type">BigDecimal</span> <span class="variable">total</span> <span class="operator">=</span> price.add(tax); <span class="comment">// 精确等于 0.3</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 陷阱 2：equals() 同时比较数值与标度（scale），数值比较必须用 compareTo()</span></span><br><span class="line"><span class="type">BigDecimal</span> <span class="variable">a</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">BigDecimal</span>(<span class="string">&quot;1.0&quot;</span>);</span><br><span class="line"><span class="type">BigDecimal</span> <span class="variable">b</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">BigDecimal</span>(<span class="string">&quot;1.00&quot;</span>);</span><br><span class="line"><span class="type">boolean</span> <span class="variable">eq</span> <span class="operator">=</span> a.equals(b);            <span class="comment">// false（scale 分别为 1 和 2）</span></span><br><span class="line"><span class="type">boolean</span> <span class="variable">numEq</span> <span class="operator">=</span> a.compareTo(b) == <span class="number">0</span>; <span class="comment">// true</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 陷阱 3：除法遇到无限循环小数若不指定舍入模式会抛出 ArithmeticException</span></span><br><span class="line"><span class="type">BigDecimal</span> <span class="variable">avg</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">BigDecimal</span>(<span class="string">&quot;10&quot;</span>).divide(<span class="keyword">new</span> <span class="title class_">BigDecimal</span>(<span class="string">&quot;3&quot;</span>), <span class="number">2</span>, RoundingMode.HALF_UP);</span><br></pre></td></tr></table></figure>
 
-<p><code>nextInt()</code> 等方法不会消费行尾换行符，随后直接调用 <code>nextLine()</code> 时可能先读到空行。长期运行的程序通常不会随意关闭共享的 <code>System.in</code>；示例中的 try-with-resources 更适合独占标准输入的短程序。</p>
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>BigDecimal 生产使用四条基线</p>
+</strong></div><div class="body"><ol><li><strong>构造</strong>：优先 <code>new BigDecimal(String)</code>；已有 <code>double</code> 来源时用 <code>BigDecimal.valueOf(double)</code>，禁用 <code>new BigDecimal(double)</code>。</li><li><strong>判等</strong>：比较数值大小统一使用 <code>compareTo(...) == 0</code>，不要用 <code>equals()</code>，也不要直接将其作为 <code>HashMap</code> 键（<code>1.0</code> 与 <code>1.00</code> 哈希码不同，存入前需先 <code>stripTrailingZeros()</code> 或统一 <code>setScale()</code>）。</li><li><strong>除法</strong>：调用 <code>divide()</code> 时始终显式指定小数位数与 <code>RoundingMode</code>（如银行家舍入 <code>HALF_EVEN</code> 或常规四舍五入 <code>HALF_UP</code>）。</li><li><strong>不可变性</strong>：<code>add</code>&#x2F;<code>subtract</code>&#x2F;<code>multiply</code>&#x2F;<code>divide</code> 均返回新实例，必须接收返回值。</li></ol></div></div>
+
+<h2 id="自动装箱、拆箱与-IntegerCache-陷阱"><a href="#自动装箱、拆箱与-IntegerCache-陷阱" class="headerlink" title="自动装箱、拆箱与 IntegerCache 陷阱"></a>自动装箱、拆箱与 <code>IntegerCache</code> 陷阱</h2><p>Java 5 引入的自动装箱（Autoboxing）与拆箱（Unboxing）属于编译期语法糖：<code>Integer x = 100;</code> 编译为 <code>Integer.valueOf(100)</code>，<code>int y = x;</code> 编译为 <code>x.intValue()</code>。</p>
+<h3 id="包装类缓存池与-比较陷阱"><a href="#包装类缓存池与-比较陷阱" class="headerlink" title="包装类缓存池与 == 比较陷阱"></a>包装类缓存池与 <code>==</code> 比较陷阱</h3><p><code>Integer.valueOf(int)</code> 内部维护了静态缓存 <code>Integer.IntegerCache</code>，默认缓存范围为 <code>[-128, 127]</code>（上限可通过 JVM 参数 <code>-XX:AutoBoxCacheMax=&lt;size&gt;</code> 调大，下限固定为 <code>-128</code>）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">Integer</span> <span class="variable">a</span> <span class="operator">=</span> <span class="number">127</span>;</span><br><span class="line"><span class="type">Integer</span> <span class="variable">b</span> <span class="operator">=</span> <span class="number">127</span>;</span><br><span class="line">System.out.println(a == b);      <span class="comment">// true：命中 IntegerCache，指向同一缓存对象</span></span><br><span class="line"></span><br><span class="line"><span class="type">Integer</span> <span class="variable">c</span> <span class="operator">=</span> <span class="number">128</span>;</span><br><span class="line"><span class="type">Integer</span> <span class="variable">d</span> <span class="operator">=</span> <span class="number">128</span>;</span><br><span class="line">System.out.println(c == d);      <span class="comment">// false：超出缓存范围，各自创建新 Integer 实例</span></span><br><span class="line">System.out.println(c.equals(d)); <span class="comment">// true：比较内部 int 值</span></span><br></pre></td></tr></table></figure>
+
+<p>各包装类缓存范围对照如下：</p>
+<table>
+<thead>
+<tr>
+<th>包装类</th>
+<th>默认缓存范围</th>
+<th>是否可配</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Boolean</code></td>
+<td><code>Boolean.TRUE</code>、<code>Boolean.FALSE</code></td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>Byte</code></td>
+<td><code>-128 ~ 127</code>（全范围）</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>Short</code>、<code>Long</code></td>
+<td><code>-128 ~ 127</code></td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>Character</code></td>
+<td><code>0 ~ 127</code></td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>Integer</code></td>
+<td><code>-128 ~ 127</code></td>
+<td>上限可通过 <code>-XX:AutoBoxCacheMax</code> 扩展</td>
+</tr>
+<tr>
+<td><code>Float</code>、<code>Double</code></td>
+<td><strong>无缓存</strong></td>
+<td>否</td>
+</tr>
+</tbody></table>
+<p>包装类对象的值比较一律使用 <code>Objects.equals(a, b)</code>，切勿依赖 <code>==</code>。</p>
+<h3 id="拆箱-null-触发的空指针异常与性能开销"><a href="#拆箱-null-触发的空指针异常与性能开销" class="headerlink" title="拆箱 null 触发的空指针异常与性能开销"></a>拆箱 <code>null</code> 触发的空指针异常与性能开销</h3><p>对值为 <code>null</code> 的包装类引用执行隐式拆箱时，生成的 <code>intValue()</code> 调用会直接抛出 <code>NullPointerException</code>。最隐蔽的触发场景之一是<strong>三目运算符类型对齐</strong>（JLS 15.25.2）：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">boolean</span> <span class="variable">useDefault</span> <span class="operator">=</span> <span class="literal">false</span>;</span><br><span class="line"><span class="type">Integer</span> <span class="variable">cachedCount</span> <span class="operator">=</span> <span class="literal">null</span>;</span><br><span class="line"><span class="comment">// 第二分支为 int，第三分支为 Integer；规范将整体三目表达式类型对齐为基本类型 int，</span></span><br><span class="line"><span class="comment">// 即使接收变量声明为 Integer，仍会先强制执行 cachedCount.intValue() 再重新装箱，立即抛出 NullPointerException！</span></span><br><span class="line"><span class="type">Integer</span> <span class="variable">count</span> <span class="operator">=</span> useDefault ? <span class="number">0</span> : cachedCount;</span><br></pre></td></tr></table></figure>
+
+<p>同理，在循环累加中误用包装类会导致每次迭代都执行“拆箱 -&gt; 加法 -&gt; 重新装箱创建对象”：</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 性能反例：循环一百万次产生近百万个临时 Long 对象</span></span><br><span class="line"><span class="type">Long</span> <span class="variable">slowSum</span> <span class="operator">=</span> <span class="number">0L</span>;</span><br><span class="line"><span class="keyword">for</span> (<span class="type">long</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; <span class="number">1_000_000L</span>; i++) &#123;</span><br><span class="line">    slowSum += i; <span class="comment">// 等价于 slowSum = Long.valueOf(slowSum.longValue() + i)</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 正确：局部变量累加坚持使用基本类型 long</span></span><br><span class="line"><span class="type">long</span> <span class="variable">fastSum</span> <span class="operator">=</span> <span class="number">0L</span>;</span><br><span class="line"><span class="keyword">for</span> (<span class="type">long</span> <span class="variable">i</span> <span class="operator">=</span> <span class="number">0</span>; i &lt; <span class="number">1_000_000L</span>; i++) &#123;</span><br><span class="line">    fastSum += i;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 </article>
 <div class="article-footer">
 
@@ -184,28 +281,26 @@
   <div class="site-public-stats__inner">
     <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
     <p class="meta-line meta-line--accent">
-      运营 <strong>952</strong> 天
+      运营 <strong>1,058</strong> 天
       
         <span class="sep">·</span>
         始于 2024-01-24
       
     </p>
     <p class="meta-line">
-      共发布 <strong>99</strong> 篇文章
+      共收录 <strong>175</strong> 篇公开文章
       <span class="sep">·</span>
-      累计 <strong>90,712</strong> 字
+      累计 <strong>317,842</strong> 字
     </p>
   </div>
 </footer>
-
 <div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
 <div class="widgets">
 
-<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E7%A7%8D%E5%9F%BA%E6%9C%AC%E7%B1%BB%E5%9E%8B"><span class="toc-text">八种基本类型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E3%80%81%E5%AD%97%E6%AE%B5%E4%B8%8E%E9%BB%98%E8%AE%A4%E5%80%BC"><span class="toc-text">变量、字段与默认值</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E5%80%BC%E8%BD%AC%E6%8D%A2%E4%B8%8E%E8%BF%90%E7%AE%97%E6%8F%90%E5%8D%87"><span class="toc-text">数值转换与运算提升</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AD%97%E9%9D%A2%E9%87%8F%E4%B8%8E%E6%BA%A2%E5%87%BA"><span class="toc-text">字面量与溢出</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A7%E5%88%B6%E5%8F%B0%E8%BE%93%E5%85%A5%E8%BE%93%E5%87%BA"><span class="toc-text">控制台输入输出</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AB%E7%A7%8D%E5%9F%BA%E6%9C%AC%E7%B1%BB%E5%9E%8B%E5%A5%91%E7%BA%A6"><span class="toc-text">八种基本类型契约</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#char-%E4%B8%8E-Unicode-%E4%BB%A3%E7%90%86%E5%AF%B9%E8%BE%B9%E7%95%8C"><span class="toc-text">char 与 Unicode 代理对边界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%98%E9%87%8F%E4%BD%9C%E7%94%A8%E5%9F%9F%E3%80%81%E9%BB%98%E8%AE%A4%E5%80%BC%E4%B8%8E-final"><span class="toc-text">变量作用域、默认值与 final</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%95%B0%E5%80%BC%E8%87%AA%E5%8A%A8%E6%8F%90%E5%8D%87%E4%B8%8E%E7%AA%84%E5%8C%96%E6%88%AA%E6%96%AD"><span class="toc-text">数值自动提升与窄化截断</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A1%A8%E8%BE%BE%E5%BC%8F%E4%B8%AD%E7%9A%84%E8%87%AA%E5%8A%A8%E6%95%B0%E5%80%BC%E6%8F%90%E5%8D%87"><span class="toc-text">表达式中的自动数值提升</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AA%84%E5%8C%96%E5%BC%BA%E5%88%B6%E8%BD%AC%E6%8D%A2%E4%B8%8E%E9%9D%99%E9%BB%98%E6%BA%A2%E5%87%BA"><span class="toc-text">窄化强制转换与静默溢出</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%B5%AE%E7%82%B9%E7%B2%BE%E5%BA%A6%E4%B8%8E-BigDecimal-%E6%9E%84%E9%80%A0%E9%99%B7%E9%98%B1"><span class="toc-text">浮点精度与 BigDecimal 构造陷阱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%87%AA%E5%8A%A8%E8%A3%85%E7%AE%B1%E3%80%81%E6%8B%86%E7%AE%B1%E4%B8%8E-IntegerCache-%E9%99%B7%E9%98%B1"><span class="toc-text">自动装箱、拆箱与 IntegerCache 陷阱</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8C%85%E8%A3%85%E7%B1%BB%E7%BC%93%E5%AD%98%E6%B1%A0%E4%B8%8E-%E6%AF%94%E8%BE%83%E9%99%B7%E9%98%B1"><span class="toc-text">包装类缓存池与 &#x3D;&#x3D; 比较陷阱</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8B%86%E7%AE%B1-null-%E8%A7%A6%E5%8F%91%E7%9A%84%E7%A9%BA%E6%8C%87%E9%92%88%E5%BC%82%E5%B8%B8%E4%B8%8E%E6%80%A7%E8%83%BD%E5%BC%80%E9%94%80"><span class="toc-text">拆箱 null 触发的空指针异常与性能开销</span></a></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
 
-<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/C/" style="font-size: 15.64px;" class="tag -5">C++</a> <a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 12px;" class="tag -0">C语言</a> <a href="/tags/DDL/" style="font-size: 12px;" class="tag -0">DDL</a> <a href="/tags/DML/" style="font-size: 12px;" class="tag -0">DML</a> <a href="/tags/DQL/" style="font-size: 12px;" class="tag -0">DQL</a> <a href="/tags/IDE/" style="font-size: 12px;" class="tag -0">IDE</a> <a href="/tags/IDEA/" style="font-size: 12px;" class="tag -0">IDEA</a> <a href="/tags/IO/" style="font-size: 13.45px;" class="tag -2">IO</a> <a href="/tags/JDBC/" style="font-size: 14.91px;" class="tag -4">JDBC</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Maven/" style="font-size: 12px;" class="tag -0">Maven</a> <a href="/tags/MyBatis/" style="font-size: 12px;" class="tag -0">MyBatis</a> <a href="/tags/MyBatis-Plus/" style="font-size: 12px;" class="tag -0">MyBatis-Plus</a> <a href="/tags/MySQL/" style="font-size: 14.18px;" class="tag -3">MySQL</a> <a href="/tags/SQL/" style="font-size: 13.45px;" class="tag -2">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.36px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 17.09px;" class="tag -6">SSM</a> <a href="/tags/Spring/" style="font-size: 14.91px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 17.09px;" class="tag -6">Spring Boot</a> <a href="/tags/Spring-MVC/" style="font-size: 12px;" class="tag -0">Spring MVC</a> <a href="/tags/Visual-Studio/" style="font-size: 12px;" class="tag -0">Visual Studio</a> <a href="/tags/portswigger/" style="font-size: 18.55px;" class="tag -8">portswigger</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E7%BC%93%E5%AD%98/" style="font-size: 12px;" class="tag -0">内存与缓存</a> <a href="/tags/%E5%88%97%E8%A1%A8/" style="font-size: 12px;" class="tag -0">列表</a> <a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 12px;" class="tag -0">前端</a> <a href="/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/" style="font-size: 12px;" class="tag -0">动态数组</a> <a href="/tags/%E5%8D%95%E5%90%91%E9%93%BE%E8%A1%A8/" style="font-size: 12px;" class="tag -0">单向链表</a> <a href="/tags/%E5%8F%8C%E7%AB%AF%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">双端队列</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E6%8A%80%E6%9C%AF/" style="font-size: 12px;" class="tag -0">基础技术</a> <a href="/tags/%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95/" style="font-size: 17.82px;" class="tag -7">基础语法</a> <a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 14.18px;" class="tag -3">多线程</a> <a href="/tags/%E5%A4%9A%E8%A1%A8%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">多表查询</a> <a href="/tags/%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">字符编码</a> <a href="/tags/%E5%B8%B8%E7%94%A8%E7%B1%BB/" style="font-size: 12.73px;" class="tag -1">常用类</a> <a href="/tags/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7/" style="font-size: 12px;" class="tag -0">开发工具</a> <a href="/tags/%E5%BC%80%E5%8F%91%E6%B5%81%E7%A8%8B/" style="font-size: 12px;" class="tag -0">开发流程</a> <a href="/tags/%E6%95%B0%E5%AD%97%E7%BC%96%E7%A0%81/" style="font-size: 12px;" class="tag -0">数字编码</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.64px;" class="tag -5">数据结构</a> <a href="/tags/%E6%95%B0%E7%BB%84/" style="font-size: 12.73px;" class="tag -1">数组</a> <a href="/tags/%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">查询</a> <a href="/tags/%E6%A0%88/" style="font-size: 12px;" class="tag -0">栈</a> <a href="/tags/%E6%B3%9B%E5%9E%8B/" style="font-size: 12px;" class="tag -0">泛型</a> <a href="/tags/%E7%94%9F%E6%B4%BB%E7%82%B9%E6%BB%B4/" style="font-size: 14.18px;" class="tag -3">生活点滴</a> <a href="/tags/%E7%BB%93%E6%9E%84%E5%AF%B9%E6%AF%94/" style="font-size: 12px;" class="tag -0">结构对比</a> <a href="/tags/%E7%BC%96%E7%A8%8B%E5%9F%BA%E7%A1%80/" style="font-size: 12px;" class="tag -0">编程基础</a> <a href="/tags/%E7%BC%96%E8%AF%91/" style="font-size: 12px;" class="tag -0">编译</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/" style="font-size: 14.18px;" class="tag -3">网络基础</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.27px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 15.64px;" class="tag -5">网络缓存欺骗</a> <a href="/tags/%E8%BF%9E%E6%8E%A5%E6%9F%A5%E8%AF%A2/" style="font-size: 12px;" class="tag -0">连接查询</a> <a href="/tags/%E9%93%BE%E6%8E%A5/" style="font-size: 12px;" class="tag -0">链接</a> <a href="/tags/%E9%93%BE%E8%A1%A8/" style="font-size: 13.45px;" class="tag -2">链表</a> <a href="/tags/%E9%93%BE%E8%A1%A8%E6%93%8D%E4%BD%9C/" style="font-size: 12px;" class="tag -0">链表操作</a> <a href="/tags/%E9%98%85%E8%AF%BB%E9%9A%8F%E7%AC%94/" style="font-size: 14.18px;" class="tag -3">阅读随笔</a> <a href="/tags/%E9%98%9F%E5%88%97/" style="font-size: 12px;" class="tag -0">队列</a> <a href="/tags/%E9%9A%8F%E7%AC%94/" style="font-size: 13.45px;" class="tag -2">随笔</a> <a href="/tags/%E9%9B%86%E5%90%88/" style="font-size: 15.64px;" class="tag -5">集合</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 12px;" class="tag -0">面向对象</a> <a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 18.55px;" class="tag -8">靶场实验练习</a> <a href="/tags/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E8%B7%B5/" style="font-size: 13.45px;" class="tag -2">项目实践</a></div></widget>
-</div>
-</aside><div class='float-panel'>
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.65px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.65px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.47px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.88px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.71px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.35px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.29px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.41px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.06px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.35px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.41px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.35px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.94px;" class="tag -1">异常与并发</a> <a href="/tags/cpp/" style="font-size: 19.53px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.59px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.41px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.82px;" class="tag -4">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 17.18px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.29px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.82px;" class="tag -4">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.76px;" class="tag -5">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.41px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.82px;" class="tag -4">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.12px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.88px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.29px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.76px;" class="tag -5">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.35px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16.24px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.76px;" class="tag -5">SSM</a> <a href="/tags/STL/" style="font-size: 13.88px;" class="tag -2">STL</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.88px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
   <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
   </button>
@@ -827,144 +922,13 @@
 </script>
 
 <script>
-  function initInlineLocalSearch() {
-    const searchPath = `/search.json`;
-    const searchDataScript = `/search-data.js`;
-    if (typeof ctx !== 'undefined') {
-      ctx.search = { path: searchPath };
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
     }
-
-    const input = document.getElementById('search-input');
-    const wrapper = document.getElementById('search-wrapper');
-    const result = document.getElementById('search-result');
-    if (!input || !wrapper || !result) return;
-
-    let searchData = null;
-    let loading = null;
-
-    function loadSearchData() {
-      if (searchData) return Promise.resolve(searchData);
-      if (loading) return loading;
-      loading = new Promise((resolve) => {
-        if (Array.isArray(window.__BLOG_SEARCH_DATA__)) {
-          searchData = window.__BLOG_SEARCH_DATA__;
-          resolve(searchData);
-          return;
-        }
-
-        const script = document.createElement('script');
-        script.src = searchDataScript;
-        script.async = true;
-        script.onload = function() {
-          searchData = Array.isArray(window.__BLOG_SEARCH_DATA__) ? window.__BLOG_SEARCH_DATA__ : [];
-          resolve(searchData);
-        };
-        script.onerror = function() {
-          searchData = [];
-          resolve(searchData);
-        };
-        document.head.appendChild(script);
-      });
-      return loading;
-    }
-
-    function escapeRegExp(value) {
-      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function normalizePath(path) {
-      return String(path || '')
-        .replace(/^\/\//, '/')
-        .replace(/\/?index\.html$/, '/')
-        .replace(/\.html$/, '/');
-    }
-
-    function renderSearch(data) {
-      const query = input.value.trim().toLowerCase();
-      result.innerHTML = '';
-      if (!query) {
-        wrapper.setAttribute('searching', 'false');
-        wrapper.classList.remove('noresult');
-        return;
-      }
-
-      wrapper.setAttribute('searching', 'true');
-      const filter = input.getAttribute('data-filter') || '';
-      const keywords = query.split(/\s+/).filter(Boolean);
-      const hits = [];
-
-      data.forEach((item) => {
-        const itemPath = normalizePath(item.path);
-        if (filter && !itemPath.includes(filter)) return;
-
-        const title = (item.title || 'Untitled').trim();
-        const content = item.content || '';
-        const tags = Array.isArray(item.tags) ? item.tags.join(' ') : '';
-        const categories = Array.isArray(item.categories) ? item.categories.join(' ') : '';
-        const haystack = `${title} ${content} ${tags} ${categories}`.toLowerCase();
-
-        let rank = 0;
-        keywords.forEach((keyword) => {
-          if (haystack.includes(keyword)) rank += title.toLowerCase().includes(keyword) ? 3 : 1;
-        });
-        if (rank <= 0) return;
-
-        const lowerContent = content.toLowerCase();
-        let firstOccur = keywords.map(k => lowerContent.indexOf(k)).filter(i => i >= 0).sort((a, b) => a - b)[0] ?? 0;
-        const start = Math.max(0, firstOccur - 20);
-        const end = Math.min(content.length, firstOccur + 90);
-        let snippet = content.substring(start, end) || [tags, categories].filter(Boolean).join(' ');
-        const reg = new RegExp(keywords.map(escapeRegExp).join('|'), 'gi');
-        snippet = snippet.replace(reg, match => `<span class="search-keyword">${match}</span>`);
-
-        hits.push({ rank, title, path: itemPath, snippet });
-      });
-
-      if (hits.length === 0) {
-        wrapper.classList.add('noresult');
-        return;
-      }
-
-      hits.sort((a, b) => b.rank - a.rank);
-      const ul = document.createElement('ul');
-      ul.className = 'search-result-list';
-      hits.slice(0, 20).forEach((item) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = item.path;
-        const title = document.createElement('span');
-        title.className = 'search-result-title';
-        title.textContent = item.title;
-        const p = document.createElement('p');
-        p.className = 'search-result-content';
-        p.innerHTML = item.snippet + '...';
-        a.appendChild(title);
-        a.appendChild(p);
-        li.appendChild(a);
-        ul.appendChild(li);
-      });
-      wrapper.classList.remove('noresult');
-      result.appendChild(ul);
-    }
-
-    function updateSearch() {
-      loadSearchData().then(renderSearch);
-    }
-
-    input.addEventListener('focus', updateSearch);
-    input.addEventListener('input', updateSearch);
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') event.preventDefault();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', initInlineLocalSearch);
-  } else {
-    initInlineLocalSearch();
-  }
-</script>
-<script>
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
   ctx.fancybox = {
     selector: `.timenode p>img`,
     css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
