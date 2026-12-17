@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0e9f7"/><stop offset="100%" stop-color="#cddcf2"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g)" stroke="#3a5d94" stroke-opacity="0.18" stroke-width="1.5"/><path d="M16 20 C22 18 28 19 32 22 C36 19 42 18 48 20 V45 C42 43 36 44 32 47 C28 44 22 43 16 45 Z" fill="none" stroke="#3a5d94" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 22 V47" stroke="#3a5d94" stroke-width="2.2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="tile_reading" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eaf0fb"/>
+      <stop offset="100%" stop-color="#d5e2f7"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile_reading)" stroke="#34589c" stroke-opacity="0.18" stroke-width="2"/>
+  <rect x="6" y="6" width="116" height="116" rx="26" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+  <svg x="21" y="21" width="86" height="86" viewBox="0 0 24 24" overflow="visible">
+    <g fill="none"><path fill="url(#w_reading_SVGUZ4J7WmB)" d="M2 6a2 2 0 0 1 2-2h6c.768 0 2 1 2 2l1 6.5l-1 6.736A3 3 0 0 1 10 20H4a2 2 0 0 1-2-2z"/><path fill="url(#w_reading_SVGWLkqub2g)" d="M22 6a2 2 0 0 0-2-2h-6c-.768 0-2 1-2 2l-1 6.5l1 6.736c.53.475 1.232.764 2 .764h6a2 2 0 0 0 2-2z"/><path fill="url(#w_reading_SVG9Vn7WdbI)" d="M3.5 5a1 1 0 0 1 1-1h6A1.5 1.5 0 0 1 12 5.5l.555 5.5L12 16.5a2 2 0 0 1-2 2H4.5a1 1 0 0 1-1-1z"/><path fill="url(#w_reading_SVGK2fDfevj)" d="M20.5 5a1 1 0 0 0-1-1h-6A1.5 1.5 0 0 0 12 5.5v11a2 2 0 0 0 2 2h5.5a1 1 0 0 0 1-1z"/><defs><linearGradient id="w_reading_SVGUZ4J7WmB" x1="3.875" x2="7.289" y1="4.571" y2="24.157" gradientUnits="userSpaceOnUse"><stop stop-color="#20ac9d"/><stop offset=".908" stop-color="#2052cb"/></linearGradient><linearGradient id="w_reading_SVGWLkqub2g" x1="20.125" x2="16.711" y1="4.571" y2="24.157" gradientUnits="userSpaceOnUse"><stop stop-color="#20ac9d"/><stop offset=".908" stop-color="#2052cb"/></linearGradient><linearGradient id="w_reading_SVG9Vn7WdbI" x1="2.286" x2="27.658" y1="3.442" y2="15.213" gradientUnits="userSpaceOnUse"><stop stop-color="#b6efff"/><stop offset=".851" stop-color="#58aafe"/></linearGradient><linearGradient id="w_reading_SVGK2fDfevj" x1="19.969" x2=".231" y1="4.906" y2="9.077" gradientUnits="userSpaceOnUse"><stop offset=".123" stop-color="#9deaff"/><stop offset=".616" stop-color="#4894fe"/></linearGradient></defs></g>
+  </svg>
+</svg>

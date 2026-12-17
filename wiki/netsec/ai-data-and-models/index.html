@@ -1,0 +1,1071 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  <link rel="canonical" href="https://wxi7641.github.io/wiki/netsec/ai-data-and-models/">
+  
+  <meta name="generator" content="Hexo 7.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  <link rel="preconnect" href="https://gcore.jsdelivr.net" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://basis-4317.oss-cn-beijing.aliyuncs.com" crossorigin><link rel="preconnect" href="https://api.iconify.design" crossorigin>
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>网络与应用安全：AI 安全中的数据与模型：供应链溯源、压缩微调隐患与模型卡治理 - Wxi's Blog</title>
+
+  
+    <meta name="description" content="剖析 AI 训练语料供应链与 ML-BOM 溯源、PII 与凭据固化风险、过拟合&#x2F;剪枝&#x2F;量化&#x2F;联邦学习的安全权衡、预训练微调继承隐患，以及 Model Card 透明化审计缺口。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 安全中的数据与模型：供应链溯源、压缩微调隐患与模型卡治理">
+<meta property="og:url" content="https://wxi7641.github.io/wiki/netsec/ai-data-and-models/">
+<meta property="og:site_name" content="Wxi&#39;s Blog">
+<meta property="og:description" content="剖析 AI 训练语料供应链与 ML-BOM 溯源、PII 与凭据固化风险、过拟合&#x2F;剪枝&#x2F;量化&#x2F;联邦学习的安全权衡、预训练微调继承隐患，以及 Model Card 透明化审计缺口。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+<meta property="article:published_time" content="2026-10-14T00:00:00.000Z">
+<meta property="article:modified_time" content="2026-10-14T00:00:00.000Z">
+<meta property="article:author" content="Wxi">
+<meta property="article:tag" content="网络安全">
+<meta property="article:tag" content="AI安全">
+<meta property="article:tag" content="TryHackMe">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+  
+  
+  <meta name="keywords" content=",,">
+
+  <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Wxi's Blog" type="application/atom+xml">
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Website","@id":"https://wxi7641.github.io/wiki/netsec/ai-data-and-models/","author":{"@type":"Person","name":"Wxi","sameAs":["https://wxi7641.github.io/","https://github.com/wxi7641"],"image":"https://basis-4317.oss-cn-beijing.aliyuncs.com/new/sleep.png"},"name":"AI 安全中的数据与模型：供应链溯源、压缩微调隐患与模型卡治理","description":"剖析 AI 训练语料供应链与 ML-BOM 溯源、PII 与凭据固化风险、过拟合/剪枝/量化/联邦学习的安全权衡、预训练微调继承隐患，以及 Model Card 透明化审计缺口。","url":"https://wxi7641.github.io/wiki/netsec/ai-data-and-models/","keywords":["技术笔记","Java","MySQL","Networking","网络安全","阅读随笔"]}</script>
+  <link rel="stylesheet" href="/css/custom-effects.css">
+</head>
+<body><div class="sitebg"><div class="siteblur"></div></div>
+
+
+
+<div class="l_body content" id="start" layout="page" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><div class="icon"><img no-lazy class="icon" src="/images/wiki/netsec.svg" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></div><a class="title" href="/wiki/netsec/"><div class="main">网络与应用安全</div></a></div></header>
+
+
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"><a class="nav-item" title="主页" href="/" style="color:hsl(145, 45%, 48%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M5.879 2.879C5 3.757 5 5.172 5 8v8c0 2.828 0 4.243.879 5.121C6.757 22 8.172 22 11 22h2c2.828 0 4.243 0 5.121-.879C19 20.243 19 18.828 19 16V8c0-2.828 0-4.243-.879-5.121C17.243 2 15.828 2 13 2h-2c-2.828 0-4.243 0-5.121.879M8.25 17a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 0 1.5H9a.75.75 0 0 1-.75-.75M9 12.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5zM8.25 9A.75.75 0 0 1 9 8.25h6a.75.75 0 0 1 0 1.5H9A.75.75 0 0 1 8.25 9" clip-rule="evenodd"/><path fill="currentColor" d="M5.235 4.058C5 4.941 5 6.177 5 8v8c0 1.823 0 3.058.235 3.942L5 19.924c-.975-.096-1.631-.313-2.121-.803C2 18.243 2 16.828 2 14v-4c0-2.829 0-4.243.879-5.121c.49-.49 1.146-.707 2.121-.803zm13.53 15.884C19 19.058 19 17.822 19 16V8c0-1.823 0-3.059-.235-3.942l.235.018c.975.096 1.631.313 2.121.803C22 5.757 22 7.17 22 9.999v4c0 2.83 0 4.243-.879 5.122c-.49.49-1.146.707-2.121.803z" opacity=".5"/></svg></a><a class="nav-item active" title="探索" href="/wiki/" style="color:hsl(190, 42%, 42%)"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0" opacity=".5"/><path fill="currentColor" d="M17.712 5.453c1.047-.193 2.006-.259 2.797-.152c.77.103 1.536.393 1.956 1.064c.446.714.312 1.542-.012 2.258c-.33.728-.918 1.499-1.672 2.268c-1.516 1.547-3.836 3.226-6.597 4.697c-2.763 1.472-5.495 2.484-7.694 2.92c-1.095.217-2.098.299-2.923.201c-.8-.095-1.6-.383-2.032-1.075c-.47-.752-.296-1.63.07-2.379c.375-.768 1.032-1.586 1.872-2.403L4 12.416c0 .219.083.71.168 1.146c.045.23.09.444.123.596c-.652.666-1.098 1.263-1.339 1.756c-.277.567-.208.825-.145.925c.072.116.305.305.937.38c.609.073 1.44.018 2.455-.183c2.02-.4 4.613-1.351 7.28-2.772c2.667-1.42 4.85-3.015 6.23-4.423c.694-.707 1.15-1.334 1.377-1.836c.233-.515.167-.75.107-.844c-.07-.112-.289-.294-.883-.374c-.542-.072-1.272-.041-2.163.112L16.87 5.656c.338-.101.658-.17.842-.203"/></svg></a></nav>
+</div>
+<div class="widgets">
+
+<widget class="widget-wrapper doc-tree post-list"><div class="widget-header dis-select"><span class="name">网络与协议</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/#start"><span class="toc-text">网络与应用安全</span></a><a class="link" href="/wiki/netsec/dns/"><span class="toc-text">DNS详细信息</span></a><a class="link" href="/wiki/netsec/intro-to-lan/"><span class="toc-text">Intro to LAN 局域网入门</span></a><a class="link" href="/wiki/netsec/osi-model/"><span class="toc-text">OSI Model OSI 七层模型</span></a><a class="link" href="/wiki/netsec/packets-and-frames/"><span class="toc-text">Packets & Frames 数据包与帧</span></a><a class="link" href="/wiki/netsec/what-is-networking/"><span class="toc-text">What is Networking 网络基础</span></a></div><div class="widget-header dis-select"><span class="name">Web 安全原理</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/sql-injection/"><span class="toc-text">SQL 注入：查询上下文、检测方式与防御</span></a><a class="link" href="/wiki/netsec/sql-injection-union-attacks/"><span class="toc-text">SQL 注入中的 UNION 查询</span></a><a class="link" href="/wiki/netsec/blind-sql-injection/"><span class="toc-text">盲注 SQL 注入的观测通道</span></a><a class="link" href="/wiki/netsec/websocket-security/"><span class="toc-text">WebSocket 安全测试：消息、握手与会话边界</span></a><a class="link" href="/wiki/netsec/portswigger/"><span class="toc-text">Web 缓存欺骗：缓存键、路径解析与防御</span></a></div><div class="widget-header dis-select"><span class="name">AI 安全</span></div><div class="widget-body fs14"><a class="link" href="/wiki/netsec/ai-building-blocks/"><span class="toc-text">AI 基础架构：AI、ML、DL 与 LLM 构成要素</span></a><a class="link" href="/wiki/netsec/ai-security-threats/"><span class="toc-text">AI 安全威胁模型：MITRE ATLAS、攻防对抗与治理框架</span></a><a class="link active" href="/wiki/netsec/ai-data-and-models/"><span class="toc-text">AI 安全中的数据与模型：供应链溯源、压缩微调隐患与模型卡治理</span><svg class="active-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M21 11.098v4.993c0 3.096 0 4.645-.734 5.321c-.35.323-.792.526-1.263.58c-.987.113-2.14-.907-4.445-2.946c-1.02-.901-1.529-1.352-2.118-1.47a2.225 2.225 0 0 0-.88 0c-.59.118-1.099.569-2.118 1.47c-2.305 2.039-3.458 3.059-4.445 2.945a2.238 2.238 0 0 1-1.263-.579C3 20.736 3 19.188 3 16.091v-4.994C3 6.81 3 4.666 4.318 3.333C5.636 2 7.758 2 12 2c4.243 0 6.364 0 7.682 1.332C21 4.665 21 6.81 21 11.098" opacity=".5"/><path fill="currentColor" d="M9 5.25a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5z"/></svg></a><a class="link" href="/wiki/netsec/ai-prompt-engineering/"><span class="toc-text">面向 AI 安全的提示词工程：LLM 推理机制、结构化设计与实战边界</span></a></div></widget>
+
+<widget class="widget-wrapper post-card"><div class="widget-header dis-select"><span class="name">更多：Security</span></div><div class="widget-body"><a class="item wiki" href="/wiki/pentest/"><span class="title">靶场实战</span><span class="excerpt">PortSwigger、TryHackMe、Hack The Box、pwn.college 等授权靶场的实战记录。</span></a></div></widget>
+
+<widget class="widget-wrapper markdown"><div class="widget-header dis-select"><span class="name">安全研究说明</span></div><div class="widget-body fs14"><div class="sidebar-legal">
+  <p>本专题仅记录合法、授权、隔离环境中的安全研究与实验。</p>
+  <p>请勿用于未经授权的测试或攻击；具体行为以适用法律、授权范围和官方文档为准。</p>
+</div>
+</div></widget>
+</div>
+<footer class="footer dis-select"><div class="social-wrap"><a class="social" title="GitHub" href="https://github.com/wxi7641" target="_blank" rel="external nofollow noopener noreferrer"><svg aria-hidden="true" role="img" class="color-icon-primary" viewBox="0 0 16 16" width="1em" height="1em" fill="currentColor" style="display:inline-block;user-select:none;vertical-align:text-bottom;overflow:visible"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg></a><a class="social" title="切换浅色、深色或跟随系统主题" onclick="switchTheme()"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg></a></div></footer>
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" id="menu" href="/wiki/">探索</a><span class="sep"></span><a class="cap breadcrumb" id="proj" href="/wiki/netsec/">网络与应用安全</a></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2026-10-14T00:00:00.000Z">2026-10-14</time></span></div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>AI 安全中的数据与模型：供应链溯源、压缩微调隐患与模型卡治理</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+<article class="md-text content"><p>AI 模型的行为边界在推理前就已基本成形。在系统输出第一条预测或响应第一个提示词之前，训练数据的采集渠道、清洗过滤粒度、微调样本构成以及部署前的压缩优化，都会直接固化进权重参数并转化为长期安全债务。本文对应 TryHackMe <strong>Data and Models</strong> 专题，围绕「语料供应链溯源 -&gt; PII 与凭据固化 -&gt; 训练与压缩权衡 -&gt; 微调继承隐患 -&gt; 黑盒审计与模型卡」五条主线展开技术拆解。</p>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>AI 安全系列关联阅读</p>
+</strong></div><div class="body"><ul><li>基础架构：<a href="/wiki/netsec/ai-building-blocks/">AI 基础架构：AI、ML、DL 与 LLM 构成要素</a></li><li>威胁模型：<a href="/wiki/netsec/ai-security-threats/">AI 安全威胁模型：MITRE ATLAS、攻防对抗与治理框架</a></li><li>提示词工程：<a href="/wiki/netsec/ai-prompt-engineering/">面向 AI 安全的提示词工程：LLM 推理机制、结构化设计与实战边界</a></li><li>靶场复盘：<a href="/wiki/pentest/tryhackme-vera-concierge/">VERA 礼宾客服提示词注入</a> &#x2F; <a href="/wiki/pentest/tryhackme-ai-mentor-aegis/">MENTOR 提示词注入与 AEGIS 防御演练</a></li></ul></div></div>
+
+<h2 id="训练数据来源与供应链溯源"><a href="#训练数据来源与供应链溯源" class="headerlink" title="训练数据来源与供应链溯源"></a>训练数据来源与供应链溯源</h2><h3 id="四大训练语料来源与信任边界"><a href="#四大训练语料来源与信任边界" class="headerlink" title="四大训练语料来源与信任边界"></a>四大训练语料来源与信任边界</h3><p>大语言模型依赖万亿级 Token 规模的语料，工程团队无法对原始样本逐条人工审核，生产数据管线通常由四类来源混合构成，信任度与可控性由低到高依次递增：</p>
+<table>
+<thead>
+<tr>
+<th>数据来源</th>
+<th>英文</th>
+<th>采集方式与典型内容</th>
+<th>信任度与主要风险特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>网页抓取</td>
+<td>Web Scraping</td>
+<td>自动爬取公开互联网文本（新闻、论坛、博客、代码仓库与社交媒体）</td>
+<td><strong>低</strong>：缺少策展人与版本追踪，源站内容可能被篡改或定向投毒</td>
+</tr>
+<tr>
+<td>许可数据集</td>
+<td>Licensed Datasets</td>
+<td>向内容平台购买或按协议授权获取（如平台社区语料、企业自有社交数据）</td>
+<td><strong>中</strong>：授权边界与再分发条款常不清晰，原始创作者往往未明确同意用于模型训练</td>
+</tr>
+<tr>
+<td>合成数据</td>
+<td>Synthetic Data</td>
+<td>由上游模型批量生成、再回流用于后续模型训练或微调的语料</td>
+<td><strong>不稳定</strong>：在微调语料中占比快速上升（目前约 <strong>12%</strong> 的微调数据集包含 LLM 生成内容），存在递归错误放大、分布收窄（模型坍缩风险）与血缘混杂问题</td>
+</tr>
+<tr>
+<td>内部语料库</td>
+<td>Internal Corpora</td>
+<td>企业知识库、客服对话、工单记录、医疗临床笔记等私有微调数据</td>
+<td><strong>较高</strong>：采集与访问直接受组织控制，但一旦缺少脱敏与权限隔离，合规与泄露责任由组织直接承担</td>
+</tr>
+</tbody></table>
+<p>在预训练语料中，开源网页归档 <a target="_blank" rel="noopener" href="https://commoncrawl.org/">Common Crawl</a> 占据基础地位。公开技术报告显示，几乎所有主流模型家族都直接或间接依赖其过滤子集——例如 DeepSeek-V2&#x2F;V3 训练规模达 14.8T tokens、LLaMA 4 覆盖约 40T tokens 与 200 种语言，GPT-3 亦有约 60% 的训练 tokens 源自过滤版 Common Crawl。</p>
+<p>安全边界的分水岭落在<strong>“过滤（Filtered）”</strong>这一环节：生产管线通常采用去重（如 MinHash&#x2F;LSH）、质量分类器、毒性过滤与正则脱敏规则对原始抓取归档做清洗，但由谁制定过滤规则、漏掉了哪些低频异常样本、以及是否针对恶意 SEO 投毒做过对抗筛选，都会直接决定底座模型的隐性风险面。</p>
+<h3 id="数据溯源难题与-ML-BOM-映射"><a href="#数据溯源难题与-ML-BOM-映射" class="headerlink" title="数据溯源难题与 ML-BOM 映射"></a>数据溯源难题与 ML-BOM 映射</h3><p>可靠的数据溯源（Data Provenance）需要能够审计三个基本事实：</p>
+<ol>
+<li><strong>来源归属</strong>：每批样本采集自哪些原始站点或数据提供方（Where did it come from）；</li>
+<li><strong>采集时间窗口</strong>：数据快照处于哪个时间节点（When was it collected）；</li>
+<li><strong>变更完整性</strong>：入库后是否经历过重标、清洗或未授权篡改（Has it been modified since）。</li>
+</ol>
+<p>现实中的公开与商用大模型大多训练在多层嵌套的混合数据集上，原始出处早已断裂。<a target="_blank" rel="noopener" href="https://www.dataprovenance.org/">Data Provenance Initiative</a> 对 1,800 余个托管数据集的审计结果显示：</p>
+<ul>
+<li>超过 <strong>70%</strong> 的数据集在元数据中将许可证标注为 <code>Unspecified</code>（未指定）；</li>
+<li>在已标注许可证的数据集中，有 <strong>66%</strong> 存在分类错误（通常标注为比实际授权更宽松的许可类型）。</li>
+</ul>
+<p>这一治理缺口与传统软件供应链中的“黑盒二进制信任问题”高度同构。传统编译产物（<code>.exe</code> &#x2F; <code>.dll</code>）难以通过人工逆向完成全量逻辑审计；SolarWinds 事件进一步表明，攻击者一旦攻陷官方构建环境，即可在打包阶段植入后门并获得<strong>合法数字签名</strong>，绕过常规签名校验，同时上游开源依赖漏洞（如 Log4j）也会随打包流程静默传递至最终制品。</p>
+<p>对应到机器学习工程中，训练完成的模型权重同样是不可读的黑盒制品，甚至部分序列化格式本身就携带代码执行风险：PyTorch 传统的 <code>.pt</code> &#x2F; <code>.bin</code> 文件基于 Python <code>pickle</code> 反序列化机制，加载不可信权重可直接触发任意代码执行，因此工程实践中正加速转向仅存储纯张量元数据与原始字节缓冲区的 <code>.safetensors</code> 格式。</p>
+<table>
+<thead>
+<tr>
+<th>治理维度</th>
+<th>传统软件供应链安全</th>
+<th>AI 模型供应链安全</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不可读“黑盒”制品</td>
+<td>编译后的二进制文件（<code>.exe</code> &#x2F; <code>.dll</code>）</td>
+<td>训练完成的模型权重文件（<code>.pt</code> &#x2F; <code>.bin</code> &#x2F; <code>.safetensors</code>）</td>
+</tr>
+<tr>
+<td>上游高危风险</td>
+<td>构建流水线遭入侵、第三方依赖漏洞或投毒</td>
+<td>训练数据投毒、恶意外挂权重&#x2F;反序列化代码、版权与隐私违规</td>
+</tr>
+<tr>
+<td>供应链透明化清单</td>
+<td><strong>SBOM</strong>（Software Bill of Materials，软件物料清单）</td>
+<td><strong>ML-BOM</strong>（Machine Learning Bill of Materials，记录数据源、许可证、PII 类别、过滤策略与基础检查点血缘）</td>
+</tr>
+</tbody></table>
+<h2 id="训练管线中的-PII-与凭据固化"><a href="#训练管线中的-PII-与凭据固化" class="headerlink" title="训练管线中的 PII 与凭据固化"></a>训练管线中的 PII 与凭据固化</h2><p>大规模无记录网页抓取带来的直接安全后果是<strong>敏感信息参数化固化</strong>。只要医疗记录、邮件往来、内部配置片段或论坛隐私帖在抓取窗口内处于公开可访问状态，就可能穿过粗粒度清洗规则进入预训练语料。</p>
+<p>与关系型数据库不同，Transformer 模型的知识以分布式浮点权重形式编码在多层前馈网络与注意力矩阵中，而非按主键索引的独立数据行。敏感信息一旦被“烘焙”进权重，部署后无法通过类似 <code>DELETE</code> 语句或热补丁将其精准剔除——彻底清除往往需要清洗语料后重新训练，而在外围仅靠输出过滤或近似机器遗忘（Machine Unlearning）存在绕过缝隙。</p>
+<ul>
+<li><strong>合规与架构冲突</strong>：欧盟 <strong>GDPR</strong> 等隐私法规要求<strong>数据最小化（Data Minimisation）</strong>与可删除权，而大语言模型预训练遵循的 Scaling Law 倾向于“语料规模越大越好”，两者在数据治理原则上存在结构性张力。</li>
+<li><strong>真实凭据泄露案例</strong>：<a target="_blank" rel="noopener" href="https://trufflesecurity.com/blog/research-finds-12-000-live-api-keys-and-passwords-in-deepseek-s-training-data">Truffle Security</a> 扫描了 2024 年 12 月的 Common Crawl 归档（约 400TB、26.7 亿网页），从中识别出近 <strong>12,000 个真实可用的 API Key 与密码</strong>。如果此类高重复或特定上下文中的凭据未被过滤并进入训练过程，攻击者在推理阶段构造针对性补全提示词，就可能诱导模型近乎逐字复现这些凭据。</li>
+</ul>
+<h2 id="模型构建、训练后压缩与联邦学习权衡"><a href="#模型构建、训练后压缩与联邦学习权衡" class="headerlink" title="模型构建、训练后压缩与联邦学习权衡"></a>模型构建、训练后压缩与联邦学习权衡</h2><h3 id="训练轮次（Epochs）、过拟合与验证闸门"><a href="#训练轮次（Epochs）、过拟合与验证闸门" class="headerlink" title="训练轮次（Epochs）、过拟合与验证闸门"></a>训练轮次（Epochs）、过拟合与验证闸门</h3><ul>
+<li><strong>Epoch 与记忆化泄露</strong>：一个 <strong>Epoch</strong> 表示训练算法完整遍历整个训练数据集一次。迭代轮次过多（或训练语料中某段文本因未充分去重而被高频重复）时，模型会停止归纳通用统计规律，转向逐字死记训练样本，即<strong>过拟合（Overfitting）</strong>。从安全攻防视角看，过拟合正是模型记住敏感训练细节、进而在特定提示下触发训练数据提取（Training Data Extraction）或成员推断攻击的直接机理。</li>
+<li><strong>Model Validation 作为质量与安全闸门</strong>：在训练流程中需要预留从未参与梯度更新的独立<strong>验证集（Validation Set）</strong>持续观测泛化表现（最终评估则依赖隔离的测试集）。当训练集准确率持续攀升而验证集准确率停滞甚至下滑时，即表明实时过拟合已经发生。跳过充分验证的模型不仅线上输出不可控，由<strong>受损训练数据（Compromised Training Data，如定向投毒或大面积错标样本）</strong>引入的隐蔽偏见与异常行为，也无法在上线前被拦截。</li>
+</ul>
+<h3 id="训练后优化：剪枝与量化的安全边界偏移"><a href="#训练后优化：剪枝与量化的安全边界偏移" class="headerlink" title="训练后优化：剪枝与量化的安全边界偏移"></a>训练后优化：剪枝与量化的安全边界偏移</h3><p>为了在显存受限的端侧或低成本推理集群上部署大模型，社区与企业广泛采用<strong>剪枝（Pruning）</strong>与<strong>量化（Quantisation）</strong>对成品模型做二次压缩：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">原厂安全对齐与红队评估（FP16 / BF16 全精度权重）</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">第三方或部署侧压缩加工（剪枝 Pruning / 量化 Quantisation -&gt; INT8 / INT4）</span><br><span class="line">  │</span><br><span class="line">  ├─▶ 跳过压缩后安全重评 &amp; 缺少变更文档</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">下游生产部署：保留常规基准分数，但拒答边界与后门激活特性进入未知态</span><br></pre></td></tr></table></figure>
+
+<div class="tag-plugin colorful note" color="amber"><div class="title"><strong><p>压缩变体的审计盲区</p>
+</strong></div><div class="body"><p>剪枝与量化通常发生在<strong>训练完成与原厂安全评估之后</strong>，且常由第三方打包为轻量检查点再分发。如果在压缩后未对安全对齐与对抗鲁棒性执行重新评测，下游团队继承的是一个安全属性未经验证的模型变体。</p></div></div>
+
+<table>
+<thead>
+<tr>
+<th>优化技术</th>
+<th>工程原理</th>
+<th>安全失效机理与风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>剪枝（Pruning）</td>
+<td>按权重幅值或激活贡献度裁剪对常规任务贡献较低的神经元与连接，降低参数量与推理开销</td>
+<td>通用语言基准分数看似几乎不变，但平时仅在恶意请求下触发的<strong>稀疏安全对齐神经元</strong>极易被误判为低贡献连接而裁剪，导致安全护栏大幅退化，且压缩包极少披露裁剪明细</td>
+</tr>
+<tr>
+<td>量化（Quantisation）</td>
+<td>将权重数值精度从 <code>FP32</code> &#x2F; <code>FP16</code> 压缩至 <code>INT8</code> 或 <code>INT4</code>，显著减少显存占用与矩阵计算延迟</td>
+<td>1. <strong>舍入误差累积推偏边界</strong>：单层微小的量化舍入误差经数十层传播放大，可能使原本位于拒绝侧的恶意样本越过决策边界；<br>2. <strong>量化触发型后门（Quantisation-Activated Backdoor）</strong>：攻击者可构造在全精度下被小数尾数相互抵消的隐蔽后门（逃避原厂 FP16&#x2F;FP32 安全扫描），在量化抹平低位尾数后瞬间激活；<br>3. <strong>原有检测规则失明</strong>：权重分布由连续浮点塌缩为离散整数后，依赖全精度权重分布特征的异常检测机制可能失效</td>
+</tr>
+</tbody></table>
+<h3 id="联邦学习（Federated-Learning）的隐私与完整性权衡"><a href="#联邦学习（Federated-Learning）的隐私与完整性权衡" class="headerlink" title="联邦学习（Federated Learning）的隐私与完整性权衡"></a>联邦学习（Federated Learning）的隐私与完整性权衡</h3><p>联邦学习通过让各参与方（如多家医疗机构或终端设备）在本地利用自有数据计算模型更新，仅向中心服务器上传梯度或权重增量完成聚合，从而避免原始数据集中出境。这种架构并未消除安全风险，而是转移了风险边界：</p>
+<ul>
+<li><strong>数据层隐私收益</strong>：原始病历或业务日志留在本地，直接降低了中心数据库集中泄露与跨机构明文传输的合规敞口（但仍需配合安全聚合或差分隐私，以防攻击者通过梯度反演近似还原原始输入）。</li>
+<li><strong>训练完整性代价</strong>：中心聚合器无法直接检查各参与方的本地样本，恶意客户端可构造<strong>投毒梯度（Poisoned Local Updates）</strong>定向扭曲全局模型权重或植入后门，且在多方梯度平均聚合过程中极难被单点检测。安全治理的焦点随之从“谁持有原始数据”转移为“<strong>谁控制聚合流程，以及聚合算法能否抵御拜占庭参与方破坏</strong>”。</li>
+</ul>
+<h2 id="预训练底座与微调的继承隐患"><a href="#预训练底座与微调的继承隐患" class="headerlink" title="预训练底座与微调的继承隐患"></a>预训练底座与微调的继承隐患</h2><p>从零预训练底座模型需要数千万美元级算力与数据投入，绝大多数企业选择<strong>预训练底座模型（Pre-trained Base Model）+ 垂直领域微调（Fine-tuning）</strong>的工程路径。微调能够调整输出风格、行业术语与任务格式，但无法洗净底座权重自带的隐性缺陷（数据偏见、隐私残留与潜在后门），同时还会引入三类新增风险：</p>
+<ol>
+<li><strong>安全对齐被渐进侵蚀（Safety Alignment Erodes）</strong><ul>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2310.03693">Stanford 与 Princeton 的联合研究</a>（*Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!*）证实，仅使用 <strong>10 条对抗样本</strong>（API 微调成本不到 0.20 美元）即可大幅击穿商用对齐模型的安全护栏。</li>
+<li>即使微调集全部由合法良性的业务语料组成，参数更新也会作为副作用削弱原有的拒答对齐——如同在原有主干道旁频繁踏出新路径，使模型在面对边缘请求时更倾向于顺从业务指令而非触发安全拒答。</li>
+</ul>
+</li>
+<li><strong>领域专业化扩大提示词注入攻击面（Specialisation Increases Attack Surface）</strong><ul>
+<li><a target="_blank" rel="noopener" href="https://blogs.cisco.com/security/fine-tuning-llms-breaks-their-safety-and-security-alignment">Cisco 安全研究</a> 指出，经过垂直领域微调的模型相比基础模型更容易遭受 Prompt Injection 攻击。微调收窄了模型的输入分布预期，削弱了其对异常 Token 组合的鲁棒性；当恶意指令伪装成目标行业术语（如金融合规报告、医疗摘要模板）时，模型更容易被带偏。</li>
+</ul>
+</li>
+<li><strong>上游检查点（Checkpoint）血缘失踪</strong><ul>
+<li>微调权重强依赖于特定的底座版本与检查点哈希。如果上游基础检查点在上线数月后被披露存在投毒数据或供应链后门，而内部未在 ML-BOM 中固化基础模型版本号、SHA-256 校验值与微调数据快照，团队将无法评估线上哪些微服务处于受影响范围。</li>
+</ul>
+</li>
+</ol>
+<div class="tag-plugin colorful note" color="cyan"><div class="title"><strong><p>工程缓解路径：按不可信黑盒组件实施纵深防御</p>
+</strong></div><div class="body"><p>微调无法根除上游模型自带的安全债务。生产系统不应假设模型本身绝对可信，而应将 LLM 视为<strong>不可信的黑盒组件</strong>，在外围架构层通过纵深防御（Defense-in-Depth）兜底：</p><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">用户 / 外部数据</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">[ 1. 输入层治理 ] 身份认证 / RBAC / 长度与速率限制 / 敏感内容预检</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">[ 2. 不可信黑盒模型 ] 底座 + 微调权重（不存放真实密钥，不承担鉴权决策）</span><br><span class="line">  │</span><br><span class="line">  ├─▶ [ 3. 工具与数据隔离 ] 按调用方身份收窄 Tool Calling / RAG 权限，高危操作二次确认</span><br><span class="line">  ▼</span><br><span class="line">[ 4. 输出层校验与观测 ] 结构化 Schema 校验 / DLP 凭据与 PII 过滤 / 异常拒答与漂移监控</span><br></pre></td></tr></table></figure></div></div>
+
+<h2 id="黑盒不可解释性与模型卡治理"><a href="#黑盒不可解释性与模型卡治理" class="headerlink" title="黑盒不可解释性与模型卡治理"></a>黑盒不可解释性与模型卡治理</h2><h3 id="抽样测试与完整审计的边界"><a href="#抽样测试与完整审计的边界" class="headerlink" title="抽样测试与完整审计的边界"></a>抽样测试与完整审计的边界</h3><p>传统软件允许工程师审查源代码、执行静态分析（SAST）或对编译二进制进行反汇编验证控制流；而训练完成的深度神经网络由数十亿个高维浮点数权重构成，不存在人类可读的显式 <code>if-else</code> 决策树。</p>
+<p>因此，上线前的红队测试（Red Teaming）与公开安全基准评测只能算<strong>有限抽样（Sampling）</strong>，而非完备审计。抽样通过只证明模型在“已构造的测试用例集合”上表现正常，无法对未覆盖的长尾输入、组合改写或多轮上下文诱导提供形式化安全保证。</p>
+<h3 id="模型卡（Model-Cards）的六大披露维度与现实缺口"><a href="#模型卡（Model-Cards）的六大披露维度与现实缺口" class="headerlink" title="模型卡（Model Cards）的六大披露维度与现实缺口"></a>模型卡（Model Cards）的六大披露维度与现实缺口</h3><p>2019 年由 Google 研究团队提出的<strong>模型卡（Model Cards）</strong>是目前最接近行业标准的模型透明化文档，一份可用于安全准入评审的模型卡应当覆盖六个核心维度：</p>
+<table>
+<thead>
+<tr>
+<th>模型卡模块</th>
+<th>应披露的安全与工程信息</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Training data（训练数据）</td>
+<td>语料来源构成、清洗与去重策略、已知覆盖缺口及敏感数据过滤说明</td>
+</tr>
+<tr>
+<td>Intended use（预期用途）</td>
+<td>推荐部署场景，以及<strong>明确不适用</strong>的高风险或受限用途</td>
+</tr>
+<tr>
+<td>Evaluation results（评估结果）</td>
+<td>不同任务条件、对抗集与细分人群下的量化评估指标</td>
+</tr>
+<tr>
+<td>Known limitations（已知局限）</td>
+<td>已观测到的失效边界、幻觉高发领域及易触发异常行为的输入特征</td>
+</tr>
+<tr>
+<td>Bias assessment（偏见评估）</td>
+<td>训练语料或评估协议可能引入的系统性偏差与缓解说明</td>
+</tr>
+<tr>
+<td>Licence（许可证）</td>
+<td>商用授权、再分发限制与衍生微调合规边界</td>
+</tr>
+</tbody></table>
+<p>与受强制监管约束的食品营养成分表不同，当前业界对模型卡的发布仍以<strong>自愿披露</strong>为主，大量开源或商用模型仅提供含糊的宣传口径，缺失训练语料构成与安全评估细节。在安全治理准入环节，缺少完整模型卡意味着缺乏可追责的审计轨迹——“<strong>寄希望于上游自觉绝不是一种安全控制措施（Hope is not a control）</strong>”，对此类黑盒模型必须提高准入门槛并叠加更严格的外围运行时隔离控制。</p>
+<h2 id="生命周期风险与治理控制对照"><a href="#生命周期风险与治理控制对照" class="headerlink" title="生命周期风险与治理控制对照"></a>生命周期风险与治理控制对照</h2><table>
+<thead>
+<tr>
+<th>生命周期阶段</th>
+<th>典型安全失效机理</th>
+<th>工程治理控制措施</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>数据采集与清洗</td>
+<td>未授权抓取、语料投毒、PII 与真实 API Key 固化进权重</td>
+<td>建立 <strong>ML-BOM</strong> 记录来源&#x2F;时间&#x2F;许可；执行去重、凭据扫描与数据最小化脱敏</td>
+</tr>
+<tr>
+<td>模型训练与验证</td>
+<td>过拟合放大记忆泄露；受损数据绕过质检上线</td>
+<td>严格隔离训练&#x2F;验证&#x2F;测试集；早停与正则化；在多方联邦训练中引入鲁棒聚合与梯度审计</td>
+</tr>
+<tr>
+<td>训练后压缩分发</td>
+<td>剪枝误删稀疏安全神经元；量化推偏拒答边界或激活尾数后门；<code>pickle</code> 反序列化 RCE</td>
+<td>优先采用 <code>.safetensors</code>；压缩后必须重跑安全对齐与对抗回归测试；锁定权重哈希</td>
+</tr>
+<tr>
+<td>垂直微调与部署</td>
+<td>极少量对抗或良性数据侵蚀安全对齐；领域特化扩大注入面；底座血缘失踪</td>
+<td>固化底座 Checkpoint 版本血缘；按不可信黑盒组件实施输入校验、最小权限工具隔离与输出 DLP</td>
+</tr>
+<tr>
+<td>准入审计与运行监控</td>
+<td>红队抽样覆盖不全；缺少模型卡导致盲飞</td>
+<td>将 <strong>Model Card</strong> 完整性纳入准入审查；上线后持续监控拒答率、输出分布与异常调用模式</td>
+</tr>
+</tbody></table>
+<h2 id="Lab-实操截图归档"><a href="#Lab-实操截图归档" class="headerlink" title="Lab 实操截图归档"></a>Lab 实操截图归档</h2><details class="tag-plugin colorful folding" ><summary><p>展开查看本 Room Lab 实操截图（12 张）</p>
+</summary><div class="body"><p><img src="/images/wiki/tryhackme/data-models-01.png" alt="Data and Models Lab 实操截图 1"><br><img src="/images/wiki/tryhackme/data-models-02.png" alt="Data and Models Lab 实操截图 2"><br><img src="/images/wiki/tryhackme/data-models-03.png" alt="Data and Models Lab 实操截图 3"><br><img src="/images/wiki/tryhackme/data-models-04.png" alt="Data and Models Lab 实操截图 4"><br><img src="/images/wiki/tryhackme/data-models-05.png" alt="Data and Models Lab 实操截图 5"><br><img src="/images/wiki/tryhackme/data-models-06.png" alt="Data and Models Lab 实操截图 6"><br><img src="/images/wiki/tryhackme/data-models-07.png" alt="Data and Models Lab 实操截图 7"><br><img src="/images/wiki/tryhackme/data-models-08.png" alt="Data and Models Lab 实操截图 8"><br><img src="/images/wiki/tryhackme/data-models-09.png" alt="Data and Models Lab 实操截图 9"><br><img src="/images/wiki/tryhackme/data-models-10.png" alt="Data and Models Lab 实操截图 10"><br><img src="/images/wiki/tryhackme/data-models-11.png" alt="Data and Models Lab 实操截图 11"><br><img src="/images/wiki/tryhackme/data-models-12.png" alt="Data and Models Lab 实操截图 12"></p> </div></details>
+
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ul>
+<li><a target="_blank" rel="noopener" href="https://commoncrawl.org/">Common Crawl</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.dataprovenance.org/">Data Provenance Initiative</a></li>
+<li><a target="_blank" rel="noopener" href="https://trufflesecurity.com/blog/research-finds-12-000-live-api-keys-and-passwords-in-deepseek-s-training-data">Truffle Security: Research Finds 12,000 Live API Keys and Passwords in DeepSeek’s Training Data</a></li>
+<li><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2310.03693">Stanford &amp; Princeton: Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To (arXiv:2310.03693)</a></li>
+<li><a target="_blank" rel="noopener" href="https://blogs.cisco.com/security/fine-tuning-llms-breaks-their-safety-and-security-alignment">Cisco Security Blog: Fine-Tuning LLMs Breaks Their Safety and Security Alignment</a></li>
+</ul>
+</article>
+<div class="article-footer">
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">回顾上一篇</div><a href="/wiki/netsec/ai-security-threats/">AI 安全威胁模型：MITRE ATLAS、攻防对抗与治理框架</a></div><div class="item" id="next"><div class="note">接下来阅读</div><a href="/wiki/netsec/ai-prompt-engineering/">面向 AI 安全的提示词工程：LLM 推理机制、结构化设计与实战边界</a></div></section></div>
+
+
+
+
+<footer class="page-footer site-public-stats footnote">
+  <hr>
+  <div class="site-public-stats__inner">
+    <p class="meta-line">© 2026 Wxi · 使用 Stellar 构建</p>
+    <p class="meta-line meta-line--accent">
+      运营 <strong>1,059</strong> 天
+      
+        <span class="sep">·</span>
+        始于 2024-01-24
+      
+    </p>
+    <p class="meta-line">
+      共收录 <strong>181</strong> 篇公开文章
+      <span class="sep">·</span>
+      累计 <strong>334,028</strong> 字
+    </p>
+  </div>
+</footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E6%95%B0%E6%8D%AE%E6%9D%A5%E6%BA%90%E4%B8%8E%E4%BE%9B%E5%BA%94%E9%93%BE%E6%BA%AF%E6%BA%90"><span class="toc-text">训练数据来源与供应链溯源</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9B%E5%A4%A7%E8%AE%AD%E7%BB%83%E8%AF%AD%E6%96%99%E6%9D%A5%E6%BA%90%E4%B8%8E%E4%BF%A1%E4%BB%BB%E8%BE%B9%E7%95%8C"><span class="toc-text">四大训练语料来源与信任边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E6%BA%AF%E6%BA%90%E9%9A%BE%E9%A2%98%E4%B8%8E-ML-BOM-%E6%98%A0%E5%B0%84"><span class="toc-text">数据溯源难题与 ML-BOM 映射</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E7%AE%A1%E7%BA%BF%E4%B8%AD%E7%9A%84-PII-%E4%B8%8E%E5%87%AD%E6%8D%AE%E5%9B%BA%E5%8C%96"><span class="toc-text">训练管线中的 PII 与凭据固化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E6%9E%84%E5%BB%BA%E3%80%81%E8%AE%AD%E7%BB%83%E5%90%8E%E5%8E%8B%E7%BC%A9%E4%B8%8E%E8%81%94%E9%82%A6%E5%AD%A6%E4%B9%A0%E6%9D%83%E8%A1%A1"><span class="toc-text">模型构建、训练后压缩与联邦学习权衡</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E8%BD%AE%E6%AC%A1%EF%BC%88Epochs%EF%BC%89%E3%80%81%E8%BF%87%E6%8B%9F%E5%90%88%E4%B8%8E%E9%AA%8C%E8%AF%81%E9%97%B8%E9%97%A8"><span class="toc-text">训练轮次（Epochs）、过拟合与验证闸门</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AE%AD%E7%BB%83%E5%90%8E%E4%BC%98%E5%8C%96%EF%BC%9A%E5%89%AA%E6%9E%9D%E4%B8%8E%E9%87%8F%E5%8C%96%E7%9A%84%E5%AE%89%E5%85%A8%E8%BE%B9%E7%95%8C%E5%81%8F%E7%A7%BB"><span class="toc-text">训练后优化：剪枝与量化的安全边界偏移</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%81%94%E9%82%A6%E5%AD%A6%E4%B9%A0%EF%BC%88Federated-Learning%EF%BC%89%E7%9A%84%E9%9A%90%E7%A7%81%E4%B8%8E%E5%AE%8C%E6%95%B4%E6%80%A7%E6%9D%83%E8%A1%A1"><span class="toc-text">联邦学习（Federated Learning）的隐私与完整性权衡</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A2%84%E8%AE%AD%E7%BB%83%E5%BA%95%E5%BA%A7%E4%B8%8E%E5%BE%AE%E8%B0%83%E7%9A%84%E7%BB%A7%E6%89%BF%E9%9A%90%E6%82%A3"><span class="toc-text">预训练底座与微调的继承隐患</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%BB%91%E7%9B%92%E4%B8%8D%E5%8F%AF%E8%A7%A3%E9%87%8A%E6%80%A7%E4%B8%8E%E6%A8%A1%E5%9E%8B%E5%8D%A1%E6%B2%BB%E7%90%86"><span class="toc-text">黑盒不可解释性与模型卡治理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%8A%BD%E6%A0%B7%E6%B5%8B%E8%AF%95%E4%B8%8E%E5%AE%8C%E6%95%B4%E5%AE%A1%E8%AE%A1%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-text">抽样测试与完整审计的边界</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A8%A1%E5%9E%8B%E5%8D%A1%EF%BC%88Model-Cards%EF%BC%89%E7%9A%84%E5%85%AD%E5%A4%A7%E6%8A%AB%E9%9C%B2%E7%BB%B4%E5%BA%A6%E4%B8%8E%E7%8E%B0%E5%AE%9E%E7%BC%BA%E5%8F%A3"><span class="toc-text">模型卡（Model Cards）的六大披露维度与现实缺口</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E9%A3%8E%E9%99%A9%E4%B8%8E%E6%B2%BB%E7%90%86%E6%8E%A7%E5%88%B6%E5%AF%B9%E7%85%A7"><span class="toc-text">生命周期风险与治理控制对照</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Lab-%E5%AE%9E%E6%93%8D%E6%88%AA%E5%9B%BE%E5%BD%92%E6%A1%A3"><span class="toc-text">Lab 实操截图归档</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99"><span class="toc-text">参考资料</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+
+<widget class="widget-wrapper tagcloud"><div class="widget-header dis-select"><span class="name">标签索引</span></div><div class="widget-body fs14"><a href="/tags/%E9%9D%B6%E5%9C%BA%E5%AE%9E%E9%AA%8C%E7%BB%83%E4%B9%A0/" style="font-size: 17.78px;" class="tag -7">靶场实验练习</a> <a href="/tags/%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9E%84%E5%BB%BA/" style="font-size: 17.33px;" class="tag -7">编译与构建</a> <a href="/tags/%E5%93%88%E5%B8%8C%E4%B8%8E%E6%A0%91/" style="font-size: 12.44px;" class="tag -1">哈希与树</a> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/" style="font-size: 13.78px;" class="tag -2">计算机网络</a> <a href="/tags/%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1/" style="font-size: 16.44px;" class="tag -6">面向对象</a> <a href="/tags/%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.33px;" class="tag -2">模板与泛型</a> <a href="/tags/%E5%86%85%E5%AD%98%E4%B8%8E%E6%8C%87%E9%92%88/" style="font-size: 14.22px;" class="tag -3">内存与指针</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" style="font-size: 15.11px;" class="tag -4">数据结构</a> <a href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93%E5%86%85%E6%A0%B8/" style="font-size: 13.33px;" class="tag -2">数据库内核</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/" style="font-size: 19.11px;" class="tag -9">网络安全</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%93%E5%AD%98%E6%AC%BA%E9%AA%97/" style="font-size: 14.22px;" class="tag -3">网络缓存欺骗</a> <a href="/tags/%E7%B3%BB%E7%BB%9F%E7%AE%A1%E7%90%86/" style="font-size: 13.33px;" class="tag -2">系统管理</a> <a href="/tags/%E7%BA%BF%E6%80%A7%E7%BB%93%E6%9E%84/" style="font-size: 14.22px;" class="tag -3">线性结构</a> <a href="/tags/%E5%BC%82%E5%B8%B8%E4%B8%8E%E5%B9%B6%E5%8F%91/" style="font-size: 12.89px;" class="tag -1">异常与并发</a> <a href="/tags/AI%E5%AE%89%E5%85%A8/" style="font-size: 14.22px;" class="tag -3">AI安全</a> <a href="/tags/cpp/" style="font-size: 19.56px;" class="tag -9">C++</a> <a href="/tags/cpp-basics/" style="font-size: 18.67px;" class="tag -8">C++基础</a> <a href="/tags/IO%E4%B8%8E%E6%B3%9B%E5%9E%8B/" style="font-size: 13.33px;" class="tag -2">IO与泛型</a> <a href="/tags/Java/" style="font-size: 20px;" class="tag -10">Java</a> <a href="/tags/Java%E5%B9%B6%E5%8F%91/" style="font-size: 14.67px;" class="tag -3">Java并发</a> <a href="/tags/Java%E5%9F%BA%E7%A1%80/" style="font-size: 16.89px;" class="tag -6">Java基础</a> <a href="/tags/Java%E9%9B%86%E5%90%88/" style="font-size: 15.11px;" class="tag -4">Java集合</a> <a href="/tags/JavaWeb/" style="font-size: 14.67px;" class="tag -3">JavaWeb</a> <a href="/tags/Linux/" style="font-size: 15.56px;" class="tag -4">Linux</a> <a href="/tags/Markdown/" style="font-size: 12px;" class="tag -0">Markdown</a> <a href="/tags/MyBatis/" style="font-size: 13.33px;" class="tag -2">MyBatis</a> <a href="/tags/MySQL/" style="font-size: 14.67px;" class="tag -3">MySQL</a> <a href="/tags/portswigger/" style="font-size: 18.22px;" class="tag -8">portswigger</a> <a href="/tags/pwn-college/" style="font-size: 12px;" class="tag -0">pwn.college</a> <a href="/tags/Shell/" style="font-size: 13.78px;" class="tag -2">Shell</a> <a href="/tags/Spring/" style="font-size: 15.11px;" class="tag -4">Spring</a> <a href="/tags/Spring-Boot/" style="font-size: 15.56px;" class="tag -4">Spring Boot</a> <a href="/tags/SQL/" style="font-size: 14.22px;" class="tag -3">SQL</a> <a href="/tags/SQL%E6%B3%A8%E5%85%A5/" style="font-size: 16px;" class="tag -5">SQL注入</a> <a href="/tags/SSM/" style="font-size: 15.56px;" class="tag -4">SSM</a> <a href="/tags/STL/" style="font-size: 13.78px;" class="tag -2">STL</a> <a href="/tags/TryHackMe/" style="font-size: 14.22px;" class="tag -3">TryHackMe</a> <a href="/tags/Web%E5%AE%89%E5%85%A8/" style="font-size: 13.78px;" class="tag -2">Web安全</a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only mobile-theme-toggle mobile' aria-label='切换浅色、深色或跟随系统主题' title='切换浅色、深色或跟随系统主题' onclick='switchTheme()'>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" fill-rule="evenodd" d="M582.4 326.4c-140.8 0-256 115.2-256 256s115.2 256 256 256 256-115.2 256-256-115.2-256-256-256z m0 448c-70.4 0-131.2-36.8-164.8-92.8 12.8 3.2 27.2 4.8 40 4.8 121.6 0 219.2-99.2 219.2-219.2 0-17.6-1.6-35.2-6.4-52.8 60.8 32 102.4 96 102.4 169.6 1.6 104-84.8 190.4-190.4 190.4zM582.4 262.4c17.6 0 32-14.4 32-32v-128c0-17.6-14.4-32-32-32s-32 14.4-32 32v128c0 17.6 14.4 32 32 32zM262.4 582.4c0-17.6-14.4-32-32-32h-128c-17.6 0-32 14.4-32 32s14.4 32 32 32h128c17.6 0 32-14.4 32-32zM310.4 356.8c6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6 12.8-12.8 12.8-32 0-44.8l-91.2-91.2c-12.8-12.8-32-12.8-44.8 0-12.8 12.8-12.8 32 0 44.8l91.2 91.2zM944 220.8c-12.8-12.8-32-12.8-44.8 0l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-33.6 0-44.8zM310.4 808l-91.2 91.2c-12.8 12.8-12.8 32 0 44.8 6.4 6.4 14.4 9.6 22.4 9.6 8 0 16-3.2 22.4-9.6l91.2-91.2c12.8-12.8 12.8-32 0-44.8-11.2-11.2-32-11.2-44.8 0z"></path></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":"wxi7641.github.io","officialHosts":["localhost","wxi7641.github.io"],"encoded":"d3hpNzY0MS5naXRodWIuaW8="};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":["404.html"],"codeblock":false,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `https://gcore.jsdelivr.net/npm/jquery@3.7/dist/jquery.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+<script src="/js/site-experience.js" defer></script>
+</div></body></html>

@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dbf1e7"/><stop offset="100%" stop-color="#c1e5d5"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g)" stroke="#257056" stroke-opacity="0.18" stroke-width="1.5"/><ellipse cx="32" cy="21" rx="14" ry="5" fill="none" stroke="#257056" stroke-width="2.5"/><path d="M18 21 V43 C18 45.8 24.3 48 32 48 C39.7 48 46 45.8 46 43 V21" fill="none" stroke="#257056" stroke-width="2.5"/><path d="M18 32 C18 34.8 24.3 37 32 37 C39.7 37 46 34.8 46 32" fill="none" stroke="#257056" stroke-width="2.3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="tile_database" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5f4f8"/>
+      <stop offset="100%" stop-color="#cbe8f2"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile_database)" stroke="#1e6e8c" stroke-opacity="0.18" stroke-width="2"/>
+  <rect x="6" y="6" width="116" height="116" rx="26" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5"/>
+  <svg x="22" y="22" width="84" height="84" viewBox="0 0 24 24" overflow="visible">
+    <g fill="none"><path fill="url(#w_database_SVGYXOHTbBt)" d="M18.328 7.117A7.6 7.6 0 0 0 20 6v12c0 2.21-3.582 4-8 4s-8-1.79-8-4V6c.502.45 1.084.823 1.672 1.117c1.697.848 3.936 1.33 6.328 1.33s4.63-.482 6.328-1.33"/><path fill="url(#w_database_SVGZaSaQdiK)" fill-opacity=".7" d="M18.328 7.117A7.6 7.6 0 0 0 20 6v12c0 2.21-3.582 4-8 4s-8-1.79-8-4V6c.502.45 1.084.823 1.672 1.117c1.697.848 3.936 1.33 6.328 1.33s4.63-.482 6.328-1.33"/><path fill="url(#w_database_SVG4X4Wmbup)" d="M12 10c4.418 0 8-1.79 8-4s-3.582-4-8-4s-8 1.79-8 4s3.582 4 8 4"/><defs><linearGradient id="w_database_SVGYXOHTbBt" x1="7.777" x2="16.435" y1="2.396" y2="20.577" gradientUnits="userSpaceOnUse"><stop stop-color="#29c3ff"/><stop offset="1" stop-color="#367af2"/></linearGradient><linearGradient id="w_database_SVGZaSaQdiK" x1="14.476" x2="17.647" y1="7.965" y2="23.721" gradientUnits="userSpaceOnUse"><stop offset=".533" stop-color="#ff6ce8" stop-opacity="0"/><stop offset="1" stop-color="#ff6ce8"/></linearGradient><linearGradient id="w_database_SVG4X4Wmbup" x1="26" x2="16.755" y1="14" y2="-2.828" gradientUnits="userSpaceOnUse"><stop stop-color="#58aafe"/><stop offset="1" stop-color="#6ce0ff"/></linearGradient></defs></g>
+  </svg>
+</svg>
